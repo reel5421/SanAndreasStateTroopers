@@ -1,0 +1,363 @@
+﻿<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAN ANDREAS STATE POLICE — Úvod</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #07090e;
+            color: #e6edf3;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header s logy a názvem */
+        header {
+            background: linear-gradient(135deg, #050b14 0%, #0d1e38 100%); border-bottom: 3px solid #2563eb;
+            border-bottom: 2px solid #c59b27;
+            padding: 1.2rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+        }
+
+        .header-side {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .header-side img {
+            max-height: 110px;
+            width: auto;
+            filter: drop-shadow(0px 4px 8px rgba(0,0,0,0.5));
+        }
+
+        .header-center {
+            flex: 2;
+        }
+
+        .header-center h1 {
+            color: #ffffff;
+            font-size: 2.2rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-weight: 800;
+        }
+
+        .header-center p {
+            color: #c59b27;
+            font-weight: 600;
+            margin-top: 0.2rem;
+            font-size: 0.95rem;
+        }
+
+        /* Navigace */
+        nav {
+            background-color: #121721;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid #1f2733;
+        }
+
+        nav a {
+            color: #e6edf3;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.95rem;
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            transition: color 0.2s, background 0.2s;
+        }
+
+        nav a:hover {
+            color: #c59b27;
+        }
+
+        nav a.active {
+            color: #ffffff;
+        }
+
+        .btn-login {
+            background-color: rgba(197, 155, 39, 0.1);
+            border: 1px solid #c59b27;
+            color: #c59b27 !important;
+            padding: 0.5rem 1.2rem;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-login:hover {
+            background-color: #c59b27 !important;
+            color: #0b0e14 !important;
+        }
+
+        /* Hlavní obsah */
+        .main-container {
+            flex: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem;
+            width: 100%;
+        }
+
+        .hero-title {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .hero-title h2 {
+            color: #c59b27;
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .hero-title p {
+            color: #8b949e;
+            font-size: 1.05rem;
+        }
+
+        /* Mřížka karet / dlaždic */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card {
+            background-color: #0d1117;
+            border: 1px solid #1e293b;
+            border-top: 3px solid #1e3a8a;
+            border-radius: 6px;
+            padding: 1.8rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            border-color: #3b82f6;
+            box-shadow: 0 4px 20px rgba(59, 130, 246, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 0.8rem;
+        }
+
+        .card-header h3 {
+            color: #4a9dec;
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .card-description {
+            color: #8b949e;
+            font-size: 0.92rem;
+            line-height: 1.5;
+            margin-bottom: 2rem;
+        }
+
+        .card-btn {
+            display: inline-block;
+            background-color: transparent;
+            color: #c59b27;
+            border: 1px solid #c59b27;
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.9rem;
+            text-align: center;
+            transition: background 0.2s, color 0.2s;
+            width: fit-content;
+        }
+
+        .card-btn:hover {
+            background-color: #c59b27;
+            color: #0b0e14;
+        }
+
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            background-color: #0d1b2a;
+            color: #8b949e;
+            font-size: 0.85rem;
+            border-top: 1px solid #1f2733;
+            margin-top: auto;
+        }
+
+        /* Responsivita pro menší obrazovky */
+        @media (max-width: 992px) {
+            .cards-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 650px) {
+            header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="site.css">
+    <script src="sasp-embed.js?v=3"></script>
+    <script src="sasp-gate.js?v=3"></script>
+    <link rel="stylesheet" href="gov-theme.css?v=1">
+</head>
+<body>
+
+    
+    </div>
+
+    <header style="background: #0d1117; border-bottom: 2px solid #1e3a8a; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; color: white;">
+        <div style="display: flex; align-items: center; gap: 1.2rem;">
+            <img src="logo.png" style="max-height: 65px; filter: drop-shadow(0px 2px 4px rgba(0,0,0,0.5));">
+            <div>
+                <h1 style="font-size: 1.6rem; margin: 0; color: #ffffff; letter-spacing: 1px; font-weight: 800; text-transform: uppercase;">San Andreas State Police</h1>
+                <p style="font-size: 0.9rem; margin: 0.2rem 0 0 0; color: #c59b27; font-weight: 600;">Oběť — Čest — Služba | Oficiální Portál</p>
+            </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 20px; font-weight: bold;">
+            <span style="color: #e2e8f0; font-size: 0.95rem;">Tísňová linka: <strong style="color: #3b82f6; font-size: 1.1rem;">📞 911</strong></span>
+            <span style="background: #1e3a8a; color: white; padding: 0.5rem 1rem; border-radius: 4px; font-size: 0.85rem; letter-spacing: 0.5px; border: 1px solid #3b82f6;">NONSTOP OPERAČNÍ STŘEDISKO</span>
+        </div>
+    </header>
+
+    <nav style="background-color: #003366; padding: 1rem; display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;">
+        <a href="index.html" style="color: white; text-decoration: none; font-weight: bold;">Úvod</a>
+        <a href="media.html" style="color: white; text-decoration: none; font-weight: bold;">Media Relations</a>
+        <a href="divize.html" style="color: white; text-decoration: none; font-weight: bold;">Divize</a>
+        <a href="vedeni.html" style="color: white; text-decoration: none; font-weight: bold;">Vedení</a>
+        <a href="kontakty.html" style="color: white; text-decoration: none; font-weight: bold;">Kontakty</a>
+        <a href="formalcomplaint.html" style="color: white; text-decoration: none; font-weight: bold;">Stížnosti</a>
+    </nav>
+
+    <div class="main-container">
+
+        <div class="hero-title">
+            <h2>Oficiální Portál & Informační Centrum SASP</h2>
+            <p>Vítejte na veřejném portálu sboru. Zde naleznete přehled o sboru, jeho historii, fotogalerii a formuláře.</p>
+        </div>
+
+        <!-- Mřížka karet (Dlaždice) -->
+        <div class="cards-grid">
+            
+            <!-- Karta: O nás -->
+            <div class="card">
+                <div>
+                    <div class="card-header">
+                        <h3>ℹ️ O nás</h3>
+                    </div>
+                    <p class="card-description">
+                        Informace o našem sboru, poslání, struktuře a základních hodnotách San Andreas State Police.
+                    </p>
+                </div>
+                <a href="o-nas.html" class="card-btn">Zobrazit Více &rarr;</a>
+            </div>
+
+            <!-- Karta: Historie -->
+            <div class="card">
+                <div>
+                    <div class="card-header">
+                        <h3>📜 Historie Sboru</h3>
+                    </div>
+                    <p class="card-description">
+                        Přehled historie SASP od samotného založení po současnost. Významné milníky a vývoj sboru.
+                    </p>
+                </div>
+                <a href="historie.html" class="card-btn">Zobrazit Historii &rarr;</a>
+            </div>
+
+            <!-- Karta: Galerie -->
+            <div class="card">
+                <div>
+                    <div class="card-header">
+                        <h3>📷 Fotogalerie</h3>
+                    </div>
+                    <p class="card-description">
+                        Fotografie ze služby, přehlídka vozového parku, výzbroje a akcí našeho policejního sboru.
+                    </p>
+                </div>
+                <a href="galerie.html" class="card-btn">Otevřít Galerii &rarr;</a>
+            </div>
+
+            <!-- Karta: Formální Stížnosti -->
+            <div class="card">
+                <div>
+                    <div class="card-header">
+                        <h3>⚖️ Podání Stížnosti</h3>
+                    </div>
+                    <p class="card-description">
+                        Oficiální formulář pro podání stížnosti na příslušníky SASP určený pro vnitřní záležitosti (IA).
+                    </p>
+                </div>
+                <a href="formalcomplaint.html" class="card-btn">Podat Stížnost &rarr;</a>
+            </div>
+
+            <!-- Karta: Divize -->
+            <div class="card">
+                <div>
+                    <div class="card-header">
+                        <h3>🚔 Přehled Divizí</h3>
+                    </div>
+                    <p class="card-description">
+                        Detailní přehled jednotlivých divizí (Traffic Division, Air Support atd.).
+                    </p>
+                </div>
+                <a href="divize.html" class="card-btn">Zobrazit Divize &rarr;</a>
+            </div>
+
+            <!-- Karta: Vedení -->
+            <div class="card">
+                <div>
+                    <div class="card-header">
+                        <h3>⭐ Vedení Sboru</h3>
+                    </div>
+                    <p class="card-description">
+                        Seznam nejvyššího vedení State Police
+                    </p>
+                </div>
+                <a href="vedeni.html" class="card-btn">Zobrazit Vedení &rarr;</a>
+            </div>
+
+        </div>
+
+    </div>
+
+    <footer>
+        <p>&copy; 2026 San Andreas State Police — Všechna práva vyhrazena.</p>
+    </footer>
+
+</body>
+</html>
+
+

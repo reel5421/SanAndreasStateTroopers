@@ -1,0 +1,487 @@
+﻿<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SASP — Booking Report System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #07090e;
+            color: #e6edf3;
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, #050b14 0%, #0d1e38 100%); border-bottom: 3px solid #2563eb;
+            border-bottom: 3px solid #c59b27;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+        }
+
+        .header-side {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .header-side img {
+            max-height: 110px;
+            width: auto;
+            
+        }
+
+        .header-center {
+            flex: 2;
+        }
+
+        .header-center h1 {
+            color: #ffffff;
+            font-size: 2rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .header-center p {
+            color: #c59b27;
+            font-weight: 600;
+            margin-top: 0.3rem;
+            font-size: 0.95rem;
+        }
+
+        nav {
+            background-color: #161b22;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding: 1rem;
+            border-bottom: 1px solid #30363d;
+        }
+
+        nav a {
+            color: #e6edf3;
+            text-decoration: none;
+            font-weight: bold;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            transition: background 0.3s, color 0.3s;
+            font-size: 0.95rem;
+        }
+
+        nav a:hover, nav a.active {
+            background-color: #21262d;
+            color: #c59b27;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .btn-back {
+            display: inline-block;
+            background-color: #21262d;
+            color: #e6edf3;
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+            border: 1px solid #30363d;
+            transition: background 0.3s;
+        }
+
+        .btn-back:hover {
+            background-color: #30363d;
+            color: #c59b27;
+        }
+
+        .page-title {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-title h2 {
+            color: #c59b27;
+            font-size: 2rem;
+            text-transform: uppercase;
+        }
+
+        .page-title p {
+            color: #8b949e;
+            margin-top: 0.5rem;
+        }
+
+        .form-card {
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            color: #c59b27;
+            font-weight: bold;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input, textarea, select {
+            background-color: #07090e;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 0.7rem;
+            color: #e6edf3;
+            font-size: 0.95rem;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #c59b27;
+        }
+
+        .img-preview {
+            max-width: 200px;
+            max-height: 200px;
+            border-radius: 6px;
+            border: 1px solid #30363d;
+            margin-top: 0.5rem;
+            display: none;
+            object-fit: cover;
+        }
+
+        .btn-submit {
+            background-color: #5865F2;
+            color: white;
+            font-weight: bold;
+            font-size: 1rem;
+            padding: 0.9rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-submit:hover {
+            background-color: #4752C4;
+        }
+
+        .status-msg {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: bold;
+            display: none;
+        }
+
+        .status-success {
+            background-color: rgba(46, 160, 67, 0.2);
+            color: #3fb950;
+            border: 1px solid rgba(46, 160, 67, 0.4);
+        }
+
+        .status-error {
+            background-color: rgba(248, 81, 73, 0.2);
+            color: #f85149;
+            border: 1px solid rgba(248, 81, 73, 0.4);
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            background-color: #0d1b2a;
+            color: #8b949e;
+            margin-top: 3rem;
+            border-top: 1px solid #30363d;
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="forms.css">
+    <link rel="stylesheet" href="gov-theme.css?v=1">
+</head>
+<body>
+    
+    </div>
+
+        <header style="background: #0d1117; border-bottom: 2px solid #1e3a8a; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; color: white;">
+        <div style="display: flex; align-items: center; gap: 1.2rem;">
+            <img src="logo.png" style="max-height: 65px; filter: drop-shadow(0px 2px 4px rgba(0,0,0,0.5));">
+            <div>
+                <h1 style="font-size: 1.6rem; margin: 0; color: #ffffff; letter-spacing: 1px; font-weight: 800; text-transform: uppercase;">San Andreas State Police</h1>
+                <p style="font-size: 0.9rem; margin: 0.2rem 0 0 0; color: #c59b27; font-weight: 600;">Oběť — Čest — Služba | Oficiální Portál</p>
+            </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 20px; font-weight: bold;">
+            <span style="color: #e2e8f0; font-size: 0.95rem;">Tísňová linka: <strong style="color: #3b82f6; font-size: 1.1rem;">📞 911</strong></span>
+            <span style="background: #1e3a8a; color: white; padding: 0.5rem 1rem; border-radius: 4px; font-size: 0.85rem; letter-spacing: 0.5px; border: 1px solid #3b82f6;">NONSTOP OPERAČNÍ STŘEDISKO</span>
+        </div>
+    </header>
+
+    <nav>
+        <a href="index.html">Úvod</a>
+        <a href="o-nas.html">O nás</a>
+        <a href="media.html">Media Relations</a>
+        <a href="divize.html">Divize</a>
+        <a href="vedeni.html">Vedení</a>
+        <a href="kontakty.html">Kontakty</a>
+    </nav>
+
+    <div class="container">
+        <a href="interni.html" class="btn-back">&larr; Zpět do interního systému</a>
+
+        <div class="page-title">
+            <h2>Zápis o Zadržení (Booking Report)</h2>
+            <p>Vyplňte protokol o zatčení pro automatické odeslání do databáze SASP na Discordu.</p>
+        </div>
+
+        <div class="form-card">
+            <div class="letterhead">
+                <div class="lh-official">Pouze pro služební použití — Official Use Only</div>
+                <div class="lh-top">
+                    <img src="logo.png" alt="SASP">
+                    <div class="lh-agency">
+                        <div class="lh-state">State of San Andreas</div>
+                        <div class="lh-name">San Andreas State Police</div>
+                        <div class="lh-motto">Oběť — Čest — Služba</div>
+                    </div>
+                    <div class="lh-meta">
+                        <strong>SASP-BK-02</strong>
+                        Formulář SASP<br>
+                        Vyhotoveno: <span class="docdate">—</span>
+                    </div>
+                </div>
+                <div class="lh-title">
+                    <h2>Zápis o zadržení (Booking Report)</h2>
+                    <p>Protokol o zatčení pro záznam do databáze SASP</p>
+                </div>
+            </div>
+            <form id="bookingForm">
+
+                <div class="section-heading">Údaje o zadržené osobě a zatýkajícím</div>
+
+                <div class="form-grid">
+                    <!-- Údaje o podezřelém -->
+                    <div class="form-group">
+                        <label for="suspectName">Jméno a Příjmení Zadrženého:</label>
+                        <input type="text" id="suspectName" placeholder="např. John Doe" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="suspectDob">Datum Narození (DoB):</label>
+                        <input type="text" id="suspectDob" placeholder="např. 12.05.1998" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fineAmount">Celková Pokuta ($):</label>
+                        <input type="number" id="fineAmount" placeholder="např. 5000" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="jailTime">Trest (v měsících / min):</label>
+                        <input type="number" id="jailTime" placeholder="např. 30" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="officerName">Zatýkající Příslušník (Jméno a Číslo odznaku):</label>
+                        <input type="text" id="officerName" placeholder="např. Michael Denver, 1068" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="photoUrl">URL Fotografie Zadrženého (Mugshot):</label>
+                        <input type="url" id="photoUrl" placeholder="https://i.imgur.com/... (přímý odkaz končící na .png/.jpg)" oninput="previewImage(this.value)" required>
+                        <small style="color: #c59b27; font-size: 0.75rem;">⚠️ Musí jít o <b>přímý odkaz na obrázek</b> (např. z Imguru nebo zkopírovaný z Discord chatu).</small>
+                    </div>
+                </div>
+
+                <!-- Náhled fotografie -->
+                <div class="form-group full-width" style="margin-bottom: 1.5rem; text-align: center;">
+                    <img id="imgPreview" class="img-preview" alt="Náhled fotky">
+                </div>
+
+                <div class="section-heading">Obvinění, popis události a zajištěné věci</div>
+
+                <!-- Obvinění -->
+                <div class="form-group full-width" style="margin-bottom: 1.5rem;">
+                    <label for="charges">Obvinění (Paragrafy & Činy):</label>
+                    <textarea id="charges" rows="2" placeholder="např. CVC § 23103 - Bezohledná jízda, PC § 148(a) - Resisting Arrest" required></textarea>
+                </div>
+
+                <!-- Popis situace -->
+                <div class="form-group full-width" style="margin-bottom: 1.5rem;">
+                    <label for="situation">Popis Situace:</label>
+                    <textarea id="situation" rows="4" placeholder="Detailní popis průběhu zatčení, důvod zastavení, chování podezřelého..." required></textarea>
+                </div>
+
+                <!-- Doplňující poznámky / Zabavené věci -->
+                <div class="form-group full-width" style="margin-bottom: 1.5rem;">
+                    <label for="notes">Zabavené věci & Poznámky:</label>
+                    <textarea id="notes" rows="2" placeholder="Zabavené nelegální předměty, zbraně, hotovost..."></textarea>
+                </div>
+
+                <div class="cert-box">
+                    <strong>Prohlášení příslušníka</strong>
+                    Odesláním tohoto formuláře potvrzuji, že všechny uvedené údaje jsou pravdivé a úplné. Falšování nebo zkreslení služebního záznamu podléhá vnitřnímu šetření a disciplinárnímu řízení.
+                </div>
+
+                <button type="submit" class="btn-submit">
+                    Odeslat Booking Report 
+                </button>
+
+            </form>
+
+            <div id="statusMsg" class="status-msg"></div>
+        </div>
+
+    </div>
+
+    <footer>
+        <p>&copy; 2026 San Andreas State Police.</p>
+    </footer>
+
+    <script src="config.js"></script>
+    <script src="sasp-embed.js?v=3"></script>
+    <script>SASP.requireOfficer();</script>
+    <script src="sasp-gate.js?v=3"></script>
+    <script>
+        // Nastavený Discord Webhook napevno
+        const DISCORD_WEBHOOK_URL = window.SASP_API + "/submit/booking";
+
+        // Náhled obrázku
+        function previewImage(url) {
+            const img = document.getElementById('imgPreview');
+            if (url && (url.startsWith('http://') || url.startsWith('https://'))) {
+                img.src = url;
+                img.style.display = 'inline-block';
+            } else {
+                img.style.display = 'none';
+            }
+        }
+
+        // Odeslání formuláře na Discord Webhook
+        document.getElementById('bookingForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            console.log("Odesílání formuláře spuštěno...");
+
+            const suspectName = document.getElementById('suspectName').value;
+            const suspectDob = document.getElementById('suspectDob').value;
+            const fineAmount = document.getElementById('fineAmount').value;
+            const jailTime = document.getElementById('jailTime').value;
+            const officerName = document.getElementById('officerName').value;
+            const photoUrl = document.getElementById('photoUrl').value;
+            const charges = document.getElementById('charges').value;
+            const situation = document.getElementById('situation').value;
+            const notes = document.getElementById('notes').value || 'Žádné doplňující poznámky';
+
+            const statusMsg = document.getElementById('statusMsg');
+
+            const no = SASP.docNo("BK");
+            const embedData = {
+                username: "SASP Booking System",
+                avatar_url: SASP.logo,
+                embeds: [SASP.embed({
+                    no: no,
+                    form: "SASP-BK-02 — Zápis o zadržení (Booking Report)",
+                    title: "ZÁPIS O ZADRŽENÍ",
+                    image: photoUrl,
+                    fields: [
+                        { name: "SEKCE A — ZADRŽENÁ OSOBA", value: `**Jméno:** ${SASP.cut(suspectName)}\n**DoB:** ${SASP.cut(suspectDob)}`, inline: true },
+                        { name: "ZATÝKAJÍCÍ PŘÍSLUŠNÍK", value: SASP.cut(officerName), inline: true },
+                        { name: "DISPOZICE", value: `**Pokuta:** $${Number(fineAmount).toLocaleString()}\n**Trest:** ${SASP.cut(jailTime)} měsíců`, inline: true },
+                        { name: "SEKCE B — OBVINĚNÍ", value: SASP.cut(charges), inline: false },
+                        { name: "POPIS SITUACE", value: SASP.cut(situation), inline: false },
+                        { name: "ZAJIŠTĚNÉ VĚCI A POZNÁMKY", value: SASP.cut(notes), inline: false }
+                    ]
+                })]
+            };
+
+            try {
+                console.log("Odesílám požadavek na Discord...");
+                const response = await fetch(DISCORD_WEBHOOK_URL, {
+                    method: 'POST',
+                    headers: SASP.authHeaders(),
+                    body: JSON.stringify(embedData)
+                });
+
+                console.log("Odpověď z Discordu status:", response.status);
+
+                SASP.check401(response);
+                if (response.ok || response.status === 204) {
+                    statusMsg.className = 'status-msg status-success';
+                    statusMsg.innerText = '✅ Booking report byl úspěšně odeslán na Discord!';
+                    statusMsg.style.display = 'block';
+                    document.getElementById('bookingForm').reset();
+                    document.getElementById('imgPreview').style.display = 'none';
+                    console.log("Report úspěšně odeslán.");
+                } else {
+                    const errText = await response.text();
+                    console.error("Discord vrátil chybu:", errText);
+                    throw new Error('Chyba serveru: ' + response.status);
+                }
+            } catch (err) {
+                console.error("Chyba při fetch požadavku:", err);
+                statusMsg.className = 'status-msg status-error';
+                statusMsg.innerText = '❌ Nepodařilo se odeslat report. Zkontrolujte konzoli (F12).';
+                statusMsg.style.display = 'block';
+            }
+        });
+    </script>
+
+
+    <script>
+        // Datum vyhotovení v hlavičce dokumentu
+        (function () {
+            var d = new Date().toLocaleDateString('cs-CZ', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            document.querySelectorAll('.docdate').forEach(function (el) { el.textContent = d; });
+        })();
+    </script>
+</body>
+</html>
+
+
+
+
+
+

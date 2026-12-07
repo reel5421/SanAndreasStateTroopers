@@ -1,0 +1,548 @@
+﻿<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAN ANDREAS STATE POLICE — Zápis Patroly</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #07090e;
+            color: #e6edf3;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: linear-gradient(135deg, #050b14 0%, #0d1e38 100%); border-bottom: 3px solid #2563eb;
+            border-bottom: 2px solid #c59b27;
+            padding: 1.2rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+        }
+
+        .header-side {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .header-side img {
+            max-height: 110px;
+            width: auto;
+        }
+
+        .header-center {
+            flex: 2;
+        }
+
+        .header-center h1 {
+            color: #ffffff;
+            font-size: 2.2rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-weight: 800;
+        }
+
+        .header-center p {
+            color: #c59b27;
+            font-weight: 600;
+            margin-top: 0.2rem;
+            font-size: 0.95rem;
+        }
+
+        nav {
+            background-color: #121721;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid #1f2733;
+        }
+
+        nav a {
+            color: #e6edf3;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.95rem;
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            transition: color 0.2s, background 0.2s;
+        }
+
+        nav a:hover {
+            color: #c59b27;
+        }
+
+        .btn-login {
+            background-color: rgba(197, 155, 39, 0.1);
+            border: 1px solid #c59b27;
+            color: #c59b27 !important;
+            padding: 0.5rem 1.2rem;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-login:hover {
+            background-color: #c59b27 !important;
+            color: #0b0e14 !important;
+        }
+
+        .main-container {
+            flex: 1;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem;
+            width: 100%;
+        }
+
+        .form-card {
+            background-color: #121721;
+            border: 1px solid #1f2733;
+            border-radius: 8px;
+            padding: 2.5rem;
+        }
+
+        .form-title {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .form-title h2 {
+            color: #c59b27;
+            font-size: 1.8rem;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-title p {
+            color: #8b949e;
+            font-size: 0.95rem;
+        }
+
+        .section-heading {
+            color: #4a9dec;
+            font-size: 1.15rem;
+            margin: 1.8rem 0 1rem 0;
+            padding-bottom: 0.4rem;
+            border-bottom: 1px solid #1f2733;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.9rem;
+            color: #c9d1d9;
+            margin-bottom: 0.4rem;
+            font-weight: 600;
+        }
+
+        input[type="text"],
+        input[type="time"],
+        input[type="date"],
+        textarea {
+            width: 100%;
+            padding: 0.75rem;
+            background-color: #07090e;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            color: #e6edf3;
+            font-size: 0.95rem;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #c59b27;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 110px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            background-color: #c59b27;
+            color: #0b0e14;
+            font-weight: bold;
+            padding: 0.9rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 1rem;
+        }
+
+        .submit-btn:hover {
+            background-color: #e5b32a;
+        }
+
+        #status-message {
+            margin-top: 1rem;
+            text-align: center;
+            font-weight: bold;
+            font-size: 0.95rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            background-color: #0d1b2a;
+            color: #8b949e;
+            font-size: 0.85rem;
+            border-top: 1px solid #1f2733;
+            margin-top: auto;
+        }
+
+        @media (max-width: 650px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="forms.css">
+    <link rel="stylesheet" href="gov-theme.css?v=1">
+</head>
+<body>
+    
+    </div>
+
+        <header style="background: #0d1117; border-bottom: 2px solid #1e3a8a; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; color: white;">
+        <div style="display: flex; align-items: center; gap: 1.2rem;">
+            <img src="logo.png" style="max-height: 65px; filter: drop-shadow(0px 2px 4px rgba(0,0,0,0.5));">
+            <div>
+                <h1 style="font-size: 1.6rem; margin: 0; color: #ffffff; letter-spacing: 1px; font-weight: 800; text-transform: uppercase;">San Andreas State Police</h1>
+                <p style="font-size: 0.9rem; margin: 0.2rem 0 0 0; color: #c59b27; font-weight: 600;">Oběť — Čest — Služba | Oficiální Portál</p>
+            </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 20px; font-weight: bold;">
+            <span style="color: #e2e8f0; font-size: 0.95rem;">Tísňová linka: <strong style="color: #3b82f6; font-size: 1.1rem;">📞 911</strong></span>
+            <span style="background: #1e3a8a; color: white; padding: 0.5rem 1rem; border-radius: 4px; font-size: 0.85rem; letter-spacing: 0.5px; border: 1px solid #3b82f6;">NONSTOP OPERAČNÍ STŘEDISKO</span>
+        </div>
+    </header>
+
+    <nav>
+        <a href="index.html">Úvod</a>
+        <a href="o-nas.html">O nás</a>
+        <a href="media.html">Media Relations</a>
+        <a href="divize.html">Divize</a>
+        <a href="vedeni.html">Vedení</a>
+        <a href="kontakty.html">Kontakty</a>
+    </nav>
+
+    <div class="main-container">
+        <a href="interni.html" class="btn-back" style="display:inline-block;margin:0 0 14px;padding:9px 16px;text-decoration:none;font-weight:700;font-size:.9rem;">&larr; Zpět do interního systému</a>
+        <div class="form-card">
+            <div class="letterhead">
+                <div class="lh-official">Pouze pro služební použití — Official Use Only</div>
+                <div class="lh-top">
+                    <img src="logo.png" alt="SASP">
+                    <div class="lh-agency">
+                        <div class="lh-state">State of San Andreas</div>
+                        <div class="lh-name">San Andreas State Police</div>
+                        <div class="lh-motto">Oběť — Čest — Služba</div>
+                    </div>
+                    <div class="lh-meta">
+                        <strong>SASP-PR-01</strong>
+                        Formulář SASP<br>
+                        Vyhotoveno: <span class="docdate">—</span>
+                    </div>
+                </div>
+                <div class="lh-title">
+                    <h2>Zápis hlídkové služby (Patrol Report)</h2>
+                    <p>Oficiální hlášení o průběhu a výsledcích patroly</p>
+                </div>
+            </div>
+            <form id="patrolForm">
+
+                <div class="section-heading">Zasahující Trooper &amp; Posádka</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="trooperJmeno">Jméno a příjmení Troopera:</label>
+                        <input type="text" id="trooperJmeno" required placeholder="např. Marcus Vance">
+                    </div>
+                    <div class="form-group">
+                        <label for="posadka">Spolujezdec / Posádka:</label>
+                        <input type="text" id="posadka" placeholder="např. Officer John Doe (nebo Solo)">
+                    </div>
+                </div>
+
+                <div class="section-heading">Služební Vozidlo &amp; Stav</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="vozidlo">Typ vozidla:</label>
+                        <input type="text" id="vozidlo" required placeholder="např. Vapid Stanier / Cruiser">
+                    </div>
+                    <div class="form-group">
+                        <label for="spz">Registrační značka (SPZ):</label>
+                        <input type="text" id="spz" required placeholder="např. 49XYZ123">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="fotoPred">Foto PŘED patrolou (URL adresa):</label>
+                        <input type="text" id="fotoPred" required placeholder="https://imgur.com/...">
+                    </div>
+                    <div class="form-group">
+                        <label for="fotoPo">Foto PO patrole (URL adresa — vyplní se před ukončením):</label>
+                        <input type="text" id="fotoPo" required placeholder="https://imgur.com/...">
+                    </div>
+                </div>
+
+                <div class="section-heading">Čas Patroly (měří se automaticky)</div>
+                <div class="patrol-clock" id="clockBox">
+                    <div class="pc-state" id="pcState">Patrola nezahájena</div>
+                    <div class="pc-time" id="pcTime">00:00:00</div>
+                    <div class="pc-meta">
+                        <span>Začátek: <b id="pcStart">—</b></span>
+                        <span>Konec: <b id="pcEnd">—</b></span>
+                    </div>
+                </div>
+                <button type="button" class="btn-start" id="btnStart">Zahájit patrolu</button>
+
+                <div class="section-heading">Deník Patroly (časová osa)</div>
+                <p style="font-size:.86rem; color:#5b6577; margin-bottom:.6rem;">Během patroly si zapisujte dění. Ke každému záznamu se automaticky přidá čas.</p>
+                <div class="log-add">
+                    <input type="text" id="logText" placeholder="např. Dopravní kontrola, Vinewood Blvd, překročení rychlosti" disabled>
+                    <button type="button" class="btn-add" id="btnAdd" disabled>Přidat záznam</button>
+                </div>
+                <div class="chips" id="chips">
+                    <button type="button" class="chip" data-t="Dopravní kontrola (10-11)" disabled>Dopravní kontrola</button>
+                    <button type="button" class="chip" data-t="Zatčení" disabled>Zatčení</button>
+                    <button type="button" class="chip" data-t="Pronásledování (10-80)" disabled>Pronásledování</button>
+                    <button type="button" class="chip" data-t="Dopravní nehoda (10-50)" disabled>Dopravní nehoda</button>
+                    <button type="button" class="chip" data-t="Přestávka (10-5)" disabled>Přestávka</button>
+                    <button type="button" class="chip" data-t="Pokračování v patrole (10-98)" disabled>Pokračování</button>
+                </div>
+                <div class="log-list" id="logList"><div class="log-empty">Zatím žádné záznamy. Zahajte patrolu.</div></div>
+
+                <div class="section-heading">Závěrečné Shrnutí Patroly</div>
+                <div class="form-group">
+                    <label for="popisUdalosti">Co se stalo / Shrnutí (vyplní se před ukončením):</label>
+                    <textarea id="popisUdalosti" required placeholder="Shrňte klíčové momenty, řešené přestupky, nehody nebo zásahy během patroly..."></textarea>
+                </div>
+
+                <div class="cert-box">
+                    <strong>Prohlášení příslušníka</strong>
+                    Odesláním tohoto formuláře potvrzuji, že všechny uvedené údaje jsou pravdivé a úplné. Falšování nebo zkreslení služebního záznamu podléhá vnitřnímu šetření a disciplinárnímu řízení.
+                </div>
+
+                <button type="submit" class="submit-btn btn-end" id="btnEnd" disabled>Ukončit patrolu a odeslat zápis</button>
+                <div id="status-message" class="status-msg"></div>
+
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 San Andreas State Police — Všechna práva vyhrazena.</p>
+    </footer>
+
+    <script src="config.js"></script>
+    <script src="sasp-embed.js?v=3"></script>
+    <script>SASP.requireOfficer();</script>
+    <script src="sasp-gate.js?v=3"></script>
+    <script>
+        const WEBHOOK_URL = window.SASP_API + "/submit/patrol";
+        const KEY = 'sasp_patrol_v1';
+        const $ = id => document.getElementById(id);
+        const FIELDS = ['trooperJmeno', 'posadka', 'vozidlo', 'spz', 'fotoPred', 'fotoPo', 'popisUdalosti'];
+        const LOCKED = ['trooperJmeno', 'posadka', 'vozidlo', 'spz', 'fotoPred'];
+        let state = null;   // { start: ms, log: [{ t: ms, text }] }
+        let timer = null;
+
+        const pad = n => String(n).padStart(2, '0');
+        const fmtClock = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return pad(Math.floor(s / 3600)) + ':' + pad(Math.floor(s % 3600 / 60)) + ':' + pad(s % 60); };
+        const fmtTime = ms => { const d = new Date(ms); return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); };
+        const fmtDateTime = ms => { const d = new Date(ms); return pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear() + ' ' + fmtTime(ms); };
+        const fmtDur = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 3600) + ' h ' + pad(Math.floor(s % 3600 / 60)) + ' min ' + pad(s % 60) + ' s'; };
+        const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+        // ---- uložení rozpracované patroly (přežije obnovení stránky) ----
+        function save() {
+            try {
+                const f = {}; FIELDS.forEach(id => f[id] = $(id).value);
+                localStorage.setItem(KEY, JSON.stringify({ state: state, fields: f }));
+            } catch (e) {}
+        }
+        function loadSaved() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
+        function clearSaved() { try { localStorage.removeItem(KEY); } catch (e) {} }
+
+        // ---- vykreslení ----
+        function renderLog() {
+            const box = $('logList');
+            if (!state || !state.log.length) { box.innerHTML = '<div class="log-empty">Zatím žádné záznamy. Zahajte patrolu.</div>'; return; }
+            box.innerHTML = state.log.map(e => '<div class="log-row"><time>' + fmtTime(e.t) + '</time><span>' + esc(e.text) + '</span></div>').join('');
+            box.scrollTop = box.scrollHeight;
+        }
+        function tick() { if (state) $('pcTime').textContent = fmtClock(Date.now() - state.start); }
+        function setRunning(on) {
+            $('clockBox').classList.toggle('running', on);
+            $('pcState').textContent = on ? 'Patrola probíhá' : 'Patrola nezahájena';
+            $('btnStart').disabled = on;
+            $('btnEnd').disabled = !on;
+            $('btnAdd').disabled = !on;
+            $('logText').disabled = !on;
+            document.querySelectorAll('.chip').forEach(c => c.disabled = !on);
+            LOCKED.forEach(id => $(id).readOnly = on);
+            clearInterval(timer);
+            if (on) {
+                $('pcStart').textContent = fmtDateTime(state.start);
+                $('pcEnd').textContent = '—';
+                tick(); timer = setInterval(tick, 1000);
+            } else {
+                $('pcTime').textContent = '00:00:00';
+                $('pcStart').textContent = '—';
+                $('pcEnd').textContent = '—';
+            }
+            renderLog();
+        }
+        function showStatus(ok, text) {
+            const el = $('status-message');
+            el.className = 'status-msg ' + (ok ? 'status-success' : 'status-error');
+            el.textContent = text; el.style.display = 'block';
+        }
+
+        // ---- zahájení patroly ----
+        $('btnStart').addEventListener('click', function () {
+            for (const id of ['trooperJmeno', 'vozidlo', 'spz', 'fotoPred']) {
+                if (!$(id).reportValidity()) return;
+            }
+            state = { start: Date.now(), log: [{ t: Date.now(), text: 'Zahájení patroly (10-41)' }] };
+            $('status-message').style.display = 'none';
+            setRunning(true); save();
+        });
+
+        // ---- deník ----
+        function addEntry(text) {
+            text = (text || '').trim();
+            if (!state || !text) return;
+            state.log.push({ t: Date.now(), text: text });
+            renderLog(); save();
+        }
+        $('btnAdd').addEventListener('click', () => { addEntry($('logText').value); $('logText').value = ''; $('logText').focus(); });
+        $('logText').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('btnAdd').click(); } });
+        document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => addEntry(c.dataset.t)));
+        FIELDS.forEach(id => $(id).addEventListener('input', save));
+
+        // ---- ukončení a odeslání ----
+        function logFields(log) {
+            const lines = log.map(e => '`' + fmtTime(e.t) + '` ' + SASP.cut(e.text, 180));
+            const out = []; let cur = '', used = 0;
+            for (const line of lines) {
+                if ((cur + line).length > 980) {
+                    if (out.length >= 3) break;
+                    out.push(cur); cur = '';
+                }
+                cur += (cur ? '\n' : '') + line; used++;
+            }
+            if (cur && out.length < 4) out.push(cur);
+            const rest = lines.length - used;
+            if (rest > 0) out[out.length - 1] += '\n… + ' + rest + ' dalších záznamů';
+            return out.map((v, i) => ({ name: 'DENÍK PATROLY — ČASOVÁ OSA' + (out.length > 1 ? ' (' + (i + 1) + '/' + out.length + ')' : ''), value: v, inline: false }));
+        }
+
+        $('patrolForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (!state) return;
+
+            const btn = $('btnEnd');
+            const endMs = Date.now();
+            const log = state.log.concat([{ t: endMs, text: 'Ukončení patroly (10-42)' }]);
+            const v = id => $(id).value;
+            const no = SASP.docNo("PR");
+
+            btn.disabled = true; btn.textContent = 'Odesílám zápis...';
+            showStatus(true, 'Probíhá odesílání hlášení na server...');
+
+            const payload = {
+                username: "SASP Patrol Records",
+                avatar_url: SASP.logo,
+                embeds: [SASP.embed({
+                    no: no,
+                    form: "SASP-PR-01 — Zápis hlídkové služby (Patrol Report)",
+                    title: "ZÁPIS HLÍDKOVÉ SLUŽBY",
+                    fields: [
+                        { name: "SEKCE A — POSÁDKA", value: '**Trooper:** ' + SASP.cut(v('trooperJmeno')) + '\n**Spolujezdec:** ' + SASP.cut(v('posadka') || 'Nikdo / Solo'), inline: true },
+                        { name: "SEKCE B — VOZIDLO", value: '**Typ:** ' + SASP.cut(v('vozidlo')) + '\n**SPZ:** ' + SASP.cut(v('spz')), inline: true },
+                        { name: "SEKCE C — ČAS PATROLY", value: '**Začátek:** ' + fmtDateTime(state.start) + '\n**Konec:** ' + fmtDateTime(endMs) + '\n**Doba služby:** ' + fmtDur(endMs - state.start), inline: false },
+                        { name: "STAV VOZIDLA (FOTODOKUMENTACE)", value: '**Před patrolou:** ' + SASP.cut(v('fotoPred')) + '\n**Po patrole:** ' + SASP.cut(v('fotoPo')), inline: false }
+                    ].concat(logFields(log)).concat([
+                        { name: "ZÁVĚREČNÉ SHRNUTÍ PATROLY", value: SASP.cut(v('popisUdalosti')), inline: false }
+                    ])
+                })]
+            };
+
+            fetch(WEBHOOK_URL, {
+                method: 'POST',
+                headers: SASP.authHeaders(),
+                body: JSON.stringify(payload)
+            })
+            .then(response => {
+                SASP.check401(response);
+                if (!response.ok) throw new Error('Chyba při odesílání na Discord.');
+                clearSaved(); state = null;
+                $('patrolForm').reset();
+                setRunning(false);
+                showStatus(true, 'Patrola ukončena. Zápis byl odeslán (' + no + ').');
+                btn.textContent = 'Ukončit patrolu a odeslat zápis'; btn.disabled = true;
+            })
+            .catch(error => {
+                console.error(error);
+                showStatus(false, 'Nastala chyba při odesílání. Patrola stále běží, zkuste to prosím znovu.');
+                btn.textContent = 'Ukončit patrolu a odeslat zápis'; btn.disabled = false;
+            });
+        });
+
+        // ---- obnovení rozpracované patroly ----
+        (function () {
+            const saved = loadSaved();
+            if (!saved) return;
+            FIELDS.forEach(id => { if (saved.fields && saved.fields[id] != null) $(id).value = saved.fields[id]; });
+            if (saved.state && saved.state.start) { state = saved.state; setRunning(true); }
+        })();
+    </script>
+
+
+    <script>
+        // Datum vyhotovení v hlavičce dokumentu
+        (function () {
+            var d = new Date().toLocaleDateString('cs-CZ', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            document.querySelectorAll('.docdate').forEach(function (el) { el.textContent = d; });
+        })();
+    </script>
+</body>
+</html>
+
+
+
+
+

@@ -1,0 +1,681 @@
+﻿<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SASP — Standard Operating Procedure (SOP)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #07090e;
+            color: #e6edf3;
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, #050b14 0%, #0d1e38 100%); border-bottom: 3px solid #2563eb;
+            border-bottom: 3px solid #c59b27;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+        }
+
+        .header-side {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .header-side img {
+            max-height: 110px;
+            width: auto;
+            
+        }
+
+        .header-center {
+            flex: 2;
+        }
+
+        .header-center h1 {
+            color: #ffffff;
+            font-size: 2rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .header-center p {
+            color: #c59b27;
+            font-weight: 600;
+            margin-top: 0.3rem;
+            font-size: 0.95rem;
+        }
+
+        nav {
+            background-color: #161b22;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding: 1rem;
+            border-bottom: 1px solid #30363d;
+        }
+
+        nav a {
+            color: #e6edf3;
+            text-decoration: none;
+            font-weight: bold;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            transition: background 0.3s, color 0.3s;
+            font-size: 0.95rem;
+        }
+
+        nav a:hover, nav a.active {
+            background-color: #21262d;
+            color: #c59b27;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .btn-back {
+            display: inline-block;
+            background-color: #21262d;
+            color: #e6edf3;
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+            border: 1px solid #30363d;
+            transition: background 0.3s;
+        }
+
+        .btn-back:hover {
+            background-color: #30363d;
+            color: #c59b27;
+        }
+
+        .page-title {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .page-title h2 {
+            color: #c59b27;
+            font-size: 2.2rem;
+            text-transform: uppercase;
+        }
+
+        .page-title p {
+            color: #8b949e;
+            margin-top: 0.5rem;
+            font-size: 1.05rem;
+        }
+
+        .sop-card {
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .sop-card h3 {
+            color: #58a6ff;
+            font-size: 1.4rem;
+            border-bottom: 1px solid #30363d;
+            padding-bottom: 0.6rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .sop-card h4 {
+            color: #c59b27;
+            font-size: 1.1rem;
+            margin-top: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .sop-card ul, .sop-card ol {
+            padding-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .sop-card li {
+            margin-bottom: 0.5rem;
+            color: #e6edf3;
+        }
+
+        .highlight-box {
+            background-color: #0d1b2a;
+            border-left: 4px solid #c59b27;
+            padding: 1rem;
+            border-radius: 4px;
+            margin: 1rem 0;
+            color: #8b949e;
+        }
+
+        .alert-box {
+            background-color: rgba(248, 81, 73, 0.1);
+            border-left: 4px solid #f85149;
+            padding: 1rem;
+            border-radius: 4px;
+            margin: 1rem 0;
+            color: #ff7b72;
+        }
+
+        .code-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .code-item {
+            background-color: #07090e;
+            border: 1px solid #30363d;
+            padding: 0.8rem 1rem;
+            border-radius: 6px;
+        }
+
+        .code-item strong {
+            color: #c59b27;
+        }
+
+        .law-item {
+            background-color: #07090e;
+            border: 1px solid #30363d;
+            padding: 0.8rem 1rem;
+            border-radius: 6px;
+            margin-bottom: 0.8rem;
+        }
+
+        .law-item strong {
+            color: #58a6ff;
+        }
+
+        .law-price {
+            color: #3fb950;
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            background-color: #0d1b2a;
+            color: #8b949e;
+            margin-top: 3rem;
+            border-top: 1px solid #30363d;
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+    <style>
+        .doc-meta { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:.8rem; margin-bottom:2rem; }
+        .doc-meta div { background:rgba(8,12,19,.8); border:1px solid #1f2a3b; border-radius:10px; padding:.8rem 1rem; font-size:.9rem; color:#8b98a9; }
+        .doc-meta strong { display:block; color:#e3bd4f; font-size:.72rem; letter-spacing:1px; text-transform:uppercase; margin-bottom:.2rem; }
+        .toc { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:.6rem; margin-top:1rem; }
+        .toc a { display:flex; gap:.7rem; align-items:center; padding:.7rem 1rem; background:rgba(8,12,19,.8); border:1px solid #1f2a3b; border-radius:10px; color:#e6edf3; text-decoration:none; font-weight:600; font-size:.92rem; transition:border-color .18s,color .18s; }
+        .toc a:hover { border-color:#c59b27; color:#e3bd4f; }
+        .toc a span { color:#c59b27; font-weight:800; min-width:2rem; }
+        .chapter-no { display:inline-block; background:linear-gradient(135deg,#e3bd4f,#c59b27); color:#0b0e14; font-weight:800; font-size:.75rem; letter-spacing:1px; padding:.2rem .6rem; border-radius:6px; margin-right:.6rem; vertical-align:middle; }
+        .sec { margin-top:1.6rem; padding-top:1.2rem; border-top:1px dashed #1f2a3b; }
+        .sec:first-of-type { border-top:none; padding-top:0; margin-top:1rem; }
+        .sec-id { color:#c59b27; font-weight:800; margin-right:.4rem; }
+        .sec h4 { margin-top:0 !important; }
+        .tag { display:inline-block; font-size:.68rem; font-weight:800; letter-spacing:1px; text-transform:uppercase; padding:.12rem .5rem; border-radius:5px; margin-right:.4rem; background:#1e3a8a; color:#fff; vertical-align:middle; }
+        .tag.proc { background:#14532d; }
+        .rank-table { width:100%; border-collapse:collapse; margin:1rem 0; font-size:.92rem; }
+        .rank-table th, .rank-table td { padding:.55rem .8rem; text-align:left; border-bottom:1px solid #1f2a3b; }
+        .rank-table th { color:#e3bd4f; font-size:.74rem; letter-spacing:1px; text-transform:uppercase; background:#0b1322; }
+    </style>
+    <link rel="stylesheet" href="site.css">
+    <script src="sasp-embed.js?v=3"></script>
+    <script src="sasp-gate.js?v=3"></script>
+    <link rel="stylesheet" href="gov-theme.css?v=1">
+</head>
+<body>
+    
+    </div>
+
+        <header style="background: #0d1117; border-bottom: 2px solid #1e3a8a; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; color: white;">
+        <div style="display: flex; align-items: center; gap: 1.2rem;">
+            <img src="logo.png" style="max-height: 65px; filter: drop-shadow(0px 2px 4px rgba(0,0,0,0.5));">
+            <div>
+                <h1 style="font-size: 1.6rem; margin: 0; color: #ffffff; letter-spacing: 1px; font-weight: 800; text-transform: uppercase;">San Andreas State Police</h1>
+                <p style="font-size: 0.9rem; margin: 0.2rem 0 0 0; color: #c59b27; font-weight: 600;">Oběť — Čest — Služba | Oficiální Portál</p>
+            </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 20px; font-weight: bold;">
+            <span style="color: #e2e8f0; font-size: 0.95rem;">Tísňová linka: <strong style="color: #3b82f6; font-size: 1.1rem;">📞 911</strong></span>
+            <span style="background: #1e3a8a; color: white; padding: 0.5rem 1rem; border-radius: 4px; font-size: 0.85rem; letter-spacing: 0.5px; border: 1px solid #3b82f6;">NONSTOP OPERAČNÍ STŘEDISKO</span>
+        </div>
+    </header>
+
+    <nav>
+        <a href="index.html">Úvod</a>
+        <a href="o-nas.html">O nás</a>
+        <a href="media.html">Media Relations</a>
+        <a href="divize.html">Divize</a>
+        <a href="vedeni.html">Vedení</a>
+        <a href="kontakty.html">Kontakty</a>
+    </nav>
+
+    <div class="container">
+        <a href="interni.html" class="btn-back">&larr; Zpět do interního systému</a>
+
+        <div class="page-title">
+            <h2>SASP Policy Manual (SPM)</h2>
+            <p>Standard Operating Procedure — závazný soubor politik a postupů pro všechny příslušníky San Andreas State Police.</p>
+        </div>
+
+        <div class="doc-meta">
+            <div><strong>Dokument</strong>SPM 100.1 — Standard Operating Procedure</div>
+            <div><strong>Platí pro</strong>Všechny hodnosti, Commissioner až Probationary Trooper</div>
+            <div><strong>Odpovědné oddělení (OPI)</strong>Administration and Standards Bureau</div>
+            <div><strong>Revize</strong>Prosinec 2026</div>
+        </div>
+
+        <div class="sop-card">
+            <h3>Předmluva</h3>
+            <p>San Andreas State Police (SASP) je státní složka, jejíž odpovědnost zahrnuje dohled nad dálnicemi a silničním provozem i obecné vymáhání práva na celém území státu. Tento manuál dává příslušníkům v terénu jednotné politiky a postupy, aby bylo vymáhání práva <strong>spravedlivé, nestranné a jednotné</strong>.</p>
+            <p>Základním měřítkem každého zásahu je <strong>odborný úsudek</strong> a respekt k ústavním a zákonným právům každého člověka. Žádný předpis nedokáže popsat všechny situace. Kde manuál mlčí, jedná příslušník tak, aby obstál před nadřízeným, vnitřním šetřením i veřejností.</p>
+            <p><em>Pojmy:</em> <strong>Politika</strong> říká, co je příslušník povinen dodržet. <strong>Postup</strong> říká, jak to provést. <strong>Supervisor</strong> je příslušník v hodnosti Sergeant a výše, který je právě ve službě.</p>
+
+            <h4>Obsah</h4>
+            <div class="toc">
+                <a href="#k1"><span>1</span> Hlídková služba a obecné zásady</a>
+                <a href="#k2"><span>2</span> Radiokomunikace a 10-kódy</a>
+                <a href="#k3"><span>3</span> Dopravní kontrola (Highway Enforcement)</a>
+                <a href="#k4"><span>4</span> Pronásledování a PIT manévr</a>
+                <a href="#k5"><span>5</span> Zatýkání a práva Miranda</a>
+                <a href="#k6"><span>6</span> Použití síly (Use of Force)</a>
+                <a href="#k7"><span>7</span> Dokumentace a hlášení</a>
+                <a href="#k8"><span>8</span> Chování, odpovědnost a vnitřní šetření</a>
+                <a href="#p1"><span>A</span> Příloha — Trestní a Dopravní zákoník</a>
+            </div>
+        </div>
+
+        <div class="sop-card" id="k1">
+            <h3><span class="chapter-no">KAPITOLA 1</span>Hlídková služba a obecné zásady</h3>
+            <div class="sec">
+                <h4><span class="sec-id">1.1</span>Účel a působnost</h4>
+                <p><span class="tag">Politika</span>Příslušníci SASP zajišťují bezpečnost občanů, vymáhání práva a plynulý a bezpečný silniční provoz. Manuál platí pro všechny příslušníky bez ohledu na hodnost nebo divizi (Patrol Division, SWAT, Traffic Enforcement Bureau a další).</p>
+            </div>
+            <div class="sec">
+                <h4><span class="sec-id">1.2</span>Základní kodex</h4>
+                <ul>
+                    <li><strong>Profesionalita:</strong> Jednejte s chladnou hlavou, věcně a s respektem vůči veřejnosti i kolegům.</li>
+                    <li><strong>Dodržování zákonů:</strong> Striktně dodržujte platný Trestní a Dopravní zákoník, vnitřní předpisy a služební přísahu.</li>
+                    <li><strong>Nestrannost:</strong> Vymáhání práva nesmí být ovlivněno původem, vzhledem ani postavením osoby.</li>
+                    <li><strong>Čestnost:</strong> Příslušník neuvádí vědomě nepravdivé údaje v hlášení, na rádiu ani při výpovědi.</li>
+                </ul>
+            </div>
+            <div class="sec">
+                <h4><span class="sec-id">1.3</span>Výstroj a uniforma</h4>
+                <p><span class="tag proc">Postup</span>Do služby nastupujte výhradně v řádné uniformě odpovídající vaší hodnosti a s předepsanou výbavou: zbraň, taser, pouta, vesta a rádio. Vybavení musí být funkční a nabité před každým výjezdem. Odznak (Badge) se nosí viditelně.</p>
+            </div>
+            <div class="sec">
+                <h4><span class="sec-id">1.4</span>Nástup a ukončení služby</h4>
+                <ol>
+                    <li>Po nástupu nahlaste na rádiu <strong>10-8</strong> a svůj volací znak (State-X).</li>
+                    <li>Zkontrolujte přidělené služební vozidlo (majáky, rádio, výbava) a nahlaste případné závady Supervisorovi.</li>
+                    <li>Po skončení služby nahlaste <strong>10-7</strong>, odevzdejte hlášení a vozidlo vraťte na určené místo.</li>
+                </ol>
+            </div>
+            <div class="sec">
+                <h4><span class="sec-id">1.5</span>Řetězec velení</h4>
+                <p><span class="tag">Politika</span>Příkazy se předávají v řetězci velení. Příslušník plní zákonné příkazy nadřízeného. Zjevně protiprávní příkaz nesmí plnit a musí ho nahlásit Internal Affairs.</p>
+                <table class="rank-table">
+                    <thead><tr><th>Skupina</th><th>Hodnosti</th></tr></thead>
+                    <tbody>
+                        <tr><td>Command Staff</td><td>Commissioner, Deputy Commissioner, Assistant Commissioner, Colonel, Lieutenant Colonel, Captain, Lieutenant</td></tr>
+                        <tr><td>Supervisoři</td><td>Staff Sergeant, Master Sergeant, Sergeant</td></tr>
+                        <tr><td>Troopeři</td><td>Senior Trooper, Trooper 3rd Class, Trooper 2nd Class, Trooper 1st Class</td></tr>
+                        <tr><td>Nováčci</td><td>Probationary Trooper</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="sop-card" id="k2">
+            <h3><span class="chapter-no">KAPITOLA 2</span>Radiokomunikace a 10-kódy</h3>
+            <div class="sec">
+                <h4><span class="sec-id">2.1</span>Zásady vysílání</h4>
+                <p><span class="tag">Politika</span>Komunikace na rádiu musí být stručná, věcná a srozumitelná. Rádio je určeno pro služební sdělení. Prioritu má vždy nouzové hlášení.</p>
+                <ul>
+                    <li>Nejdříve volejte, počkejte na odpověď a teprve potom sdělujte obsah.</li>
+                    <li>Při probíhajícím pronásledování nebo nouzi ostatní jednotky mlčí.</li>
+                    <li>Uvádějte volací znak, polohu (10-20) a povahu události.</li>
+                </ul>
+            </div>
+            <div class="sec">
+                <h4><span class="sec-id">2.2</span>Tabulka kódů</h4>
+                <h4 style="margin-top:0;">10-kódy</h4>
+                <div class="code-grid">
+                    <div class="code-item"><strong>10-0:</strong> Ztracen vizuál</div>
+                    <div class="code-item"><strong>10-1:</strong> Změna frekvence</div>
+                    <div class="code-item"><strong>10-2:</strong> Vrácení na stanici</div>
+                    <div class="code-item"><strong>10-3:</strong> Ticho na frekvenci</div>
+                    <div class="code-item"><strong>10-4:</strong> Rozumím</div>
+                    <div class="code-item"><strong>10-5:</strong> Přestávka</div>
+                    <div class="code-item"><strong>10-6:</strong> Zaneprázdněn</div>
+                    <div class="code-item"><strong>10-7:</strong> Mimo službu</div>
+                    <div class="code-item"><strong>10-8:</strong> Do služby</div>
+                    <div class="code-item"><strong>10-9:</strong> Opakujte hlášení</div>
+                    <div class="code-item"><strong>10-10:</strong> Napadení</div>
+                    <div class="code-item"><strong>10-11:</strong> Traffic stop</div>
+                    <div class="code-item"><strong>10-12:</strong> Samostatná patrola</div>
+                    <div class="code-item"><strong>10-13:</strong> Střelba</div>
+                    <div class="code-item"><strong>10-14:</strong> Prodej drog</div>
+                    <div class="code-item"><strong>10-15:</strong> Převoz do CPZ</div>
+                    <div class="code-item"><strong>10-16:</strong> Krádež vozidla</div>
+                    <div class="code-item"><strong>10-17:</strong> Podezřelá osoba</div>
+                    <div class="code-item"><strong>10-18:</strong> Trespassing</div>
+                    <div class="code-item"><strong>10-20:</strong> Lokace</div>
+                    <div class="code-item"><strong>10-21:</strong> Potřebuju si zavolat</div>
+                    <div class="code-item"><strong>10-22:</strong> Ignorujte příkaz</div>
+                    <div class="code-item"><strong>10-23:</strong> Dorazil na místo</div>
+                    <div class="code-item"><strong>10-24:</strong> Jedu pryč / opouštím místo</div>
+                    <div class="code-item"><strong>10-25:</strong> Domácí násilí</div>
+                    <div class="code-item"><strong>10-27:</strong> Kontrola řidičáků</div>
+                    <div class="code-item"><strong>10-28:</strong> Kontrola SPZ</div>
+                    <div class="code-item"><strong>10-29:</strong> Zkontroluj, jestli není osoba hledaná</div>
+                    <div class="code-item"><strong>10-30:</strong> Hledaná osoba</div>
+                    <div class="code-item"><strong>10-31:</strong> Osoba není v pátrání</div>
+                    <div class="code-item"><strong>10-32:</strong> Potřebuju pomoct / asistence</div>
+                    <div class="code-item"><strong>10-35:</strong> Ukliďte místo</div>
+                    <div class="code-item"><strong>10-41:</strong> Zahájení patroly</div>
+                    <div class="code-item"><strong>10-42:</strong> Ukončení patroly</div>
+                    <div class="code-item"><strong>10-43:</strong> Podejte informace</div>
+                    <div class="code-item"><strong>10-44:</strong> Osoba zemřela</div>
+                    <div class="code-item"><strong>10-50:</strong> Dopravní nehoda</div>
+                    <div class="code-item"><strong>10-51:</strong> Zavolejte odtahovku</div>
+                    <div class="code-item"><strong>10-52:</strong> Potřebuju záchranku</div>
+                    <div class="code-item"><strong>10-53:</strong> Potřebuju hasiče</div>
+                    <div class="code-item"><strong>10-55:</strong> Řidič je pod vlivem alkoholu</div>
+                    <div class="code-item"><strong>10-56:</strong> Chodec je pod vlivem drog</div>
+                    <div class="code-item"><strong>10-60:</strong> Ozbrojen zbraní</div>
+                    <div class="code-item"><strong>10-61:</strong> Ozbrojen řeznou zbraní</div>
+                    <div class="code-item"><strong>10-62:</strong> Únos</div>
+                    <div class="code-item"><strong>10-64:</strong> Sexuální napadení</div>
+                    <div class="code-item"><strong>10-65:</strong> Přeprava do věznice</div>
+                    <div class="code-item"><strong>10-66:</strong> Bezohledný řidič</div>
+                    <div class="code-item"><strong>10-67:</strong> Požár</div>
+                    <div class="code-item"><strong>10-68:</strong> Ozbrojená loupež</div>
+                    <div class="code-item"><strong>10-69:</strong> Vykrádání domu</div>
+                    <div class="code-item"><strong>10-70:</strong> Pěší nahánění</div>
+                    <div class="code-item"><strong>10-71:</strong> Dozor na scénu</div>
+                    <div class="code-item"><strong>10-80:</strong> Ujíždění hlídce</div>
+                    <div class="code-item"><strong>10-90:</strong> Napomenul jsem někoho ze státních složek</div>
+                    <div class="code-item"><strong>10-95:</strong> Zajištění suspecta</div>
+                    <div class="code-item"><strong>10-97:</strong> Na cestě XXXX</div>
+                    <div class="code-item"><strong>10-98:</strong> Pokračování v patrole</div>
+                    <div class="code-item" style="border-color: #f85149;"><strong style="color: #f85149;">10-99:</strong> Panic button</div>
+                </div>
+                <h4>Kódy (Kód) — způsob jízdy a situace</h4>
+                <div class="code-grid">
+                    <div class="code-item"><strong>Kód-1:</strong> Bez majáku a bez sirén</div>
+                    <div class="code-item"><strong>Kód-2:</strong> S majáky bez sirén</div>
+                    <div class="code-item"><strong>Kód-3:</strong> Majáky a sirény</div>
+                    <div class="code-item"><strong>Kód-4:</strong> Situace pod kontrolou</div>
+                    <div class="code-item"><strong>Kód-5:</strong> Felony Stop</div>
+                    <div class="code-item"><strong>Kód-6:</strong> Zahajuji vyšetřování</div>
+                    <div class="code-item"><strong>Kód-11:</strong> Potřebuju zásahové jednotky</div>
+                    <div class="code-item"><strong>Kód-12:</strong> Falešný poplach</div>
+                </div>
+                <h4>Speciální kódy (Code / Signal)</h4>
+                <div class="code-grid">
+                    <div class="code-item"><strong>Code 1000:</strong> Hromadné neštěstí / vlak / letadlo / atd.</div>
+                    <div class="code-item"><strong>Code 200:</strong> Útěk z vězení</div>
+                    <div class="code-item"><strong>Signal 60:</strong> Zátah na drogy</div>
+                    <div class="code-item"><strong>Signal 100:</strong> Ticho na vysílačce</div>
+                    <div class="code-item"><strong>Signal 11:</strong> Měřený úsek</div>
+                </div>
+            </div>
+            <div class="sec">
+                <h4><span class="sec-id">2.3</span>Nouzové hlášení (10-99)</h4>
+                <p><span class="tag proc">Postup</span>Při ohrožení života příslušníka vysílejte <strong>10-99</strong> s polohou. Všechny dostupné jednotky okamžitě reagují. Příslušník, který nouzi vyhlásil, zůstává na rádiu, pokud to dovolí situace.</p>
+            </div>
+        </div>
+
+        <div class="sop-card" id="k3">
+            <h3><span class="chapter-no">KAPITOLA 3</span>Dopravní kontrola (Highway Enforcement)</h3>
+            <div class="sec">
+                <h4><span class="sec-id">3.1</span>Politika</h4>
+                <p><span class="tag">Politika</span>Dopravní kontrola se provádí z důvodu zjištěného nebo důvodně podezřelého porušení předpisů. Cílem je bezpečné zastavení, spravedlivé řešení a ochrana všech zúčastněných. Dohled nad provozem na dálnicích je hlavním posláním SASP.</p>
+            </div>
+            <div class="sec">
+                <h4><span class="sec-id">3.2</span>Standardní dopravní kontrola (10-11)</h4>
+                <ol>
+                    <li><strong>Nahlášení:</strong> Nahlaste na rádiu svou pozici, SPZ vozidla a počet osob (10-11).</li>
+                    <li><strong>Zastavení:</strong> Použijte majáky a zastavte vozidlo na bezpečném místě. Svůj vůz postavte mírně vyosený (ochrana před nárazem zezadu a z boku).</li>
+                    <li><strong>Přístup k vozidlu:</strong> Přistupujte opatrně, sledujte dění uvnitř vozu a zkontrolujte zadní sedadla.</li>
+                    <li><strong>Komunikace:</strong> Pozdravte, představte se, uveďte důvod zastavení a vyžádejte si doklady totožnosti.</li>
+                    <li><strong>Kontrola v MDT:</strong> Ověřte řidiče a vozidlo v policejní databázi.</li>
+                    <li><strong>Uzavření:</strong> Uložte sankci, napomenutí nebo kontrolu ukončete a nahlaste ukončení stopu na rádiu.</li>
+                </ol>
+            </div>
+            <div class="sec">
+                <h4><span class="sec-id">3.3</span>Vysoce rizikové zastavení (High-Risk Stop)</h4>
+                <p><span class="tag proc">Postup</span>Pokud je vozidlo hlášeno jako odcizené, použité při trestném činu nebo jsou jeho pasažéři ozbrojení, neprovádíte standardní kontrolu. Vyžádejte si posily, ke kontaktu s vozidlem přistupujte až po příjezdu dalších jednotek a osoby vyzývejte z krytu vozidla. Velení přebírá nejvýše postavený Supervisor na místě.</p>
+            </div>
+            <div class="sec">
+                <h4><span class="sec-id">3.4</span>Bezpečnost na místě události</h4>
+                <ul>
+                    <li>Vždy zajistěte místo majáky a podle možností zabezpečte místo dopravně.</li>
+                    <li>Stůjte mimo jízdní dráhu a nikdy nestůjte mezi vozidly.</li>
+                    <li>U nehody poskytněte první pomoc a vyžádejte si EMS dříve, než začnete s dokumentací.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="sop-card" id="k4">
+            <h3><span class="chapter-no">KAPITOLA 4</span>Pronásledování a PIT manévr</h3>
+            <div class="sec">
+                <h4><span class="sec-id">4.1</span>Zahájení pronásledování (10-80)</h4>
+                <p><span class="tag">Politika</span>Pronásledování je přípustné jen tehdy, když nebezpečí hrozící z ujíždějícího řidiče převyšuje riziko samotné jízdy. Bezpečnost veřejnosti a příslušníků má vždy přednost před dopadením.</p>
+                <p><span class="tag proc">Postup</span>Nahlaste 10-80, svůj volací znak, polohu, směr jízdy, popis vozidla a důvod pronásledování.</p>
+            </div>
+            <div class="sec">
+                <h4><span class="sec-id">4.2</span>Role jednotek</h4>
+                <ul>
+                    <li><strong>Primary Unit:</strong> Vozidlo, které zahájilo pronásledování. Určuje směr jízdy a hlásí změny.</li>
+                    <li><strong>Secondary Unit:</strong> Druhé vozidlo v pořadí. Přebírá hlášení do rádia, aby se první vůz mohl plně soustředit na řízení.</li>
+                    <li><strong>Supervisor:</strong> Sleduje průběh pronásledování a může ho kdykoli ukončit.</li>
+                </ul>
+            </div>
+            <div class="sec">
+                <h4><span class="sec-id">4.3</span>Ukončení pronásledování</h4>
+                <p><span class="tag proc">Postup</span>Pronásledování se ukončí, pokud:</p>
+                <ul>
+                    <li>riziko pro okolí je zjevně vyšší než význam dopadení,</li>
+                    <li>jednotka ztratí vozidlo z dohledu nebo ztratí kontrolu nad vozem,</li>
+                    <li>to nařídí Supervisor.</li>
+                </ul>
+            </div>
+            <div class="sec">
+                <h4><span class="sec-id">4.4</span>PIT manévr — pravidla a odpovědnost</h4>
+                <ul>
+                    <li>O provedení PIT manévru není nutné předem žádat velení ani Supervisora na rádiu.</li>
+                    <li>Každý Trooper posoudí situaci samostatně na základě vlastního uvážení a vyhodnocení aktuálního rizika.</li>
+                </ul>
+                <div class="alert-box">
+                    <strong>⚠️ Osobní odpovědnost:</strong> Trooper, který se rozhodne PIT manévr provést, nese plnou služební i právní odpovědnost za případné následky (např. škoda způsobená civilistům, zničení služebního auta, nepřiměřené ohrožení na životě). Při neuváženém použití čelí vnitřnímu vyšetřování a interním trestům.
+                </div>
+                <div class="highlight-box">
+                    <strong>🚫 Striktní zákaz:</strong> Je přísně zakázáno provádět PIT manévr na motocykly a čtyřkolky!
+                </div>
+            </div>
+        </div>
+
+        <div class="sop-card" id="k5">
+            <h3><span class="chapter-no">KAPITOLA 5</span>Zatýkání a práva Miranda</h3>
+            <div class="sec">
+                <h4><span class="sec-id">5.1</span>Politika zatýkání</h4>
+                <p><span class="tag">Politika</span>Zatčení lze provést na základě důvodného podezření ze spáchání trestného činu, nebo při spáchání přestupku před očima příslušníka. Zatčená osoba je zacházena důstojně a bez zbytečného násilí.</p>
+            </div>
+            <div class="sec">
+                <h4><span class="sec-id">5.2</span>Postup při zatčení</h4>
+                <ol>
+                    <li>Oznamte osobě, že je zatčena, a důvod zatčení.</li>
+                    <li>Osobu spoutejte a proveďte bezpečnostní prohlídku (zbraně, nebezpečné předměty).</li>
+                    <li>Nahlaste zatčení na rádiu a vyžádejte transport, pokud ho neprovádíte sami.</li>
+                    <li>Přečtěte práva Miranda (viz 5.3), pokud bude následovat výslech.</li>
+                    <li>Osobu předejte do cely a vyplňte booking (viz kapitola 7).</li>
+                </ol>
+            </div>
+            <div class="sec">
+                <h4><span class="sec-id">5.3</span>Práva Miranda</h4>
+                <p>Před jakýmkoliv formálním výslechem nebo eskortou do cely je nutné podezřelému přečíst práva:</p>
+                <div class="highlight-box" style="border-left-color: #58a6ff; font-style: italic; font-size: 1.05rem; color: #ffffff;">
+                    "Máte právo nevypovídat. Cokoli řeknete, může být a bude použito proti vám u soudu.
+                    Máte právo poradit se s advokátem a mít ho přítomného během výslechu.
+                    Pokud si nemůžete dovolit advokáta, bude vám před výslechem ustanoven, pokud si to budete přát.
+                    Rozumíte těmto právům, která vám byla právě přečtena? Přejete si s námi nyní hovořit?"
+                </div>
+            </div>
+            <div class="sec">
+                <h4><span class="sec-id">5.4</span>Transport a péče o zadržené</h4>
+                <p><span class="tag proc">Postup</span>Zadržená osoba je po celou dobu pod dohledem. Před přepravou prohledejte vozidlo i osobu a zajistěte zadrženému bezpečné připoutání. Při zjevné zdravotní potřebě volejte EMS.</p>
+            </div>
+        </div>
+
+        <div class="sop-card" id="k6">
+            <h3><span class="chapter-no">KAPITOLA 6</span>Použití síly (Use of Force)</h3>
+            <div class="sec">
+                <h4><span class="sec-id">6.1</span>Politika</h4>
+                <p><span class="tag">Politika</span>Příslušníci SASP používají sílu jen v takové míře, která je <strong>nezbytná a přiměřená</strong> odporu, kterému čelí. Jakmile odpor ustane, ustává i použití síly.</p>
+            </div>
+            <div class="sec">
+                <h4><span class="sec-id">6.2</span>Stupně použití síly</h4>
+                <ol>
+                    <li><strong>Verbální výzvy:</strong> Využití domluvy a přikázání.</li>
+                    <li><strong>Fyzická síla:</strong> Hmaty, chvaty, poutání.</li>
+                    <li><strong>Méně než smrtící prostředky:</strong> Taser, obušek, slzotvorný plyn.</li>
+                    <li><strong>Smrtící síla:</strong> Použití palné zbraně, výhradně při přímém ohrožení života policisty nebo třetích osob.</li>
+                </ol>
+            </div>
+            <div class="sec">
+                <h4><span class="sec-id">6.3</span>Povinnost zasáhnout a hlásit</h4>
+                <ul>
+                    <li>Příslušník, který je svědkem nepřiměřeného použití síly kolegou, je povinen zasáhnout a incident nahlásit.</li>
+                    <li>Každé použití síly nad rámec verbálních výzev a poutání se hlásí Supervisorovi a zaznamená se v hlášení.</li>
+                    <li>Po použití smrtící síly vždy následuje vnitřní šetření (Internal Affairs).</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="sop-card" id="k7">
+            <h3><span class="chapter-no">KAPITOLA 7</span>Dokumentace a hlášení</h3>
+            <div class="sec">
+                <h4><span class="sec-id">7.1</span>Politika</h4>
+                <p><span class="tag">Politika</span>Každá patrola, zatčení, dopravní incident a použití síly musí být zaznamenáno. Hlášení je věcné, pravdivé a odevzdané do konce služby.</p>
+            </div>
+            <div class="sec">
+                <h4><span class="sec-id">7.2</span>Formuláře</h4>
+                <div class="code-grid">
+                    <div class="code-item"><strong>Zápis patroly:</strong> Zaznamenání průběhu hlídky.</div>
+                    <div class="code-item"><strong>Booking:</strong> Evidence zatčené osoby a obvinění.</div>
+                    <div class="code-item"><strong>Traffic Incident:</strong> Dopravní nehody a přestupky.</div>
+                    <div class="code-item"><strong>Formální stížnost:</strong> Stížnosti na příslušníky předávané Internal Affairs.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sop-card" id="k8">
+            <h3><span class="chapter-no">KAPITOLA 8</span>Chování, odpovědnost a vnitřní šetření</h3>
+            <div class="sec">
+                <h4><span class="sec-id">8.1</span>Politika</h4>
+                <p><span class="tag">Politika</span>Příslušník odpovídá za své jednání ve službě i mimo ni, pokud jím poškodí dobré jméno sboru. Nekázeň, zneužití pravomocí a lživé hlášení jsou důvodem k disciplinárnímu řízení.</p>
+            </div>
+            <div class="sec">
+                <h4><span class="sec-id">8.2</span>Vnitřní šetření</h4>
+                <p><span class="tag proc">Postup</span>Stížnosti a podezření na porušení předpisů vyšetřuje <strong>Internal Affairs</strong>. Příslušník je povinen s vyšetřovateli spolupracovat a pravdivě vypovídat. Standardy výkonu služby a evidenci opatření vede <strong>Administration and Standards Bureau</strong>.</p>
+            </div>
+            <div class="sec">
+                <h4><span class="sec-id">8.3</span>Možné následky</h4>
+                <ul>
+                    <li>Písemné napomenutí nebo strike.</li>
+                    <li>Pozastavení služby nebo snížení hodnosti.</li>
+                    <li>Propuštění ze sboru a předání věci k trestnímu stíhání.</li>
+                </ul>
+                <p style="color:#8b98a9; font-size:.9rem;">Konkrétní míru opatření stanoví velení podle závažnosti a okolností.</p>
+            </div>
+        </div>
+
+        <div class="sop-card" id="p1">
+            <h3><span class="chapter-no">PŘÍLOHA A</span>Výňatek z Trestního a Dopravního Zákoníku (California Model)</h3>
+            <p style="margin-bottom: 1rem;">Pro potřeby hlídkové služby používá SASP paragrafy vycházející z kalifornské legislativy (Penal Code = PC, Vehicle Code = VC).</p>
+
+            <h4>A. Dopravní přestupky (Vehicle Code – VC)</h4>
+            <div class="law-item">
+                <strong>CVC § 22350 – Překročení rychlosti (Unsafe Speed):</strong> <span class="law-price">Pokuta $500 – $1,500</span>
+            </div>
+            <div class="law-item">
+                <strong>CVC § 23103 – Bezohledná jízda (Reckless Driving):</strong> <span class="law-price">Pokuta $2,000</span> + odtah vozidla
+            </div>
+            <div class="law-item">
+                <strong>CVC § 23152 – Řízení pod vlivem návykových látek (DUI):</strong> <span class="law-price">Pokuta $3,000</span> + odebrání řidičského průkazu
+            </div>
+            <div class="law-item">
+                <strong>CVC § 2800.1 – Ujíždění policii / Neuposlechnutí výzvy (Evading LEO):</strong> <span class="law-price">Pokuta $5,000</span> + 20–40 měsíců
+            </div>
+
+            <h4>B. Trestné činy proti pořádku a úřadům (Penal Code – PC)</h4>
+            <div class="law-item">
+                <strong>PC § 148(a) – Maření výkonu úřední osoby / Resisting Arrest:</strong> <span class="law-price">Pokuta $1,500</span> + 15 měsíců
+            </div>
+            <div class="law-item">
+                <strong>PC § 148.5 – Podání falešného/lživého oznámení:</strong> <span class="law-price">Pokuta $2,000</span> + 15 měsíců
+            </div>
+            <div class="law-item">
+                <strong>PC § 243(b) – Napadení policisty (Battery on Peace Officer):</strong> <span class="law-price">Pokuta $5,000</span> + 35 měsíců
+            </div>
+            <div class="law-item">
+                <strong>PC § 664 / 187 – Pokus o vraždu policisty:</strong> <span class="law-price">Pokuta $15,000</span> + 90–120 měsíců
+            </div>
+
+            <h4>C. Zbraně a Nebezpečné látky (Penal Code – PC)</h4>
+            <div class="law-item">
+                <strong>PC § 25400 – Držení nelegální/skryté zbraně (Concealed Firearm):</strong> <span class="law-price">Pokuta $4,000</span> + 25 měsíců
+            </div>
+            <div class="law-item">
+                <strong>PC § 246.3 – Nebezpečná střelba na veřejnosti:</strong> <span class="law-price">Pokuta $5,000</span> + 30 měsíců
+            </div>
+            <div class="law-item">
+                <strong>PC § 11351 – Držení omamných látek za účelem prodeje:</strong> <span class="law-price">Pokuta $5,000 – $15,000</span> + 30–60 měsíců
+            </div>
+    
+        </div>
+
+    </div>
+
+    <footer>
+        <p>&copy; 2026 San Andreas State Police.</p>
+    </footer>
+
+</body>
+</html>
+
+
+
+
+

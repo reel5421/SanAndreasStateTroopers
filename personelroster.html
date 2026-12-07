@@ -1,0 +1,498 @@
+﻿<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SASP — Roster & Evidence</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #07090e;
+            color: #e6edf3;
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, #050b14 0%, #0d1e38 100%); border-bottom: 3px solid #2563eb;
+            border-bottom: 3px solid #c59b27;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+        }
+
+        .header-side {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .header-side img {
+            max-height: 110px;
+            width: auto;
+            
+        }
+
+        .header-center {
+            flex: 2;
+        }
+
+        .header-center h1 {
+            color: #ffffff;
+            font-size: 2rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .header-center p {
+            color: #c59b27;
+            font-weight: 600;
+            margin-top: 0.3rem;
+            font-size: 0.95rem;
+        }
+
+        nav {
+            background-color: #161b22;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding: 1rem;
+            border-bottom: 1px solid #30363d;
+        }
+
+        nav a {
+            color: #e6edf3;
+            text-decoration: none;
+            font-weight: bold;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            transition: background 0.3s, color 0.3s;
+            font-size: 0.95rem;
+        }
+
+        nav a:hover, nav a.active {
+            background-color: #21262d;
+            color: #c59b27;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .btn-back {
+            display: inline-block;
+            background-color: #21262d;
+            color: #e6edf3;
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+            border: 1px solid #30363d;
+            transition: background 0.3s;
+        }
+
+        .btn-back:hover {
+            background-color: #30363d;
+            color: #c59b27;
+        }
+
+        .page-title {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .page-title h2 {
+            color: #c59b27;
+            font-size: 2rem;
+        }
+
+        .page-title p {
+            color: #8b949e;
+            margin-top: 0.5rem;
+        }
+
+        /* Vyhledávací pole */
+        .search-box {
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .search-box input {
+            width: 100%;
+            max-width: 300px;
+            padding: 0.7rem 1rem;
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            color: #e6edf3;
+            font-size: 0.95rem;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #c59b27;
+        }
+
+        /* Stylování tabulky */
+        .table-container {
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        th, td {
+            padding: 0.9rem 1rem;
+            border-bottom: 1px solid #30363d;
+        }
+
+        th {
+            background-color: #0d1b2a;
+            color: #c59b27;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+        }
+
+        tr:hover {
+            background-color: #21262d;
+        }
+
+        .badge-shift {
+            background-color: #21262d;
+            color: #58a6ff;
+            border: 1px solid #30363d;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+
+        .rank-cell { display: inline-flex; align-items: center; gap: .6rem; }
+        .insig { flex: none; }
+        .insig-box { display: inline-flex; align-items: center; justify-content: center; width: 46px; min-height: 24px; flex: none; }
+        .insig.gold { color: #e3bd4f; fill: #e3bd4f; filter: drop-shadow(0 1px 1px rgba(0,0,0,.6)); }
+        .insig.silver { color: #cfd6e2; fill: #cfd6e2; filter: drop-shadow(0 1px 1px rgba(0,0,0,.6)); }
+        .insig.steel { color: #6fa8ff; fill: #6fa8ff; filter: drop-shadow(0 1px 1px rgba(0,0,0,.6)); }
+        .insig.probation { color: #8b98a9; fill: none; stroke: #8b98a9; stroke-width: 1.4; }
+
+        .section-header {
+            background-color: #1b263b !important;
+            color: #c59b27;
+            font-weight: bold;
+            text-align: center;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            background-color: #0d1b2a;
+            color: #8b949e;
+            margin-top: 3rem;
+            border-top: 1px solid #30363d;
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="site.css">
+    <script src="sasp-embed.js?v=3"></script>
+    <script src="sasp-gate.js?v=3"></script>
+    <link rel="stylesheet" href="gov-theme.css?v=1">
+</head>
+<body>
+    
+    </div>
+
+        <header style="background: #0d1117; border-bottom: 2px solid #1e3a8a; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; color: white;">
+        <div style="display: flex; align-items: center; gap: 1.2rem;">
+            <img src="logo.png" style="max-height: 65px; filter: drop-shadow(0px 2px 4px rgba(0,0,0,0.5));">
+            <div>
+                <h1 style="font-size: 1.6rem; margin: 0; color: #ffffff; letter-spacing: 1px; font-weight: 800; text-transform: uppercase;">San Andreas State Police</h1>
+                <p style="font-size: 0.9rem; margin: 0.2rem 0 0 0; color: #c59b27; font-weight: 600;">Oběť — Čest — Služba | Oficiální Portál</p>
+            </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 20px; font-weight: bold;">
+            <span style="color: #e2e8f0; font-size: 0.95rem;">Tísňová linka: <strong style="color: #3b82f6; font-size: 1.1rem;">📞 911</strong></span>
+            <span style="background: #1e3a8a; color: white; padding: 0.5rem 1rem; border-radius: 4px; font-size: 0.85rem; letter-spacing: 0.5px; border: 1px solid #3b82f6;">NONSTOP OPERAČNÍ STŘEDISKO</span>
+        </div>
+    </header>
+
+    <nav>
+        <a href="index.html">Úvod</a>
+        <a href="o-nas.html">O nás</a>
+        <a href="media.html">Media Relations</a>
+        <a href="divize.html">Divize</a>
+        <a href="vedeni.html">Vedení</a>
+        <a href="kontakty.html">Kontakty</a>
+    </nav>
+
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="ins-commissioner" viewBox="0 0 40 40"><polygon points="20.0,-0.2 21.8,4.6 26.8,4.8 22.9,7.9 24.2,12.8 20.0,10.0 15.8,12.8 17.1,7.9 13.2,4.8 18.2,4.6"/><polygon points="32.4,8.8 34.1,13.5 39.2,13.8 35.2,16.9 36.6,21.8 32.4,19.0 28.1,21.8 29.5,16.9 25.5,13.8 30.6,13.5"/><polygon points="27.6,23.3 29.4,28.1 34.5,28.3 30.5,31.5 31.9,36.3 27.6,33.5 23.4,36.3 24.8,31.5 20.8,28.3 25.9,28.1"/><polygon points="12.4,23.3 14.1,28.1 19.2,28.3 15.2,31.5 16.6,36.3 12.4,33.5 8.1,36.3 9.5,31.5 5.5,28.3 10.6,28.1"/><polygon points="7.6,8.8 9.4,13.5 14.5,13.8 10.5,16.9 11.9,21.8 7.6,19.0 3.4,21.8 4.8,16.9 0.8,13.8 5.9,13.5"/></symbol>
+<symbol id="ins-deputy" viewBox="0 0 40 40"><polygon points="20.0,-0.2 21.8,4.6 26.8,4.8 22.9,7.9 24.2,12.8 20.0,10.0 15.8,12.8 17.1,7.9 13.2,4.8 18.2,4.6"/><polygon points="33.0,12.8 34.8,17.6 39.8,17.8 35.9,20.9 37.2,25.8 33.0,23.0 28.8,25.8 30.1,20.9 26.2,17.8 31.2,17.6"/><polygon points="20.0,25.8 21.8,30.6 26.8,30.8 22.9,33.9 24.2,38.8 20.0,36.0 15.8,38.8 17.1,33.9 13.2,30.8 18.2,30.6"/><polygon points="7.0,12.8 8.8,17.6 13.8,17.8 9.9,20.9 11.2,25.8 7.0,23.0 2.8,25.8 4.1,20.9 0.2,17.8 5.2,17.6"/></symbol>
+<symbol id="ins-assistant" viewBox="0 0 40 40"><polygon points="20.0,-0.2 21.8,4.6 26.8,4.8 22.9,7.9 24.2,12.8 20.0,10.0 15.8,12.8 17.1,7.9 13.2,4.8 18.2,4.6"/><polygon points="31.3,19.3 33.0,24.1 38.1,24.3 34.1,27.4 35.5,32.3 31.3,29.5 27.0,32.3 28.4,27.4 24.4,24.3 29.5,24.1"/><polygon points="8.7,19.3 10.5,24.1 15.6,24.3 11.6,27.4 13.0,32.3 8.7,29.5 4.5,32.3 5.9,27.4 1.9,24.3 7.0,24.1"/></symbol>
+<symbol id="ins-colonel" viewBox="0 0 40 40"><polygon points="20.0,-1.0 22.0,4.3 27.6,4.5 23.2,8.0 24.7,13.5 20.0,10.4 15.3,13.5 16.8,8.0 12.4,4.5 18.0,4.3"/><polygon points="20.0,25.0 22.0,30.3 27.6,30.5 23.2,34.0 24.7,39.5 20.0,36.4 15.3,39.5 16.8,34.0 12.4,30.5 18.0,30.3"/></symbol>
+<symbol id="ins-ltcol" viewBox="0 0 40 40"><polygon points="20.0,8.0 23.0,15.9 31.4,16.3 24.8,21.6 27.1,29.7 20.0,25.0 12.9,29.7 15.2,21.6 8.6,16.3 17.0,15.9"/></symbol>
+<symbol id="ins-captain" viewBox="0 0 22 26"><rect x="1" y="1" width="8" height="24" rx="1.2"/><rect x="13" y="1" width="8" height="24" rx="1.2"/></symbol>
+<symbol id="ins-lieutenant" viewBox="0 0 10 26"><rect x="1" y="1" width="8" height="24" rx="1.2"/></symbol>
+<symbol id="ins-staffsgt" viewBox="0 0 32 46"><polygon points="1,10 16.0,1 31,10 31,15 16.0,6 1,15"/><polygon points="1,17 16.0,8 31,17 31,22 16.0,13 1,22"/><polygon points="1,24 16.0,15 31,24 31,29 16.0,20 1,29"/><path d="M1,32 Q16,40 31,32" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M1,38 Q16,46 31,38" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></symbol>
+<symbol id="ins-mastersgt" viewBox="0 0 32 40"><polygon points="1,10 16.0,1 31,10 31,15 16.0,6 1,15"/><polygon points="1,17 16.0,8 31,17 31,22 16.0,13 1,22"/><polygon points="1,24 16.0,15 31,24 31,29 16.0,20 1,29"/><path d="M1,32 Q16,40 31,32" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></symbol>
+<symbol id="ins-sgt" viewBox="0 0 32 30"><polygon points="1,10 16.0,1 31,10 31,15 16.0,6 1,15"/><polygon points="1,17 16.0,8 31,17 31,22 16.0,13 1,22"/><polygon points="1,24 16.0,15 31,24 31,29 16.0,20 1,29"/></symbol>
+<symbol id="ins-senior" viewBox="0 0 32 33"><polygon points="1,10 16.0,1 31,10 31,15 16.0,6 1,15"/><polygon points="1,17 16.0,8 31,17 31,22 16.0,13 1,22"/><path d="M1,25 Q16,33 31,25" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></symbol>
+<symbol id="ins-t3" viewBox="0 0 32 23"><polygon points="1,10 16.0,1 31,10 31,15 16.0,6 1,15"/><polygon points="1,17 16.0,8 31,17 31,22 16.0,13 1,22"/></symbol>
+<symbol id="ins-t2" viewBox="0 0 32 16"><polygon points="1,10 16.0,1 31,10 31,15 16.0,6 1,15"/></symbol>
+</svg>
+    <div class="container">
+        <a href="interni.html" class="btn-back">&larr; Zpět do interního systému</a>
+
+        <div class="page-title">
+            <h2>Roster Sboru — Evidence Příslušníků</h2>
+            <p>Kompletní přehled aktivních členů, služebních čísel, směn a hodností San Andreas State Police.</p>
+        </div>
+
+        <!-- Vyhledávání v tabulce -->
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Hledat podle jména, hodnosti..." onkeyup="searchTable()">
+        </div>
+
+        <!-- Samotná tabulka -->
+        <div class="table-container">
+            <table id="rosterTable">
+                <thead>
+                    <tr>
+                        <th>Volací Znak</th>
+                        <th>Jméno a příjmení</th>
+                        <th>Hodnost</th>
+                        <th>Badge Number</th>
+                        <th>Směna</th>
+                        <th>Discord</th>
+                        <th>Strike</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>State-1</td>
+                        <td>Michael Denver</td>
+                        <td style="color: #c59b27; font-weight: bold;"><span class="rank-cell"><span class="insig-box"><svg class="insig gold" width="30" height="30" viewBox="0 0 40 40" role="img" aria-label="Insignie: Commissioner"><use href="#ins-commissioner"/></svg></span><span>Commissioner</span></span></td>
+                        <td>1068</td>
+                        <td><span class="badge-shift">X</span></td>
+                        <td>owfi__131</td>
+                        <td>0</td>
+                    </tr>
+                    <tr>
+                        <td>State-2</td>
+                        <td>---</td>
+                        <td><span class="rank-cell"><span class="insig-box"><svg class="insig gold" width="30" height="30" viewBox="0 0 40 40" role="img" aria-label="Insignie: Deputy Commissioner"><use href="#ins-deputy"/></svg></span><span>Deputy Commissioner</span></span></td>
+                        <td>1262</td>
+                        <td><span class="badge-shift">X</span></td>
+                        <td>-</td>
+                        <td>0</td>
+                    </tr>
+                    <tr>
+                        <td>State-3</td>
+                        <td>---</td>
+                        <td><span class="rank-cell"><span class="insig-box"><svg class="insig gold" width="30" height="30" viewBox="0 0 40 40" role="img" aria-label="Insignie: Assistant Commissioner"><use href="#ins-assistant"/></svg></span><span>Assistant Commissioner</span></span></td>
+                        <td>1278</td>
+                        <td><span class="badge-shift">X</span></td>
+                        <td>-</td>
+                        <td>0</td>
+                    </tr>
+                    <tr>
+                        <td>State-4</td>
+                        <td>---</td>
+                        <td><span class="rank-cell"><span class="insig-box"><svg class="insig gold" width="30" height="30" viewBox="0 0 40 40" role="img" aria-label="Insignie: Colonel"><use href="#ins-colonel"/></svg></span><span>Colonel</span></span></td>
+                        <td>1312</td>
+                        <td><span class="badge-shift">X</span></td>
+                        <td>-</td>
+                        <td>0</td>
+                    </tr>
+                    <tr>
+                        <td>State-5</td>
+                        <td>---</td>
+                        <td><span class="rank-cell"><span class="insig-box"><svg class="insig gold" width="30" height="30" viewBox="0 0 40 40" role="img" aria-label="Insignie: Lieutenant Colonel"><use href="#ins-ltcol"/></svg></span><span>Lieutenant Colonel</span></span></td>
+                        <td>1333</td>
+                        <td><span class="badge-shift">X</span></td>
+                        <td>-</td>
+                        <td>0</td>
+                    </tr>
+
+                    <!-- COMMAND STAFF -->
+                    <tr class="section-header"><td colspan="7">Command Staff</td></tr>
+                    <tr>
+                        <td>State-6</td>
+                        <td>---</td>
+                        <td><span class="rank-cell"><span class="insig-box"><svg class="insig silver" width="20" height="24" viewBox="0 0 22 26" role="img" aria-label="Insignie: Captain"><use href="#ins-captain"/></svg></span><span>Captain</span></span></td>
+                        <td>1911</td>
+                        <td><span class="badge-shift">X</span></td>
+                        <td>-</td>
+                        <td>0</td>
+                    </tr>
+                    <tr>
+                        <td>State-7</td>
+                        <td>---</td>
+                        <td><span class="rank-cell"><span class="insig-box"><svg class="insig silver" width="20" height="24" viewBox="0 0 22 26" role="img" aria-label="Insignie: Captain"><use href="#ins-captain"/></svg></span><span>Captain</span></span></td>
+                        <td>1972</td>
+                        <td><span class="badge-shift">X</span></td>
+                        <td>-</td>
+                        <td>0</td>
+                    </tr>
+                    <tr>
+                        <td>State-8</td>
+                        <td>---</td>
+                        <td><span class="rank-cell"><span class="insig-box"><svg class="insig silver" width="9" height="24" viewBox="0 0 10 26" role="img" aria-label="Insignie: Lieutenant"><use href="#ins-lieutenant"/></svg></span><span>Lieutenant</span></span></td>
+                        <td>1982</td>
+                        <td><span class="badge-shift">X</span></td>
+                        <td>-</td>
+                        <td>0</td>
+                    </tr>
+                    <tr>
+                        <td>State-9</td>
+                        <td>---</td>
+                        <td><span class="rank-cell"><span class="insig-box"><svg class="insig silver" width="9" height="24" viewBox="0 0 10 26" role="img" aria-label="Insignie: Lieutenant"><use href="#ins-lieutenant"/></svg></span><span>Lieutenant</span></span></td>
+                        <td>2014</td>
+                        <td><span class="badge-shift">X</span></td>
+                        <td>-</td>
+                        <td>0</td>
+                    </tr>
+
+                    <!-- SUPERVISOR STAFF -->
+                    <tr class="section-header"><td colspan="7">Supervisor Staff</td></tr>
+                    <tr><td>State-10</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig gold" width="17" height="24" viewBox="0 0 32 46" role="img" aria-label="Insignie: Staff Sergeant"><use href="#ins-staffsgt"/></svg></span><span>Staff Sergeant</span></span></td><td>2071</td><td><span class="badge-shift">X</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-11</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig gold" width="19" height="24" viewBox="0 0 32 40" role="img" aria-label="Insignie: Master Sergeant"><use href="#ins-mastersgt"/></svg></span><span>Master Sergeant</span></span></td><td>2167</td><td><span class="badge-shift">X</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-12</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig gold" width="26" height="24" viewBox="0 0 32 30" role="img" aria-label="Insignie: Sergeant"><use href="#ins-sgt"/></svg></span><span>Sergeant</span></span></td><td>2463</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-13</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig gold" width="26" height="24" viewBox="0 0 32 30" role="img" aria-label="Insignie: Sergeant"><use href="#ins-sgt"/></svg></span><span>Sergeant</span></span></td><td>2630</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
+
+                    <!-- PATROL STAFF -->
+                    <tr class="section-header"><td colspan="7">Patrol Staff</td></tr>
+                    <!-- Senior Trooper (10x) -->
+                    <tr><td>State-14</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="23" height="24" viewBox="0 0 32 33" role="img" aria-label="Insignie: Senior Trooper"><use href="#ins-senior"/></svg></span><span>Senior Trooper</span></span></td><td>3084</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-15</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="23" height="24" viewBox="0 0 32 33" role="img" aria-label="Insignie: Senior Trooper"><use href="#ins-senior"/></svg></span><span>Senior Trooper</span></span></td><td>3257</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-16</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="23" height="24" viewBox="0 0 32 33" role="img" aria-label="Insignie: Senior Trooper"><use href="#ins-senior"/></svg></span><span>Senior Trooper</span></span></td><td>3292</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-17</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="23" height="24" viewBox="0 0 32 33" role="img" aria-label="Insignie: Senior Trooper"><use href="#ins-senior"/></svg></span><span>Senior Trooper</span></span></td><td>3311</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-18</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="23" height="24" viewBox="0 0 32 33" role="img" aria-label="Insignie: Senior Trooper"><use href="#ins-senior"/></svg></span><span>Senior Trooper</span></span></td><td>3340</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-19</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="23" height="24" viewBox="0 0 32 33" role="img" aria-label="Insignie: Senior Trooper"><use href="#ins-senior"/></svg></span><span>Senior Trooper</span></span></td><td>3439</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-20</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="23" height="24" viewBox="0 0 32 33" role="img" aria-label="Insignie: Senior Trooper"><use href="#ins-senior"/></svg></span><span>Senior Trooper</span></span></td><td>9005</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-21</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="23" height="24" viewBox="0 0 32 33" role="img" aria-label="Insignie: Senior Trooper"><use href="#ins-senior"/></svg></span><span>Senior Trooper</span></span></td><td>3917</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-22</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="23" height="24" viewBox="0 0 32 33" role="img" aria-label="Insignie: Senior Trooper"><use href="#ins-senior"/></svg></span><span>Senior Trooper</span></span></td><td>4102</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-23</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="23" height="24" viewBox="0 0 32 33" role="img" aria-label="Insignie: Senior Trooper"><use href="#ins-senior"/></svg></span><span>Senior Trooper</span></span></td><td>4185</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
+
+                    <!-- Trooper 3rd Class (10x) -->
+                    <tr><td>State-24</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="33" height="24" viewBox="0 0 32 23" role="img" aria-label="Insignie: Trooper 3rd Class"><use href="#ins-t3"/></svg></span><span>Trooper 3rd Class</span></span></td><td>4529</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-25</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="33" height="24" viewBox="0 0 32 23" role="img" aria-label="Insignie: Trooper 3rd Class"><use href="#ins-t3"/></svg></span><span>Trooper 3rd Class</span></span></td><td>4567</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-26</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="33" height="24" viewBox="0 0 32 23" role="img" aria-label="Insignie: Trooper 3rd Class"><use href="#ins-t3"/></svg></span><span>Trooper 3rd Class</span></span></td><td>4764</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-27</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="33" height="24" viewBox="0 0 32 23" role="img" aria-label="Insignie: Trooper 3rd Class"><use href="#ins-t3"/></svg></span><span>Trooper 3rd Class</span></span></td><td>4983</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-28</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="33" height="24" viewBox="0 0 32 23" role="img" aria-label="Insignie: Trooper 3rd Class"><use href="#ins-t3"/></svg></span><span>Trooper 3rd Class</span></span></td><td>5122</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-29</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="33" height="24" viewBox="0 0 32 23" role="img" aria-label="Insignie: Trooper 3rd Class"><use href="#ins-t3"/></svg></span><span>Trooper 3rd Class</span></span></td><td>5207</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-30</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="33" height="24" viewBox="0 0 32 23" role="img" aria-label="Insignie: Trooper 3rd Class"><use href="#ins-t3"/></svg></span><span>Trooper 3rd Class</span></span></td><td>9449</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-31</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="33" height="24" viewBox="0 0 32 23" role="img" aria-label="Insignie: Trooper 3rd Class"><use href="#ins-t3"/></svg></span><span>Trooper 3rd Class</span></span></td><td>6299</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-32</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="33" height="24" viewBox="0 0 32 23" role="img" aria-label="Insignie: Trooper 3rd Class"><use href="#ins-t3"/></svg></span><span>Trooper 3rd Class</span></span></td><td>6714</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-33</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="33" height="24" viewBox="0 0 32 23" role="img" aria-label="Insignie: Trooper 3rd Class"><use href="#ins-t3"/></svg></span><span>Trooper 3rd Class</span></span></td><td>6718</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
+
+                    <!-- Trooper 2nd Class (10x) -->
+                    <tr><td>State-34</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="48" height="24" viewBox="0 0 32 16" role="img" aria-label="Insignie: Trooper 2nd Class"><use href="#ins-t2"/></svg></span><span>Trooper 2nd Class</span></span></td><td>6885</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-35</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="48" height="24" viewBox="0 0 32 16" role="img" aria-label="Insignie: Trooper 2nd Class"><use href="#ins-t2"/></svg></span><span>Trooper 2nd Class</span></span></td><td>7178</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-36</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="48" height="24" viewBox="0 0 32 16" role="img" aria-label="Insignie: Trooper 2nd Class"><use href="#ins-t2"/></svg></span><span>Trooper 2nd Class</span></span></td><td>7191</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-37</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="48" height="24" viewBox="0 0 32 16" role="img" aria-label="Insignie: Trooper 2nd Class"><use href="#ins-t2"/></svg></span><span>Trooper 2nd Class</span></span></td><td>7312</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-38</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="48" height="24" viewBox="0 0 32 16" role="img" aria-label="Insignie: Trooper 2nd Class"><use href="#ins-t2"/></svg></span><span>Trooper 2nd Class</span></span></td><td>9487</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-39</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="48" height="24" viewBox="0 0 32 16" role="img" aria-label="Insignie: Trooper 2nd Class"><use href="#ins-t2"/></svg></span><span>Trooper 2nd Class</span></span></td><td>7704</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-40</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="48" height="24" viewBox="0 0 32 16" role="img" aria-label="Insignie: Trooper 2nd Class"><use href="#ins-t2"/></svg></span><span>Trooper 2nd Class</span></span></td><td>7814</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-41</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="48" height="24" viewBox="0 0 32 16" role="img" aria-label="Insignie: Trooper 2nd Class"><use href="#ins-t2"/></svg></span><span>Trooper 2nd Class</span></span></td><td>8095</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-42</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="48" height="24" viewBox="0 0 32 16" role="img" aria-label="Insignie: Trooper 2nd Class"><use href="#ins-t2"/></svg></span><span>Trooper 2nd Class</span></span></td><td>8320</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-43</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="48" height="24" viewBox="0 0 32 16" role="img" aria-label="Insignie: Trooper 2nd Class"><use href="#ins-t2"/></svg></span><span>Trooper 2nd Class</span></span></td><td>8353</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
+
+                    <!-- Trooper 1st Class (10x) -->
+                    <tr><td>State-44</td><td>---</td><td><span class="rank-cell"><span class="insig-box"></span><span>Trooper 1st Class</span></span></td><td>8508</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-45</td><td>---</td><td><span class="rank-cell"><span class="insig-box"></span><span>Trooper 1st Class</span></span></td><td>8722</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-46</td><td>---</td><td><span class="rank-cell"><span class="insig-box"></span><span>Trooper 1st Class</span></span></td><td>8775</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-47</td><td>---</td><td><span class="rank-cell"><span class="insig-box"></span><span>Trooper 1st Class</span></span></td><td>8956</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-48</td><td>---</td><td><span class="rank-cell"><span class="insig-box"></span><span>Trooper 1st Class</span></span></td><td>1159</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-49</td><td>---</td><td><span class="rank-cell"><span class="insig-box"></span><span>Trooper 1st Class</span></span></td><td>2847</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-50</td><td>---</td><td><span class="rank-cell"><span class="insig-box"></span><span>Trooper 1st Class</span></span></td><td>4039</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-51</td><td>---</td><td><span class="rank-cell"><span class="insig-box"></span><span>Trooper 1st Class</span></span></td><td>6192</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-52</td><td>---</td><td><span class="rank-cell"><span class="insig-box"></span><span>Trooper 1st Class</span></span></td><td>7541</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-53</td><td>---</td><td><span class="rank-cell"><span class="insig-box"></span><span>Trooper 1st Class</span></span></td><td>8920</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
+
+                    <!-- Probationary Trooper (10x) -->
+                    <tr><td>State-54</td><td>---</td><td><span class="rank-cell"><span class="insig-box"></span><span>Probationary Trooper</span></span></td><td>9124</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-55</td><td>---</td><td><span class="rank-cell"><span class="insig-box"></span><span>Probationary Trooper</span></span></td><td>9351</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-56</td><td>---</td><td><span class="rank-cell"><span class="insig-box"></span><span>Probationary Trooper</span></span></td><td>9420</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-57</td><td>---</td><td><span class="rank-cell"><span class="insig-box"></span><span>Probationary Trooper</span></span></td><td>9583</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-58</td><td>---</td><td><span class="rank-cell"><span class="insig-box"></span><span>Probationary Trooper</span></span></td><td>9612</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-59</td><td>---</td><td><span class="rank-cell"><span class="insig-box"></span><span>Probationary Trooper</span></span></td><td>9745</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-60</td><td>---</td><td><span class="rank-cell"><span class="insig-box"></span><span>Probationary Trooper</span></span></td><td>9811</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-61</td><td>---</td><td><span class="rank-cell"><span class="insig-box"></span><span>Probationary Trooper</span></span></td><td>9896</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-62</td><td>---</td><td><span class="rank-cell"><span class="insig-box"></span><span>Probationary Trooper</span></span></td><td>9932</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
+                    <tr><td>State-63</td><td>---</td><td><span class="rank-cell"><span class="insig-box"></span><span>Probationary Trooper</span></span></td><td>9987</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 San Andreas State Police.</p>
+    </footer>
+
+    <!-- JavaScript pro rychlé vyhledávání -->
+    <script>
+        function searchTable() {
+            const input = document.getElementById("searchInput");
+            const filter = input.value.toLowerCase();
+            const table = document.getElementById("rosterTable");
+            const tr = table.getElementsByTagName("tr");
+
+            for (let i = 1; i < tr.length; i++) {
+                if (tr[i].classList.contains('section-header')) continue; // Přeskočí oddělovače sekcí
+                let found = false;
+                const td = tr[i].getElementsByTagName("td");
+                for (let j = 0; j < td.length; j++) {
+                    if (td[j]) {
+                        if (td[j].textContent.toLowerCase().indexOf(filter) > -1) {
+                            found = true;
+                            break;
+                        }
+                    }
+                }
+                if (found) {
+                    tr[i].style.display = "";
+                } else {
+                    tr[i].style.display = "none";
+                }
+            }
+        }
+    </script>
+
+</body>
+</html>
+
+
+
+
+
+
