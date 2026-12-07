@@ -380,7 +380,7 @@ async function handleMessaging(request, url, env) {
 /* ---------- Roster příslušníků (čtou všichni příslušníci, upravuje Captain a výš) ---------- */
 // Úložiště: Cloudflare KV, binding ROSTER
 const ROSTER_LIMITS = { sections: 40, rows: 400, certs: 20, str: 120, info: 300 };
-const rs = (v, max) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max) : '');
+const rs = (v, max) => (typeof v === 'string' ? Array.from(v, ch => (ch.charCodeAt(0) < 32 ? ' ' : ch)).join('').trim().slice(0, max) : '');
 
 function cleanRoster(d) {
     if (!d || typeof d !== 'object' || !Array.isArray(d.sections)) return null;
