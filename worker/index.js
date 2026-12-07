@@ -1,5 +1,5 @@
 /**
- * SAST — Cloudflare Worker (sasp-auth): přihlášení přes Discord + bezpečné odesílání formulářů.
+ * SAST — Cloudflare Worker (sast-auth): přihlášení přes Discord + bezpečné odesílání formulářů.
  *
  * 1) Přihlášení (GET /?code=...): ověří člena na Discord serveru a roli SAST, zjistí hodnost
  *    a vrátí na web PODEPSANOU propustku (token) platnou 12 hodin.
@@ -15,10 +15,10 @@
  */
 
 // Veřejná nastavení (identifikátory, žádná tajemství)
-const CLIENT_ID = "1570592874716856482";
+const CLIENT_ID = "1579503372019699865";
 const GUILD_ID = "1564266082527879359";
 const REQUIRED_ROLE_ID = "1564266082565492761";
-const WORKER_URL = "https://sasp-auth.ajvyk1976.workers.dev";
+const WORKER_URL = "https://sast-auth.ajvyk1976.workers.dev";
 const SITE_URL = "https://reel5421.github.io/SanAndreasStateTroopers";
 const TOKEN_TTL_SECONDS = 12 * 60 * 60;
 

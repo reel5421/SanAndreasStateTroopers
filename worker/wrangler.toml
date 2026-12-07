@@ -1,9 +1,9 @@
-name = "sasp-auth"
+name = "sast-auth"
 main = "index.js"
 compatibility_date = "2024-11-01"
 
 [vars]
-ALLOWED_ORIGINS = "https://reel5421.github.io,https://sanandreasstatepolice.org,https://www.sanandreasstatepolice.org"
+ALLOWED_ORIGINS = "https://reel5421.github.io"
 AVATAR_URL = "https://raw.githubusercontent.com/reel5421/SanAndreasStateTroopers/main/logo.png"
 
 # Omezení počtu odeslání: 5 za 60 s na jednu IP a formulář (volitelné, ale doporučené)

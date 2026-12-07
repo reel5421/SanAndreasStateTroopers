@@ -1,4 +1,4 @@
-# Worker `sasp-auth` (přihlášení + proxy formulářů)
+# Worker `sast-auth` (přihlášení + proxy formulářů)
 
 Jeden Cloudflare Worker dělá dvě věci:
 
@@ -8,7 +8,7 @@ Jeden Cloudflare Worker dělá dvě věci:
    - povolené Originy (`ALLOWED_ORIGINS`), limit velikosti, whitelist polí embedu, bez `content`/pingů, jméno odesílatele se doplní z tokenu.
 
 ## Nasazení
-1. Cloudflare → Workers → `sasp-auth` → Edit code → vlož `worker/index.js` → Deploy.
+1. Cloudflare → Workers → `sast-auth` → Edit code → vlož `worker/index.js` → Deploy.
 2. Settings → Variables and Secrets → přidej jako **Secret**:
    `CLIENT_SECRET`, `BOT_TOKEN`, `SESSION_SECRET` (náhodný řetězec, `openssl rand -hex 32`),
    `WEBHOOK_PATROL`, `WEBHOOK_BOOKING`, `WEBHOOK_TRAFFIC`, `WEBHOOK_COMPLAINT`.
