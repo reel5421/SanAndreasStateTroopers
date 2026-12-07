@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SASP — Booking Report System</title>
+    <title>SAST — Booking Report System</title>
     <style>
         * {
             margin: 0;
@@ -250,7 +250,7 @@
         <div style="display: flex; align-items: center; gap: 1.2rem;">
             <img src="logo.png" style="max-height: 65px; filter: drop-shadow(0px 2px 4px rgba(0,0,0,0.5));">
             <div>
-                <h1 style="font-size: 1.6rem; margin: 0; color: #ffffff; letter-spacing: 1px; font-weight: 800; text-transform: uppercase;">San Andreas State Police</h1>
+                <h1 style="font-size: 1.6rem; margin: 0; color: #ffffff; letter-spacing: 1px; font-weight: 800; text-transform: uppercase;">San Andreas State Troopers</h1>
                 <p style="font-size: 0.9rem; margin: 0.2rem 0 0 0; color: #c59b27; font-weight: 600;">Oběť — Čest — Služba | Oficiální Portál</p>
             </div>
         </div>
@@ -274,28 +274,28 @@
 
         <div class="page-title">
             <h2>Zápis o Zadržení (Booking Report)</h2>
-            <p>Vyplňte protokol o zatčení pro automatické odeslání do databáze SASP na Discordu.</p>
+            <p>Vyplňte protokol o zatčení pro automatické odeslání do databáze SAST na Discordu.</p>
         </div>
 
         <div class="form-card">
             <div class="letterhead">
                 <div class="lh-official">Pouze pro služební použití — Official Use Only</div>
                 <div class="lh-top">
-                    <img src="logo.png" alt="SASP">
+                    <img src="logo.png" alt="SAST">
                     <div class="lh-agency">
                         <div class="lh-state">State of San Andreas</div>
-                        <div class="lh-name">San Andreas State Police</div>
+                        <div class="lh-name">San Andreas State Troopers</div>
                         <div class="lh-motto">Oběť — Čest — Služba</div>
                     </div>
                     <div class="lh-meta">
-                        <strong>SASP-BK-02</strong>
-                        Formulář SASP<br>
+                        <strong>SAST-BK-02</strong>
+                        Formulář SAST<br>
                         Vyhotoveno: <span class="docdate">—</span>
                     </div>
                 </div>
                 <div class="lh-title">
                     <h2>Zápis o zadržení (Booking Report)</h2>
-                    <p>Protokol o zatčení pro záznam do databáze SASP</p>
+                    <p>Protokol o zatčení pro záznam do databáze SAST</p>
                 </div>
             </div>
             <form id="bookingForm">
@@ -378,7 +378,7 @@
     </div>
 
     <footer>
-        <p>&copy; 2026 San Andreas State Police.</p>
+        <p>&copy; 2026 San Andreas State Troopers.</p>
     </footer>
 
     <script src="config.js"></script>
@@ -419,11 +419,11 @@
 
             const no = SASP.docNo("BK");
             const embedData = {
-                username: "SASP Booking System",
+                username: "SAST Booking System",
                 avatar_url: SASP.logo,
                 embeds: [SASP.embed({
                     no: no,
-                    form: "SASP-BK-02 — Zápis o zadržení (Booking Report)",
+                    form: "SAST-BK-02 — Zápis o zadržení (Booking Report)",
                     title: "ZÁPIS O ZADRŽENÍ",
                     image: photoUrl,
                     fields: [

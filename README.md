@@ -1,2 +1,2 @@
-# SanAndreasStatePolice.org
-Oficiální veřejný portál a informační centrum San Andreas State Police (SASP).
+# SanAndreasStateTroopers
+Oficiální veřejný portál a informační centrum San Andreas State Troopers (SAST).

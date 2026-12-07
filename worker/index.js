@@ -1,7 +1,7 @@
 /**
- * SASP — Cloudflare Worker (sasp-auth): přihlášení přes Discord + bezpečné odesílání formulářů.
+ * SAST — Cloudflare Worker (sasp-auth): přihlášení přes Discord + bezpečné odesílání formulářů.
  *
- * 1) Přihlášení (GET /?code=...): ověří člena na Discord serveru a roli SASP, zjistí hodnost
+ * 1) Přihlášení (GET /?code=...): ověří člena na Discord serveru a roli SAST, zjistí hodnost
  *    a vrátí na web PODEPSANOU propustku (token) platnou 12 hodin.
  * 2) Formuláře (POST /submit/<patrol|booking|traffic|complaint>): drží webhooky v tajných
  *    proměnných. Patrol, booking a traffic vyžadují platnou propustku; stížnost je veřejná.
@@ -23,10 +23,10 @@ const SITE_URL = "https://reel5421.github.io/SanAndreasStateTroopers";
 const TOKEN_TTL_SECONDS = 12 * 60 * 60;
 
 const FORMS = {
-    patrol:    { secret: 'WEBHOOK_PATROL',    username: 'SASP Patrol Records',   auth: true },
-    booking:   { secret: 'WEBHOOK_BOOKING',   username: 'SASP Booking System',   auth: true },
-    traffic:   { secret: 'WEBHOOK_TRAFFIC',   username: 'SASP Traffic Records',  auth: true },
-    complaint: { secret: 'WEBHOOK_COMPLAINT', username: 'SASP Internal Affairs', auth: false },
+    patrol:    { secret: 'WEBHOOK_PATROL',    username: 'SAST Patrol Records',   auth: true },
+    booking:   { secret: 'WEBHOOK_BOOKING',   username: 'SAST Booking System',   auth: true },
+    traffic:   { secret: 'WEBHOOK_TRAFFIC',   username: 'SAST Traffic Records',  auth: true },
+    complaint: { secret: 'WEBHOOK_COMPLAINT', username: 'SAST Internal Affairs', auth: false },
 };
 
 // Hodnosti Captain a výš smí posílat oznámení a soukromé zprávy
@@ -110,7 +110,7 @@ async function handleLogin(url, env) {
     let rank = 'Civilista';
     let isCommand = false;
     if (isOfficer) {
-        rank = 'Příslušník SASP';
+        rank = 'Příslušník SAST';
         try {
             const rolesRes = await fetch(`https://discord.com/api/guilds/${GUILD_ID}/roles`, {
                 headers: { Authorization: `Bot ${env.BOT_TOKEN}` },
@@ -252,11 +252,11 @@ const botHeaders = (env) => ({ Authorization: `Bot ${env.BOT_TOKEN}`, 'Content-T
 function officialEmbed(kind, text, who, env) {
     const logo = httpsUrl(env.AVATAR_URL) || `${SITE_URL}/logo.png`;
     const dm = kind === 'dm';
-    const no = (dm ? 'SASP-PZ-' : 'SASP-OZN-') + Math.floor(100000 + Math.random() * 900000);
+    const no = (dm ? 'SAST-PZ-' : 'SAST-OZN-') + Math.floor(100000 + Math.random() * 900000);
     return {
-        author: { name: 'SAN ANDREAS STATE POLICE', icon_url: logo },
+        author: { name: 'SAN ANDREAS STATE TROOPERS', icon_url: logo },
         title: dm ? 'SOUKROMÁ ZPRÁVA' : 'OZNÁMENÍ',
-        description: '**State Police**\n\n' + text,
+        description: '**State Troopers**\n\n' + text,
         color: 0x1e3a8a,
         thumbnail: { url: logo },
         fields: [
@@ -340,7 +340,7 @@ async function handleMessaging(request, url, env) {
         const results = [];
         for (const id of ids) {
             const person = byId.get(id);
-            if (!person) { results.push({ id, ok: false, error: 'not_member' }); continue; }   // jen členové SASP
+            if (!person) { results.push({ id, ok: false, error: 'not_member' }); continue; }   // jen členové SAST
             try {
                 const ch = await fetch('https://discord.com/api/users/@me/channels', { method: 'POST', headers: botHeaders(env), body: JSON.stringify({ recipient_id: id }) });
                 if (!ch.ok) { results.push({ id, name: person.name, ok: false, error: 'dm_channel' }); continue; }
