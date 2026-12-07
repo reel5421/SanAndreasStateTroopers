@@ -12,6 +12,7 @@
  * Proměnné (nejsou tajné): ALLOWED_ORIGINS, AVATAR_URL, volitelně GUILD_ID
  *
  * 3) Oznámení a soukromé zprávy (jen Captain a výš): GET /members, POST /announce, POST /dm.
+ * 4) Roster (GET /roster pro příslušníky, POST /roster jen Captain a výš) — KV binding ROSTER.
  */
 
 // Veřejná nastavení (identifikátory, žádná tajemství)
@@ -376,10 +377,75 @@ async function handleMessaging(request, url, env) {
     return reply(404, origin);
 }
 
+/* ---------- Roster příslušníků (čtou všichni příslušníci, upravuje Captain a výš) ---------- */
+// Úložiště: Cloudflare KV, binding ROSTER
+const ROSTER_LIMITS = { sections: 40, rows: 400, certs: 20, str: 120, info: 300 };
+const rs = (v, max) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max) : '');
+
+function cleanRoster(d) {
+    if (!d || typeof d !== 'object' || !Array.isArray(d.sections)) return null;
+    const certs = (Array.isArray(d.certs) ? d.certs : []).map(c => rs(c, 12)).filter(Boolean).slice(0, ROSTER_LIMITS.certs);
+    let total = 0;
+    const sections = d.sections.slice(0, ROSTER_LIMITS.sections).map(sec => {
+        const rows = (Array.isArray(sec && sec.rows) ? sec.rows : []).map(r => {
+            r = r && typeof r === 'object' ? r : {};
+            return {
+                rank: rs(r.rank, ROSTER_LIMITS.str), callsign: rs(r.callsign, 40), badge: rs(r.badge, 20),
+                name: rs(r.name, ROSTER_LIMITS.str), discord: rs(r.discord, 60), shift: rs(r.shift, 60),
+                certs: (Array.isArray(r.certs) ? r.certs : []).map(c => rs(c, 12)).filter(c => certs.includes(c)),
+                joined: rs(r.joined, 30), strikes: rs(r.strikes, 10), info: rs(r.info, ROSTER_LIMITS.info),
+            };
+        });
+        total += rows.length;
+        return { title: rs(sec && sec.title, 60), rows };
+    });
+    if (total > ROSTER_LIMITS.rows) return null;
+    return { certs, sections };
+}
+
+async function handleRoster(request, env) {
+    const origin = request.headers.get('Origin') || '';
+    const allowed = (env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
+    const originOk = allowed.includes(origin);
+    if (request.method === 'OPTIONS') return originOk ? reply(204, origin) : reply(403, null);
+    if (!originOk) return reply(403, null, 'Forbidden');
+    if (!env.ROSTER) return json(500, origin, { error: 'no_storage' });
+
+    const header = request.headers.get('Authorization') || '';
+    const who = await verifyToken(header.replace(/^Bearer\s+/i, ''), env.SESSION_SECRET);
+    if (!who) return json(401, origin, { error: 'unauthorized' });
+    if (who.a !== 1) return json(403, origin, { error: 'forbidden' });
+
+    if (request.method === 'GET') {
+        const stored = await env.ROSTER.get('roster', 'json');
+        return json(200, origin, { roster: stored ? stored.data : null, meta: stored ? stored.meta : null, canEdit: who.c === 1 });
+    }
+    if (request.method !== 'POST') return reply(405, origin);
+    if (who.c !== 1) return json(403, origin, { error: 'forbidden' });
+
+    if (env.RATE_LIMITER) {
+        const { success } = await env.RATE_LIMITER.limit({ key: String(who.id) + ':roster' });
+        if (!success) return json(429, origin, { error: 'rate_limited' });
+    }
+    const raw = await request.text();
+    if (raw.length > 400_000) return json(413, origin, { error: 'too_large' });
+    let body;
+    try { body = JSON.parse(raw); } catch (_) { return json(400, origin, { error: 'bad_json' }); }
+    const data = cleanRoster(body && body.roster);
+    if (!data) return json(400, origin, { error: 'bad_roster' });
+
+    const prev = await env.ROSTER.get('roster');
+    if (prev) await env.ROSTER.put('roster:prev', prev);
+    const meta = { by: `${String(who.u).slice(0, 60)} (${String(who.r).slice(0, 40)})`, at: new Date().toISOString() };
+    await env.ROSTER.put('roster', JSON.stringify({ data, meta }));
+    return json(200, origin, { ok: true, meta });
+}
+
 export default {
     async fetch(request, env) {
         const url = new URL(request.url);
         if (url.pathname.startsWith('/submit/')) return handleSubmit(request, url, env);
+        if (url.pathname === '/roster') return handleRoster(request, env);
         if (['/members', '/announce', '/dm'].includes(url.pathname)) return handleMessaging(request, url, env);
         if (url.pathname === '/' && request.method === 'GET') return handleLogin(url, env);
         return new Response('Not found', { status: 404 });

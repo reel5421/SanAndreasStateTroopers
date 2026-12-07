@@ -269,188 +269,71 @@
 <symbol id="ins-t3" viewBox="0 0 32 23"><polygon points="1,10 16.0,1 31,10 31,15 16.0,6 1,15"/><polygon points="1,17 16.0,8 31,17 31,22 16.0,13 1,22"/></symbol>
 <symbol id="ins-t2" viewBox="0 0 32 16"><polygon points="1,10 16.0,1 31,10 31,15 16.0,6 1,15"/></symbol>
 </svg>
+    <style>
+        .toolbar { display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-bottom:1rem; }
+        .toolbar .left, .toolbar .right { display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; }
+        .rbtn { font:inherit; font-weight:700; font-size:.85rem; cursor:pointer; border-radius:6px; padding:.5rem .9rem; border:1px solid #3b82f6; background:#1e3a8a; color:#fff; }
+        .rbtn:hover { filter:brightness(1.15); }
+        .rbtn.ghost { background:#fff; color:#1e3a8a; border-color:#94a3b8; }
+        .rbtn.danger { background:#fff; color:#f87171; border-color:#b91c1c; }
+        .rbtn.ok { background:#166534; border-color:#22c55e; }
+        .rbtn.sm { padding:.15rem .45rem; font-size:.75rem; }
+        .meta { color:#64748b; font-size:.8rem; }
+        .msg { margin-bottom:1rem; padding:.7rem 1rem; border-radius:6px; display:none; }
+        .msg.ok { display:block; background:#052e16; border:1px solid #16a34a; color:#bbf7d0; }
+        .msg.err { display:block; background:#450a0a; border:1px solid #dc2626; color:#fecaca; }
+        #rosterTable { font-size:.88rem; }
+        #rosterTable th.cert, #rosterTable td.cert { text-align:center; padding:.5rem .3rem; width:38px; }
+        #rosterTable td.cert input { width:16px; height:16px; accent-color:#c59b27; }
+        .chk { color:#22c55e; font-weight:800; }
+        .shift-pill { display:inline-block; min-width:120px; text-align:center; padding:.15rem .7rem; border-radius:999px; font-weight:700; font-size:.78rem; color:#fff; background:#334155; white-space:nowrap; }
+        .editing td input[type=text], .editing td select, .sec-title-input { width:100%; min-width:70px; background:#0d1117; color:#e6edf3; border:1px solid #30363d; border-radius:4px; padding:.3rem .4rem; font:inherit; font-size:.82rem; }
+        .sec-title-input { max-width:360px; text-align:center; font-weight:700; color:#c59b27; }
+        .row-tools { white-space:nowrap; }
+        .empty-note { text-align:center; color:#8b98a9; padding:1.2rem; }
+        #importBox { display:none; margin-bottom:1rem; background:#161b22; border:1px solid #30363d; border-radius:8px; padding:1rem; }
+        #importBox textarea { width:100%; min-height:140px; background:#0d1117; color:#e6edf3; border:1px solid #30363d; border-radius:6px; padding:.6rem; font-family:monospace; font-size:.8rem; }
+    </style>
     <div class="container">
         <a href="interni.html" class="btn-back">&larr; Zpět do interního systému</a>
 
         <div class="page-title">
             <h2>Roster Sboru — Evidence Příslušníků</h2>
-            <p>Kompletní přehled aktivních členů, služebních čísel, směn a hodností San Andreas State Troopers.</p>
+            <p>Přehled příslušníků San Andreas State Troopers: hodnosti, volací znaky, odznaky, směny a certifikace.</p>
         </div>
 
-        <!-- Vyhledávání v tabulce -->
-        <div class="search-box">
-            <input type="text" id="searchInput" placeholder="Hledat podle jména, hodnosti..." onkeyup="searchTable()">
+        <div id="msg" class="msg"></div>
+
+        <div class="toolbar">
+            <div class="left">
+                <div class="search-box" style="margin:0"><input type="text" id="searchInput" placeholder="Hledat podle jména, hodnosti, odznaku..."></div>
+                <span class="meta" id="metaInfo"></span>
+            </div>
+            <div class="right" id="editTools" style="display:none">
+                <button class="rbtn" id="btnEdit">✏️ Upravit tabulku</button>
+                <button class="rbtn ghost" id="btnAddSection" style="display:none">+ Sekce</button>
+                <button class="rbtn ghost" id="btnCerts" style="display:none">Certifikace…</button>
+                <button class="rbtn ghost" id="btnImport" style="display:none">Vložit z tabulky…</button>
+                <button class="rbtn danger" id="btnCancel" style="display:none">Zrušit</button>
+                <button class="rbtn ok" id="btnSave" style="display:none">💾 Uložit</button>
+            </div>
         </div>
 
-        <!-- Samotná tabulka -->
+        <div id="importBox">
+            <p class="meta" style="margin-bottom:.5rem">Vlož řádky zkopírované z Google Tabulky (sloupce oddělené tabulátorem) v pořadí:
+                <b>Hodnost, Volací znak, Číslo odznaku, Jméno, Discord, Směna</b>. Řádky se přidají do zvolené sekce.</p>
+            <textarea id="importText" placeholder="Captain&#9;State - 7&#9;3574&#9;Jméno Příjmení&#9;discord&#9;Směna A"></textarea>
+            <div style="display:flex;gap:.5rem;margin-top:.6rem;align-items:center;flex-wrap:wrap">
+                <select id="importSection" class="sec-title-input" style="max-width:260px;text-align:left"></select>
+                <button class="rbtn" id="btnDoImport">Přidat řádky</button>
+                <button class="rbtn ghost" id="btnCloseImport">Zavřít</button>
+            </div>
+        </div>
+
         <div class="table-container">
             <table id="rosterTable">
-                <thead>
-                    <tr>
-                        <th>Volací Znak</th>
-                        <th>Jméno a příjmení</th>
-                        <th>Hodnost</th>
-                        <th>Badge Number</th>
-                        <th>Směna</th>
-                        <th>Discord</th>
-                        <th>Strike</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>State-1</td>
-                        <td>Michael Denver</td>
-                        <td style="color: #c59b27; font-weight: bold;"><span class="rank-cell"><span class="insig-box"><svg class="insig gold" width="30" height="30" viewBox="0 0 40 40" role="img" aria-label="Insignie: Commissioner"><use href="#ins-commissioner"/></svg></span><span>Commissioner</span></span></td>
-                        <td>1068</td>
-                        <td><span class="badge-shift">X</span></td>
-                        <td>owfi__131</td>
-                        <td>0</td>
-                    </tr>
-                    <tr>
-                        <td>State-2</td>
-                        <td>---</td>
-                        <td><span class="rank-cell"><span class="insig-box"><svg class="insig gold" width="30" height="30" viewBox="0 0 40 40" role="img" aria-label="Insignie: Deputy Commissioner"><use href="#ins-deputy"/></svg></span><span>Deputy Commissioner</span></span></td>
-                        <td>1262</td>
-                        <td><span class="badge-shift">X</span></td>
-                        <td>-</td>
-                        <td>0</td>
-                    </tr>
-                    <tr>
-                        <td>State-3</td>
-                        <td>---</td>
-                        <td><span class="rank-cell"><span class="insig-box"><svg class="insig gold" width="30" height="30" viewBox="0 0 40 40" role="img" aria-label="Insignie: Assistant Commissioner"><use href="#ins-assistant"/></svg></span><span>Assistant Commissioner</span></span></td>
-                        <td>1278</td>
-                        <td><span class="badge-shift">X</span></td>
-                        <td>-</td>
-                        <td>0</td>
-                    </tr>
-                    <tr>
-                        <td>State-4</td>
-                        <td>---</td>
-                        <td><span class="rank-cell"><span class="insig-box"><svg class="insig gold" width="30" height="30" viewBox="0 0 40 40" role="img" aria-label="Insignie: Colonel"><use href="#ins-colonel"/></svg></span><span>Colonel</span></span></td>
-                        <td>1312</td>
-                        <td><span class="badge-shift">X</span></td>
-                        <td>-</td>
-                        <td>0</td>
-                    </tr>
-                    <tr>
-                        <td>State-5</td>
-                        <td>---</td>
-                        <td><span class="rank-cell"><span class="insig-box"><svg class="insig gold" width="30" height="30" viewBox="0 0 40 40" role="img" aria-label="Insignie: Lieutenant Colonel"><use href="#ins-ltcol"/></svg></span><span>Lieutenant Colonel</span></span></td>
-                        <td>1333</td>
-                        <td><span class="badge-shift">X</span></td>
-                        <td>-</td>
-                        <td>0</td>
-                    </tr>
-
-                    <!-- COMMAND STAFF -->
-                    <tr class="section-header"><td colspan="7">Command Staff</td></tr>
-                    <tr>
-                        <td>State-6</td>
-                        <td>---</td>
-                        <td><span class="rank-cell"><span class="insig-box"><svg class="insig silver" width="20" height="24" viewBox="0 0 22 26" role="img" aria-label="Insignie: Captain"><use href="#ins-captain"/></svg></span><span>Captain</span></span></td>
-                        <td>1911</td>
-                        <td><span class="badge-shift">X</span></td>
-                        <td>-</td>
-                        <td>0</td>
-                    </tr>
-                    <tr>
-                        <td>State-7</td>
-                        <td>---</td>
-                        <td><span class="rank-cell"><span class="insig-box"><svg class="insig silver" width="20" height="24" viewBox="0 0 22 26" role="img" aria-label="Insignie: Captain"><use href="#ins-captain"/></svg></span><span>Captain</span></span></td>
-                        <td>1972</td>
-                        <td><span class="badge-shift">X</span></td>
-                        <td>-</td>
-                        <td>0</td>
-                    </tr>
-                    <tr>
-                        <td>State-8</td>
-                        <td>---</td>
-                        <td><span class="rank-cell"><span class="insig-box"><svg class="insig silver" width="9" height="24" viewBox="0 0 10 26" role="img" aria-label="Insignie: Lieutenant"><use href="#ins-lieutenant"/></svg></span><span>Lieutenant</span></span></td>
-                        <td>1982</td>
-                        <td><span class="badge-shift">X</span></td>
-                        <td>-</td>
-                        <td>0</td>
-                    </tr>
-                    <tr>
-                        <td>State-9</td>
-                        <td>---</td>
-                        <td><span class="rank-cell"><span class="insig-box"><svg class="insig silver" width="9" height="24" viewBox="0 0 10 26" role="img" aria-label="Insignie: Lieutenant"><use href="#ins-lieutenant"/></svg></span><span>Lieutenant</span></span></td>
-                        <td>2014</td>
-                        <td><span class="badge-shift">X</span></td>
-                        <td>-</td>
-                        <td>0</td>
-                    </tr>
-
-                    <!-- SUPERVISOR STAFF -->
-                    <tr class="section-header"><td colspan="7">Supervisor Staff</td></tr>
-                    <tr><td>State-10</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig gold" width="17" height="24" viewBox="0 0 32 46" role="img" aria-label="Insignie: Staff Sergeant"><use href="#ins-staffsgt"/></svg></span><span>Staff Sergeant</span></span></td><td>2071</td><td><span class="badge-shift">X</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-11</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig gold" width="19" height="24" viewBox="0 0 32 40" role="img" aria-label="Insignie: Master Sergeant"><use href="#ins-mastersgt"/></svg></span><span>Master Sergeant</span></span></td><td>2167</td><td><span class="badge-shift">X</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-12</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig gold" width="26" height="24" viewBox="0 0 32 30" role="img" aria-label="Insignie: Sergeant"><use href="#ins-sgt"/></svg></span><span>Sergeant</span></span></td><td>2463</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-13</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig gold" width="26" height="24" viewBox="0 0 32 30" role="img" aria-label="Insignie: Sergeant"><use href="#ins-sgt"/></svg></span><span>Sergeant</span></span></td><td>2630</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
-
-                    <!-- PATROL STAFF -->
-                    <tr class="section-header"><td colspan="7">Patrol Staff</td></tr>
-                    <!-- Senior Trooper (10x) -->
-                    <tr><td>State-14</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="23" height="24" viewBox="0 0 32 33" role="img" aria-label="Insignie: Senior Trooper"><use href="#ins-senior"/></svg></span><span>Senior Trooper</span></span></td><td>3084</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-15</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="23" height="24" viewBox="0 0 32 33" role="img" aria-label="Insignie: Senior Trooper"><use href="#ins-senior"/></svg></span><span>Senior Trooper</span></span></td><td>3257</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-16</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="23" height="24" viewBox="0 0 32 33" role="img" aria-label="Insignie: Senior Trooper"><use href="#ins-senior"/></svg></span><span>Senior Trooper</span></span></td><td>3292</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-17</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="23" height="24" viewBox="0 0 32 33" role="img" aria-label="Insignie: Senior Trooper"><use href="#ins-senior"/></svg></span><span>Senior Trooper</span></span></td><td>3311</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-18</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="23" height="24" viewBox="0 0 32 33" role="img" aria-label="Insignie: Senior Trooper"><use href="#ins-senior"/></svg></span><span>Senior Trooper</span></span></td><td>3340</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-19</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="23" height="24" viewBox="0 0 32 33" role="img" aria-label="Insignie: Senior Trooper"><use href="#ins-senior"/></svg></span><span>Senior Trooper</span></span></td><td>3439</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-20</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="23" height="24" viewBox="0 0 32 33" role="img" aria-label="Insignie: Senior Trooper"><use href="#ins-senior"/></svg></span><span>Senior Trooper</span></span></td><td>9005</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-21</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="23" height="24" viewBox="0 0 32 33" role="img" aria-label="Insignie: Senior Trooper"><use href="#ins-senior"/></svg></span><span>Senior Trooper</span></span></td><td>3917</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-22</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="23" height="24" viewBox="0 0 32 33" role="img" aria-label="Insignie: Senior Trooper"><use href="#ins-senior"/></svg></span><span>Senior Trooper</span></span></td><td>4102</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-23</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="23" height="24" viewBox="0 0 32 33" role="img" aria-label="Insignie: Senior Trooper"><use href="#ins-senior"/></svg></span><span>Senior Trooper</span></span></td><td>4185</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
-
-                    <!-- Trooper 3rd Class (10x) -->
-                    <tr><td>State-24</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="33" height="24" viewBox="0 0 32 23" role="img" aria-label="Insignie: Trooper 3rd Class"><use href="#ins-t3"/></svg></span><span>Trooper 3rd Class</span></span></td><td>4529</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-25</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="33" height="24" viewBox="0 0 32 23" role="img" aria-label="Insignie: Trooper 3rd Class"><use href="#ins-t3"/></svg></span><span>Trooper 3rd Class</span></span></td><td>4567</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-26</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="33" height="24" viewBox="0 0 32 23" role="img" aria-label="Insignie: Trooper 3rd Class"><use href="#ins-t3"/></svg></span><span>Trooper 3rd Class</span></span></td><td>4764</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-27</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="33" height="24" viewBox="0 0 32 23" role="img" aria-label="Insignie: Trooper 3rd Class"><use href="#ins-t3"/></svg></span><span>Trooper 3rd Class</span></span></td><td>4983</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-28</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="33" height="24" viewBox="0 0 32 23" role="img" aria-label="Insignie: Trooper 3rd Class"><use href="#ins-t3"/></svg></span><span>Trooper 3rd Class</span></span></td><td>5122</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-29</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="33" height="24" viewBox="0 0 32 23" role="img" aria-label="Insignie: Trooper 3rd Class"><use href="#ins-t3"/></svg></span><span>Trooper 3rd Class</span></span></td><td>5207</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-30</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="33" height="24" viewBox="0 0 32 23" role="img" aria-label="Insignie: Trooper 3rd Class"><use href="#ins-t3"/></svg></span><span>Trooper 3rd Class</span></span></td><td>9449</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-31</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="33" height="24" viewBox="0 0 32 23" role="img" aria-label="Insignie: Trooper 3rd Class"><use href="#ins-t3"/></svg></span><span>Trooper 3rd Class</span></span></td><td>6299</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-32</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="33" height="24" viewBox="0 0 32 23" role="img" aria-label="Insignie: Trooper 3rd Class"><use href="#ins-t3"/></svg></span><span>Trooper 3rd Class</span></span></td><td>6714</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-33</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="33" height="24" viewBox="0 0 32 23" role="img" aria-label="Insignie: Trooper 3rd Class"><use href="#ins-t3"/></svg></span><span>Trooper 3rd Class</span></span></td><td>6718</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
-
-                    <!-- Trooper 2nd Class (10x) -->
-                    <tr><td>State-34</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="48" height="24" viewBox="0 0 32 16" role="img" aria-label="Insignie: Trooper 2nd Class"><use href="#ins-t2"/></svg></span><span>Trooper 2nd Class</span></span></td><td>6885</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-35</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="48" height="24" viewBox="0 0 32 16" role="img" aria-label="Insignie: Trooper 2nd Class"><use href="#ins-t2"/></svg></span><span>Trooper 2nd Class</span></span></td><td>7178</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-36</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="48" height="24" viewBox="0 0 32 16" role="img" aria-label="Insignie: Trooper 2nd Class"><use href="#ins-t2"/></svg></span><span>Trooper 2nd Class</span></span></td><td>7191</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-37</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="48" height="24" viewBox="0 0 32 16" role="img" aria-label="Insignie: Trooper 2nd Class"><use href="#ins-t2"/></svg></span><span>Trooper 2nd Class</span></span></td><td>7312</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-38</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="48" height="24" viewBox="0 0 32 16" role="img" aria-label="Insignie: Trooper 2nd Class"><use href="#ins-t2"/></svg></span><span>Trooper 2nd Class</span></span></td><td>9487</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-39</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="48" height="24" viewBox="0 0 32 16" role="img" aria-label="Insignie: Trooper 2nd Class"><use href="#ins-t2"/></svg></span><span>Trooper 2nd Class</span></span></td><td>7704</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-40</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="48" height="24" viewBox="0 0 32 16" role="img" aria-label="Insignie: Trooper 2nd Class"><use href="#ins-t2"/></svg></span><span>Trooper 2nd Class</span></span></td><td>7814</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-41</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="48" height="24" viewBox="0 0 32 16" role="img" aria-label="Insignie: Trooper 2nd Class"><use href="#ins-t2"/></svg></span><span>Trooper 2nd Class</span></span></td><td>8095</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-42</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="48" height="24" viewBox="0 0 32 16" role="img" aria-label="Insignie: Trooper 2nd Class"><use href="#ins-t2"/></svg></span><span>Trooper 2nd Class</span></span></td><td>8320</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-43</td><td>---</td><td><span class="rank-cell"><span class="insig-box"><svg class="insig steel" width="48" height="24" viewBox="0 0 32 16" role="img" aria-label="Insignie: Trooper 2nd Class"><use href="#ins-t2"/></svg></span><span>Trooper 2nd Class</span></span></td><td>8353</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
-
-                    <!-- Trooper 1st Class (10x) -->
-                    <tr><td>State-44</td><td>---</td><td><span class="rank-cell"><span class="insig-box"></span><span>Trooper 1st Class</span></span></td><td>8508</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-45</td><td>---</td><td><span class="rank-cell"><span class="insig-box"></span><span>Trooper 1st Class</span></span></td><td>8722</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-46</td><td>---</td><td><span class="rank-cell"><span class="insig-box"></span><span>Trooper 1st Class</span></span></td><td>8775</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-47</td><td>---</td><td><span class="rank-cell"><span class="insig-box"></span><span>Trooper 1st Class</span></span></td><td>8956</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-48</td><td>---</td><td><span class="rank-cell"><span class="insig-box"></span><span>Trooper 1st Class</span></span></td><td>1159</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-49</td><td>---</td><td><span class="rank-cell"><span class="insig-box"></span><span>Trooper 1st Class</span></span></td><td>2847</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-50</td><td>---</td><td><span class="rank-cell"><span class="insig-box"></span><span>Trooper 1st Class</span></span></td><td>4039</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-51</td><td>---</td><td><span class="rank-cell"><span class="insig-box"></span><span>Trooper 1st Class</span></span></td><td>6192</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-52</td><td>---</td><td><span class="rank-cell"><span class="insig-box"></span><span>Trooper 1st Class</span></span></td><td>7541</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-53</td><td>---</td><td><span class="rank-cell"><span class="insig-box"></span><span>Trooper 1st Class</span></span></td><td>8920</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
-
-                    <!-- Probationary Trooper (10x) -->
-                    <tr><td>State-54</td><td>---</td><td><span class="rank-cell"><span class="insig-box"></span><span>Probationary Trooper</span></span></td><td>9124</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-55</td><td>---</td><td><span class="rank-cell"><span class="insig-box"></span><span>Probationary Trooper</span></span></td><td>9351</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-56</td><td>---</td><td><span class="rank-cell"><span class="insig-box"></span><span>Probationary Trooper</span></span></td><td>9420</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-57</td><td>---</td><td><span class="rank-cell"><span class="insig-box"></span><span>Probationary Trooper</span></span></td><td>9583</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-58</td><td>---</td><td><span class="rank-cell"><span class="insig-box"></span><span>Probationary Trooper</span></span></td><td>9612</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-59</td><td>---</td><td><span class="rank-cell"><span class="insig-box"></span><span>Probationary Trooper</span></span></td><td>9745</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-60</td><td>---</td><td><span class="rank-cell"><span class="insig-box"></span><span>Probationary Trooper</span></span></td><td>9811</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-61</td><td>---</td><td><span class="rank-cell"><span class="insig-box"></span><span>Probationary Trooper</span></span></td><td>9896</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-62</td><td>---</td><td><span class="rank-cell"><span class="insig-box"></span><span>Probationary Trooper</span></span></td><td>9932</td><td><span class="badge-shift">A</span></td><td>-</td><td>0</td></tr>
-                    <tr><td>State-63</td><td>---</td><td><span class="rank-cell"><span class="insig-box"></span><span>Probationary Trooper</span></span></td><td>9987</td><td><span class="badge-shift">B</span></td><td>-</td><td>0</td></tr>
-                </tbody>
+                <thead id="rosterHead"></thead>
+                <tbody id="rosterBody"><tr><td class="empty-note">Načítám roster…</td></tr></tbody>
             </table>
         </div>
     </div>
@@ -459,40 +342,241 @@
         <p>&copy; 2026 San Andreas State Troopers.</p>
     </footer>
 
-    <!-- JavaScript pro rychlé vyhledávání -->
+    <script src="config.js"></script>
     <script>
-        function searchTable() {
-            const input = document.getElementById("searchInput");
-            const filter = input.value.toLowerCase();
-            const table = document.getElementById("rosterTable");
-            const tr = table.getElementsByTagName("tr");
+    (function () {
+        var sess = SASP.requireOfficer();
+        if (!sess) return;
 
-            for (let i = 1; i < tr.length; i++) {
-                if (tr[i].classList.contains('section-header')) continue; // Přeskočí oddělovače sekcí
-                let found = false;
-                const td = tr[i].getElementsByTagName("td");
-                for (let j = 0; j < td.length; j++) {
-                    if (td[j]) {
-                        if (td[j].textContent.toLowerCase().indexOf(filter) > -1) {
-                            found = true;
-                            break;
-                        }
-                    }
-                }
-                if (found) {
-                    tr[i].style.display = "";
-                } else {
-                    tr[i].style.display = "none";
-                }
-            }
+        var DEFAULT_CERTS = ["TEU", "GIU", "SWT", "CI", "MET", "AMD", "FW", "K-9", "FTO", "IAB"];
+        var DEFAULT_SECTIONS = ["Vedení", "Area Commander", "Captain", "Lieutenant", "Sergeant",
+            "Senior State Trooper", "State Trooper", "Trooper II", "Trooper I", "Trooper", "Junior Trooper"];
+        var SHIFTS = [
+            ["Vedení", "#1d4ed8"], ["Náčelník Stanice Vespucci", "#ea8a0c"], ["Asistent Náčelníka Stanice Vespucci", "#ca8a04"],
+            ["Watch Commander", "#4d7c0f"], ["Směna A", "#15803d"], ["Směna B", "#b91c1c"]
+        ];
+        var INSIG = {
+            "commissioner": "ins-commissioner", "asst. commissioner": "ins-assistant", "assistant commissioner": "ins-assistant",
+            "deputy commissioner": "ins-deputy", "staff commissioner": "ins-colonel", "commander": "ins-ltcol",
+            "area commander": "ins-ltcol", "captain": "ins-captain", "lieutenant": "ins-lieutenant", "sergeant": "ins-sgt",
+            "senior state trooper": "ins-senior", "state trooper": "ins-t3", "trooper ii": "ins-t2"
+        };
+
+        var roster = null, saved = null, canEdit = false, editing = false;
+        var $ = function (id) { return document.getElementById(id); };
+
+        function msg(ok, text) { var m = $("msg"); m.className = "msg " + (ok ? "ok" : "err"); m.textContent = text; if (ok) setTimeout(function () { m.className = "msg"; }, 4000); }
+        function clone(o) { return JSON.parse(JSON.stringify(o)); }
+        function emptyRow() { return { rank: "", callsign: "", badge: "", name: "", discord: "", shift: "", certs: [], joined: "", strikes: "", info: "" }; }
+        function defaultRoster() { return { certs: DEFAULT_CERTS.slice(), sections: DEFAULT_SECTIONS.map(function (t) { return { title: t, rows: [] }; }) }; }
+        function el(tag, props, kids) {
+            var e = document.createElement(tag);
+            if (props) Object.keys(props).forEach(function (k) { if (k === "text") e.textContent = props[k]; else if (k === "cls") e.className = props[k]; else e.setAttribute(k, props[k]); });
+            (kids || []).forEach(function (c) { if (c) e.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+            return e;
         }
+        function shiftColor(s) { var low = (s || "").toLowerCase(); for (var i = 0; i < SHIFTS.length; i++) if (SHIFTS[i][0].toLowerCase() === low) return SHIFTS[i][1]; return "#334155"; }
+        function rankCell(rank) {
+            var key = (rank || "").toLowerCase().replace(/[^a-z. ]/g, "").replace(/\s+/g, " ").trim();
+            var box = el("span", { cls: "insig-box" });
+            var id = INSIG[key];
+            if (id) {
+                var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+                svg.setAttribute("class", "insig " + (/(trooper)/.test(key) ? "steel" : "gold"));
+                svg.setAttribute("width", "24"); svg.setAttribute("height", "24");
+                var use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+                use.setAttribute("href", "#" + id); svg.appendChild(use); box.appendChild(svg);
+            }
+            return el("span", { cls: "rank-cell" }, [box, el("span", { text: rank || "—" })]);
+        }
+
+        var COLS = [["rank", "Hodnost"], ["callsign", "Volací znak"], ["badge", "Odznak"], ["name", "Jméno"], ["discord", "Discord"], ["shift", "Směna"]];
+        var TAIL = [["joined", "Nástup"], ["strikes", "Strikes"], ["info", "Dodatečné info"]];
+
+        function render() {
+            var head = $("rosterHead"), body = $("rosterBody");
+            head.innerHTML = ""; body.innerHTML = "";
+            var tr = el("tr");
+            COLS.forEach(function (c) { tr.appendChild(el("th", { text: c[1] })); });
+            roster.certs.forEach(function (c) { tr.appendChild(el("th", { cls: "cert", text: c })); });
+            TAIL.forEach(function (c) { tr.appendChild(el("th", { text: c[1] })); });
+            if (editing) tr.appendChild(el("th", { text: "" }));
+            head.appendChild(tr);
+            var ncol = COLS.length + roster.certs.length + TAIL.length + (editing ? 1 : 0);
+            $("rosterTable").classList.toggle("editing", editing);
+
+            roster.sections.forEach(function (sec, si) {
+                var h = el("tr", { cls: "section-header" });
+                var td = el("td", { colspan: ncol });
+                if (editing) {
+                    var ti = el("input", { type: "text", cls: "sec-title-input" }); ti.value = sec.title;
+                    ti.addEventListener("input", function () { sec.title = ti.value; });
+                    td.appendChild(ti);
+                    td.appendChild(el("span", { text: " " }));
+                    var up = el("button", { cls: "rbtn ghost sm", title: "Posunout sekci nahoru", text: "↑" });
+                    up.onclick = function () { if (si > 0) { roster.sections.splice(si - 1, 0, roster.sections.splice(si, 1)[0]); render(); } };
+                    var dn = el("button", { cls: "rbtn ghost sm", title: "Posunout sekci dolů", text: "↓" });
+                    dn.onclick = function () { if (si < roster.sections.length - 1) { roster.sections.splice(si + 1, 0, roster.sections.splice(si, 1)[0]); render(); } };
+                    var add = el("button", { cls: "rbtn sm", text: "+ Řádek" });
+                    add.onclick = function () { var r = emptyRow(); r.rank = sec.title; sec.rows.push(r); render(); };
+                    var del = el("button", { cls: "rbtn danger sm", text: "Smazat sekci" });
+                    del.onclick = function () { if (confirm("Smazat sekci „" + sec.title + "“ i se všemi řádky?")) { roster.sections.splice(si, 1); render(); } };
+                    [up, dn, add, del].forEach(function (b) { td.appendChild(b); td.appendChild(document.createTextNode(" ")); });
+                } else td.textContent = sec.title;
+                h.appendChild(td); body.appendChild(h);
+
+                if (!sec.rows.length && !editing) {
+                    body.appendChild(el("tr", { cls: "empty-row" }, [el("td", { colspan: ncol, cls: "empty-note", text: "— neobsazeno —" })]));
+                }
+                sec.rows.forEach(function (r, ri) {
+                    var row = el("tr");
+                    COLS.forEach(function (c) {
+                        var cell = el("td");
+                        if (editing) {
+                            if (c[0] === "shift") {
+                                var sel = el("select");
+                                var opts = [""].concat(SHIFTS.map(function (x) { return x[0]; }));
+                                if (r.shift && opts.indexOf(r.shift) < 0) opts.push(r.shift);
+                                opts.forEach(function (o) { var op = el("option", { value: o, text: o || "—" }); if (o === r.shift) op.selected = true; sel.appendChild(op); });
+                                sel.onchange = function () { r.shift = sel.value; };
+                                cell.appendChild(sel);
+                            } else {
+                                var inp = el("input", { type: "text" }); inp.value = r[c[0]] || "";
+                                inp.addEventListener("input", function () { r[c[0]] = inp.value; });
+                                cell.appendChild(inp);
+                            }
+                        } else if (c[0] === "rank") cell.appendChild(rankCell(r.rank));
+                        else if (c[0] === "shift") { if (r.shift) { var p = el("span", { cls: "shift-pill", text: r.shift }); p.style.background = shiftColor(r.shift); cell.appendChild(p); } else cell.textContent = "—"; }
+                        else cell.textContent = r[c[0]] || "—";
+                        row.appendChild(cell);
+                    });
+                    roster.certs.forEach(function (c) {
+                        var cell = el("td", { cls: "cert" });
+                        var has = (r.certs || []).indexOf(c) >= 0;
+                        if (editing) {
+                            var cb = el("input", { type: "checkbox", title: c }); cb.checked = has;
+                            cb.onchange = function () { r.certs = (r.certs || []).filter(function (x) { return x !== c; }); if (cb.checked) r.certs.push(c); };
+                            cell.appendChild(cb);
+                        } else if (has) cell.appendChild(el("span", { cls: "chk", text: "✔", title: c }));
+                        row.appendChild(cell);
+                    });
+                    TAIL.forEach(function (c) {
+                        var cell = el("td");
+                        if (editing) { var inp = el("input", { type: "text" }); inp.value = r[c[0]] || ""; inp.addEventListener("input", function () { r[c[0]] = inp.value; }); cell.appendChild(inp); }
+                        else cell.textContent = r[c[0]] || "—";
+                        row.appendChild(cell);
+                    });
+                    if (editing) {
+                        var tools = el("td", { cls: "row-tools" });
+                        var up = el("button", { cls: "rbtn ghost sm", text: "↑", title: "Nahoru" });
+                        up.onclick = function () { if (ri > 0) { sec.rows.splice(ri - 1, 0, sec.rows.splice(ri, 1)[0]); render(); } };
+                        var dn = el("button", { cls: "rbtn ghost sm", text: "↓", title: "Dolů" });
+                        dn.onclick = function () { if (ri < sec.rows.length - 1) { sec.rows.splice(ri + 1, 0, sec.rows.splice(ri, 1)[0]); render(); } };
+                        var mv = el("select", { title: "Přesunout do sekce" });
+                        roster.sections.forEach(function (s2, i2) { var o = el("option", { value: i2, text: "→ " + (s2.title || "sekce " + (i2 + 1)) }); if (i2 === si) o.selected = true; mv.appendChild(o); });
+                        mv.style.maxWidth = "120px";
+                        mv.onchange = function () { var t = +mv.value; if (t !== si) { roster.sections[t].rows.push(sec.rows.splice(ri, 1)[0]); render(); } };
+                        var del = el("button", { cls: "rbtn danger sm", text: "✕", title: "Smazat řádek" });
+                        del.onclick = function () { if (confirm("Smazat řádek " + (r.name || r.callsign || "") + "?")) { sec.rows.splice(ri, 1); render(); } };
+                        [up, dn, mv, del].forEach(function (b) { tools.appendChild(b); tools.appendChild(document.createTextNode(" ")); });
+                        row.appendChild(tools);
+                    }
+                    body.appendChild(row);
+                });
+            });
+            applySearch();
+        }
+
+        function applySearch() {
+            var f = ($("searchInput").value || "").toLowerCase();
+            if (editing) f = "";
+            var rows = $("rosterBody").querySelectorAll("tr");
+            rows.forEach(function (tr) {
+                if (tr.classList.contains("section-header")) return;
+                tr.style.display = (!f || tr.textContent.toLowerCase().indexOf(f) > -1) ? "" : "none";
+            });
+        }
+        $("searchInput").addEventListener("input", applySearch);
+
+        function setEditing(on) {
+            editing = on;
+            $("btnEdit").style.display = on ? "none" : "";
+            ["btnAddSection", "btnCerts", "btnImport", "btnCancel", "btnSave"].forEach(function (id) { $(id).style.display = on ? "" : "none"; });
+            if (!on) $("importBox").style.display = "none";
+            render();
+        }
+
+        $("btnEdit").onclick = function () { saved = clone(roster); setEditing(true); };
+        $("btnCancel").onclick = function () { if (confirm("Zahodit neuložené změny?")) { roster = clone(saved); setEditing(false); } };
+        $("btnAddSection").onclick = function () { var t = prompt("Název nové sekce (např. Sergeant):"); if (t) { roster.sections.push({ title: t.trim(), rows: [] }); render(); } };
+        $("btnCerts").onclick = function () {
+            var t = prompt("Certifikace oddělené čárkou (zkratky, max. 20):", roster.certs.join(", "));
+            if (t === null) return;
+            var list = t.split(",").map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 20);
+            roster.certs = list;
+            roster.sections.forEach(function (s) { s.rows.forEach(function (r) { r.certs = (r.certs || []).filter(function (c) { return list.indexOf(c) >= 0; }); }); });
+            render();
+        };
+        $("btnImport").onclick = function () {
+            var sel = $("importSection"); sel.innerHTML = "";
+            roster.sections.forEach(function (s, i) { sel.appendChild(el("option", { value: i, text: s.title || ("sekce " + (i + 1)) })); });
+            $("importBox").style.display = "block";
+        };
+        $("btnCloseImport").onclick = function () { $("importBox").style.display = "none"; };
+        $("btnDoImport").onclick = function () {
+            var sec = roster.sections[+$("importSection").value]; if (!sec) return;
+            var n = 0;
+            $("importText").value.split(/\r?\n/).forEach(function (line) {
+                if (!line.trim()) return;
+                var c = line.split("\t").map(function (x) { return x.trim(); });
+                var r = emptyRow();
+                r.rank = (c[0] || "").replace(/[★☆⭐*^>]+/g, "").trim(); r.callsign = c[1] || ""; r.badge = (c[2] || "").replace(/[^\dA-Za-z-]/g, "");
+                r.name = c[3] || ""; r.discord = c[4] || ""; r.shift = c[5] || "";
+                if (r.name || r.callsign || r.badge) { sec.rows.push(r); n++; }
+            });
+            $("importText").value = ""; $("importBox").style.display = "none";
+            render(); msg(true, "Přidáno řádků: " + n + ". Nezapomeň uložit.");
+        };
+
+        $("btnSave").onclick = async function () {
+            var b = $("btnSave"); b.disabled = true; b.textContent = "Ukládám…";
+            try {
+                var res = await fetch(window.SASP_API + "/roster", { method: "POST", headers: SASP.authHeaders(), body: JSON.stringify({ roster: roster }) });
+                SASP.check401(res);
+                var data = await res.json().catch(function () { return {}; });
+                if (res.ok) { showMeta(data.meta); setEditing(false); msg(true, "Roster byl uložen."); }
+                else if (res.status === 403) msg(false, "Upravovat roster mohou jen hodnosti Captain a výše.");
+                else if (data.error === "no_storage") msg(false, "Worker nemá připojené úložiště ROSTER (KV).");
+                else if (data.error === "bad_roster") msg(false, "Roster je příliš velký nebo neplatný (max. 400 řádků).");
+                else msg(false, "Uložení se nezdařilo. Zkus to znovu.");
+            } catch (e) { msg(false, "Uložení se nezdařilo. Zkontroluj připojení."); }
+            b.disabled = false; b.textContent = "💾 Uložit";
+        };
+
+        function showMeta(m) {
+            $("metaInfo").textContent = m && m.at ? "Naposledy upraveno: " + new Date(m.at).toLocaleString("cs-CZ") + " — " + m.by : "";
+        }
+
+        (async function load() {
+            try {
+                var res = await fetch(window.SASP_API + "/roster", { headers: SASP.authHeaders() });
+                SASP.check401(res);
+                var data = await res.json().catch(function () { return {}; });
+                if (!res.ok) {
+                    roster = defaultRoster(); render();
+                    msg(false, data.error === "no_storage" ? "Roster zatím není nastavený (chybí úložiště ve workeru)." : "Roster se nepodařilo načíst.");
+                    return;
+                }
+                roster = data.roster || defaultRoster();
+                if (!Array.isArray(roster.certs)) roster.certs = DEFAULT_CERTS.slice();
+                canEdit = !!data.canEdit;
+                showMeta(data.meta);
+                $("editTools").style.display = canEdit ? "" : "none";
+                render();
+            } catch (e) { roster = defaultRoster(); render(); msg(false, "Roster se nepodařilo načíst. Zkontroluj připojení."); }
+        })();
+    })();
     </script>
 
 </body>
 </html>
-
-
-
-
-
-
