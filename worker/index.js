@@ -441,11 +441,33 @@ async function handleRoster(request, env) {
     return json(200, origin, { ok: true, meta });
 }
 
+/* ---------- Veřejný přehled vedení (Commissioner až Captain) z rosteru ---------- */
+const LEAD_RANKS = ['commissioner', 'asst. commissioner', 'assistant commissioner', 'deputy commissioner', 'staff commissioner', 'commander', 'area commander', 'captain'];
+async function handleLeaders(request, env) {
+    const origin = request.headers.get('Origin') || '';
+    const allowed = (env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
+    const cors0 = allowed.includes(origin) ? cors(origin) : {};
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors0 });
+    if (request.method !== 'GET') return new Response(null, { status: 405, headers: cors0 });
+    const stored = env.ROSTER ? await env.ROSTER.get('roster', 'json') : null;
+    const leaders = [];
+    if (stored && stored.data && Array.isArray(stored.data.sections)) {
+        for (const sec of stored.data.sections) for (const r of (sec.rows || [])) {
+            const rank = String(r.rank || '').trim();
+            if (!r.name || !LEAD_RANKS.includes(rank.toLowerCase())) continue;
+            const funcs = rank.toLowerCase() === 'captain' ? [r.shift, r.info].map(x => String(x || '').trim()).filter(Boolean) : [];
+            leaders.push({ rank, name: String(r.name).trim(), funcs });
+        }
+    }
+    return new Response(JSON.stringify({ leaders }), { status: 200, headers: { ...cors0, 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=60' } });
+}
+
 export default {
     async fetch(request, env) {
         const url = new URL(request.url);
         if (url.pathname.startsWith('/submit/')) return handleSubmit(request, url, env);
         if (url.pathname === '/roster') return handleRoster(request, env);
+        if (url.pathname === '/leaders') return handleLeaders(request, env);
         if (['/members', '/announce', '/dm'].includes(url.pathname)) return handleMessaging(request, url, env);
         if (url.pathname === '/' && request.method === 'GET') return handleLogin(url, env);
         return new Response('Not found', { status: 404 });

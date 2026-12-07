@@ -247,7 +247,7 @@
             <p>Představitelé velení San Andreas State Troopers zodpovědní za chod celého sboru.</p>
         </div>
 
-        <div class="leadership-grid">
+        <div class="leadership-grid" id="leadersGrid">
             <div class="leader-card">
                 <div class="leader-img-container">
                     <img src="logo.png?v=2" alt="SAST logo">
@@ -345,6 +345,39 @@
         <p>&copy; 2026 San Andreas State Troopers.</p>
     </footer>
 
+    <script src="config.js"></script>
+    <script>
+    // Vedení se načítá z rosteru (Commissioner až Captain). Funkce divizí se ukazují jen u Captainů.
+    (function () {
+        var DESC = {
+            "commissioner": "Nejvyšší velitel San Andreas State Troopers. Odpovídá za celkovou strategii, mezisložkovou spolupráci a směřování celého sboru.",
+            "asst. commissioner": "Pomocný velitel sboru zodpovědný za administrativu, výcvik a personální záležitosti příslušníků SAST.",
+            "assistant commissioner": "Pomocný velitel sboru zodpovědný za administrativu, výcvik a personální záležitosti příslušníků SAST.",
+            "deputy commissioner": "Zástupce velitele sboru. Dohlíží na operativní řízení divizí a zastupuje Commissionera v jeho nepřítomnosti.",
+            "staff commissioner": "Člen vrchního vedení odpovědný za chod štábu a koordinaci velení.",
+            "commander": "Velitel zodpovědný za řízení služby a koordinaci jednotlivých oblastí.",
+            "area commander": "Velitel oblasti dohlížející na výkon služby a speciální jednotky v přidělené oblasti.",
+            "captain": "Velitel na úrovni oddělení odpovědný za jeho chod, směny a příslušníky."
+        };
+        var ROLE = { "asst. commissioner": "Assistant Commissioner" };
+        function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+        fetch((window.SASP_API || "") + "/leaders").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+            if (!d || !Array.isArray(d.leaders) || !d.leaders.length) return;
+            var grid = document.getElementById("leadersGrid"); grid.innerHTML = "";
+            d.leaders.forEach(function (l) {
+                var key = (l.rank || "").toLowerCase();
+                var card = el("div", "leader-card");
+                var box = el("div", "leader-img-container"); var img = document.createElement("img"); img.src = "logo.png?v=2"; img.alt = "SAST logo"; box.appendChild(img); card.appendChild(box);
+                var info = el("div", "leader-info");
+                info.appendChild(el("div", "leader-role", ROLE[key] || l.rank));
+                info.appendChild(el("div", "leader-name", l.name));
+                (l.funcs || []).forEach(function (f) { info.appendChild(el("div", "leader-func", f)); });
+                info.appendChild(el("p", "leader-desc", DESC[key] || ""));
+                card.appendChild(info); grid.appendChild(card);
+            });
+        }).catch(function () {});
+    })();
+    </script>
 </body>
 </html>
 
