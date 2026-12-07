@@ -40,7 +40,9 @@ const FORMS = {
 };
 
 // Hodnosti Captain a výš smí posílat oznámení a soukromé zprávy
-const COMMAND_RE = /^(captain|colonel|lieutenant colonel|assistant commissioner|deputy commissioner|commissioner|commisioner)\b/i;
+const COMMAND_RE = /^(captain|area commander|commander|staff commissioner|deputy commissioner|asst\.? commissioner|assistant commissioner|commissioner)$/i;
+// Role, které nejsou hodnost (nepočítají se do hodnosti na webu)
+const IGNORE_RE = /^$|trooper on duty|local trooper|high command|a-team|government officials/i;
 const MAX_DM_RECIPIENTS = 20;   // limit Cloudflare: 50 podpožadavků na jedno volání (1 + 2 na příjemce)
 const MAX_MESSAGE_CHARS = 1800;
 
@@ -130,7 +132,7 @@ async function handleLogin(url, env) {
             if (rolesRes.ok) {
                 const all = await rolesRes.json();
                 const mine = all
-                    .filter(r => member.roles.includes(r.id) && r.id !== REQUIRED_ROLE_ID && r.name !== '@everyone')
+                    .filter(r => member.roles.includes(r.id) && r.id !== REQUIRED_ROLE_ID && r.name !== '@everyone' && !IGNORE_RE.test(r.name.replace(/[-=*|\u2010-\u2015\u2500-\u257F_\s]/g, '').length ? r.name.trim() : ''))
                     .sort((a, b) => b.position - a.position);
                 if (mine.length) rank = mine[0].name.replace(/[-=*|]/g, '').trim();
                 isCommand = mine.some(r => COMMAND_RE.test(r.name.replace(/[-=*|]/g, '').trim()));
