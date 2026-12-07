@@ -305,9 +305,17 @@
                     <textarea id="text" rows="8" maxlength="1800" placeholder="Napište text oznámení…" required></textarea>
                     <small id="cnt" style="display:block;margin-top:.3rem;">0 / 1800</small>
                 </div>
+                <div class="form-group full-width" style="margin-bottom: 1.5rem;">
+                    <label for="channel">Kam odeslat:</label>
+                    <select id="channel">
+                        <option value="ooc">OOC oznámení</option>
+                        <option value="ic">IC oznámení</option>
+                        <option value="both">OOC i IC</option>
+                    </select>
+                </div>
                 <div class="cert-box">
                     <strong>Upozornění</strong>
-                    Oznámení se odešle do kanálu oznámení na Discordu v oficiálním vzhledu SAST a automaticky označí @everyone.
+                    Oznámení se odešle do zvoleného kanálu oznámení na Discordu v oficiálním vzhledu SAST a automaticky označí @everyone.
                 </div>
                 <button type="submit" class="btn-submit" id="sendBtn">Odeslat oznámení</button>
             </form>
@@ -353,10 +361,10 @@
             const btn = document.getElementById('sendBtn');
             btn.disabled = true; show(true, 'Odesílám…');
             try {
-                const { res, data } = await call('/announce', 'POST', { text: txt.value });
+                const { res, data } = await call('/announce', 'POST', { text: txt.value, channel: document.getElementById('channel').value });
                 if (res.ok) { show(true, 'Oznámení bylo odesláno.'); txt.value = ''; cnt.textContent = '0 / 1800'; }
                 else if (res.status === 403) show(false, 'Oznámení mohou odesílat pouze hodnosti Captain a výše.');
-                else if (data.error === 'no_channel') show(false, 'Není nastaven kanál pro oznámení (ANNOUNCE_CHANNEL_ID).');
+                else if (data.error === 'no_channel') show(false, 'Bot nemá přístup do kanálu oznámení.');
                 else show(false, 'Odeslání se nezdařilo. Zkuste to prosím znovu.');
             } catch (_) { show(false, 'Odeslání se nezdařilo. Zkontrolujte připojení.'); }
             btn.disabled = false;

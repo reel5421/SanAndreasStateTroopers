@@ -9,15 +9,25 @@
  * TAJNÉ ÚDAJE se nastavují v Cloudflare (Settings → Variables and Secrets → Secret), NIKDY v kódu:
  *   CLIENT_SECRET, BOT_TOKEN, SESSION_SECRET (náhodný řetězec, např. `openssl rand -hex 32`),
  *   WEBHOOK_PATROL, WEBHOOK_BOOKING, WEBHOOK_TRAFFIC, WEBHOOK_COMPLAINT
- * Proměnné (nejsou tajné): ALLOWED_ORIGINS, AVATAR_URL, ANNOUNCE_CHANNEL_ID (ID kanálu pro oznámení)
+ * Proměnné (nejsou tajné): ALLOWED_ORIGINS, AVATAR_URL, volitelně GUILD_ID
  *
  * 3) Oznámení a soukromé zprávy (jen Captain a výš): GET /members, POST /announce, POST /dm.
  */
 
 // Veřejná nastavení (identifikátory, žádná tajemství)
 const CLIENT_ID = "1579503372019699865";
-const GUILD_ID = "1564266082527879359";
-const REQUIRED_ROLE_ID = "1564266082565492761";
+const REQUIRED_ROLE_ID = "1579511675122483350";   // role pro vstup do interní části webu
+// Kanály pro oznámení (Captain a výš): OOC a IC
+const ANNOUNCE_CHANNELS = { ooc: "1546913029122171023", ic: "1579514046959460494" };
+// ID serveru se zjistí z IC kanálu přes bota (nebo nastav proměnnou GUILD_ID)
+let GUILD_ID = "";
+async function resolveGuild(env) {
+    if (GUILD_ID) return GUILD_ID;
+    if (env.GUILD_ID && /^\d+$/.test(env.GUILD_ID)) return (GUILD_ID = env.GUILD_ID);
+    const r = await fetch(`https://discord.com/api/channels/${ANNOUNCE_CHANNELS.ic}`, { headers: { Authorization: `Bot ${env.BOT_TOKEN}` } });
+    if (r.ok) { const c = await r.json(); if (c.guild_id) GUILD_ID = c.guild_id; }
+    return GUILD_ID;
+}
 const WORKER_URL = "https://sast-auth.ajvyk1976.workers.dev";
 const SITE_URL = "https://reel5421.github.io/SanAndreasStateTroopers";
 const TOKEN_TTL_SECONDS = 12 * 60 * 60;
@@ -87,6 +97,8 @@ async function handleLogin(url, env) {
         tokenData = await tokenRes.json();
     } catch (_) { return fail('auth_failed'); }
     if (!tokenData || !tokenData.access_token) return fail('auth_failed');
+
+    if (!(await resolveGuild(env))) return fail('server_config');
 
     // Člen serveru? Jinak je to civilista (přihlášený přes Discord, ale bez přístupu do interního systému).
     let member = null;
@@ -269,6 +281,7 @@ function officialEmbed(kind, text, who, env) {
 }
 
 async function listOfficers(env) {
+    if (!(await resolveGuild(env))) throw new Error('no_guild');
     const out = [];
     let after = '0';
     for (let i = 0; i < 5; i++) {
@@ -321,13 +334,17 @@ async function handleMessaging(request, url, env) {
     if (!text) return json(400, origin, { error: 'empty' });
 
     if (path === '/announce') {
-        const channel = env.ANNOUNCE_CHANNEL_ID;
-        if (!channel || !/^\d+$/.test(channel)) return json(500, origin, { error: 'no_channel' });
-        const r = await fetch(`https://discord.com/api/channels/${channel}/messages`, {
-            method: 'POST', headers: botHeaders(env),
-            body: JSON.stringify({ content: '@everyone', allowed_mentions: { parse: ['everyone'] }, embeds: [officialEmbed('announce', text, who, env)] }),
-        });
-        return r.ok ? json(200, origin, { ok: true }) : json(502, origin, { error: 'discord_' + r.status });
+        const target = ['ooc', 'ic', 'both'].includes(body.channel) ? body.channel : 'ooc';
+        const channels = target === 'both' ? [ANNOUNCE_CHANNELS.ooc, ANNOUNCE_CHANNELS.ic] : [ANNOUNCE_CHANNELS[target]];
+        const failed = [];
+        for (const channel of channels) {
+            const r = await fetch(`https://discord.com/api/channels/${channel}/messages`, {
+                method: 'POST', headers: botHeaders(env),
+                body: JSON.stringify({ content: '@everyone', allowed_mentions: { parse: ['everyone'] }, embeds: [officialEmbed('announce', text, who, env)] }),
+            });
+            if (!r.ok) failed.push('discord_' + r.status);
+        }
+        return failed.length ? json(502, origin, { error: failed[0] }) : json(200, origin, { ok: true });
     }
 
     if (path === '/dm') {
