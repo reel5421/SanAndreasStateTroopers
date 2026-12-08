@@ -136,7 +136,7 @@ async function handleLogin(url, env) {
                     .filter(r => member.roles.includes(r.id) && r.id !== REQUIRED_ROLE_ID && r.name !== '@everyone' && !IGNORE_RE.test(r.name.replace(/[-=*|\u2010-\u2015\u2500-\u257F_\s]/g, '').length ? r.name.trim() : ''))
                     .sort((a, b) => b.position - a.position);
                 if (mine.length) rank = mine[0].name.replace(/[-=*|]/g, '').trim();
-                isCommand = mine.some(r => COMMAND_RE.test(r.name.replace(/[-=*|]/g, '').trim()));
+                isCommand = mine.some(r => COMMAND_RE.test(r.name.normalize('NFKD').toLowerCase().replace(/[^a-z. ]/g, ' ').replace(/ +/g, ' ').trim()));
             }
         } catch (_) { /* zůstane výchozí hodnost */ }
     }
