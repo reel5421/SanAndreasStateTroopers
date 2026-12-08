@@ -164,6 +164,10 @@
             background: rgba(197, 155, 39, .08); border: 1px solid rgba(197, 155, 39, .45); color: #e3bd4f;
             opacity: .55; cursor: not-allowed; pointer-events: none;
         }
+            .btn-claim { margin-left:.5rem; background:#166534 !important; border-color:#22c55e !important; color:#fff !important; opacity:1 !important; pointer-events:auto !important; cursor:pointer !important; }
+        .btn-claim:disabled { opacity:.55 !important; cursor:not-allowed !important; }
+        .claim-note { margin-left:.75rem; font-size:.85rem; color:#64748b; }
+        .claim-note.taken { color:#15803d; font-weight:700; }
     </style>
 <style>
         .soon-badge { display:inline-block; background:#1e3a8a; color:#fff; border:1px solid #3b82f6; padding:.25rem .8rem; border-radius:4px; font-size:.8rem; font-weight:700; letter-spacing:.5px; text-transform:uppercase; margin-left:.6rem; vertical-align:middle; }
@@ -215,7 +219,7 @@
         <div class="division-card">
             <h3>🏢 Administration and Standards Bureau (ASB)</h3>
             <p>Administrativní a řídící složka sboru. Odpovídá za personální agendu, nábor, výcvik, dodržování standardů a interních předpisů a logistiku.</p>
-            <div class="division-actions"><button type="button" class="btn-nabor" disabled aria-disabled="true" title="Nábor momentálně není otevřen">Nábor</button></div>
+            <div class="division-actions"><button type="button" class="btn-nabor" disabled aria-disabled="true" title="Nábor momentálně není otevřen">Nábor</button> <button type="button" class="btn-nabor btn-claim" data-div="ASB" data-min="Captain" disabled title="Načítám…">Zabrat divizi</button><span class="claim-note" data-div="ASB">Zabrat může Captain a výš.</span></div>
         </div>
 
         <div class="division-card">
@@ -256,19 +260,19 @@
         <div class="division-card">
             <h3>🚁 Air & Marine Division (AMD)</h3>
             <p>Letecká a námořní podpora sboru. Poskytuje přehled ze vzduchu při pronásledování a pátrání, hlídkuje na vodních plochách a u pobřeží a zasahuje při záchranných akcích.</p>
-            <div class="division-actions"><button type="button" class="btn-nabor" disabled aria-disabled="true" title="Nábor momentálně není otevřen">Nábor</button></div>
+            <div class="division-actions"><button type="button" class="btn-nabor" disabled aria-disabled="true" title="Nábor momentálně není otevřen">Nábor</button> <button type="button" class="btn-nabor btn-claim" data-div="AMD" data-min="Sergeant" disabled title="Načítám…">Zabrat divizi</button><span class="claim-note" data-div="AMD">Zabrat může Sergeant a výš.</span></div>
         </div>
 
         <div class="division-card">
             <h3>🌲 Fish & Wildlife (FW)</h3>
             <p>Jednotka pro ochranu přírody a volně žijících zvířat. Dohlíží na lov a rybolov, chráněná území a venkovské oblasti státu San Andreas.</p>
-            <div class="division-actions"><button type="button" class="btn-nabor" disabled aria-disabled="true" title="Nábor momentálně není otevřen">Nábor</button></div>
+            <div class="division-actions"><button type="button" class="btn-nabor" disabled aria-disabled="true" title="Nábor momentálně není otevřen">Nábor</button> <button type="button" class="btn-nabor btn-claim" data-div="FW" data-min="Senior State Trooper" disabled title="Načítám…">Zabrat divizi</button><span class="claim-note" data-div="FW">Zabrat může Senior State Trooper a výš.</span></div>
         </div>
 
         <div class="division-card">
             <h3>🐕 K-9 Unit (K-9)</h3>
             <p>Psovodi a služební psi. Pomáhají při vyhledávání drog, zbraní a výbušnin, pátrání po osobách a zadržení prchajících pachatelů.</p>
-            <div class="division-actions"><button type="button" class="btn-nabor" disabled aria-disabled="true" title="Nábor momentálně není otevřen">Nábor</button></div>
+            <div class="division-actions"><button type="button" class="btn-nabor" disabled aria-disabled="true" title="Nábor momentálně není otevřen">Nábor</button> <button type="button" class="btn-nabor btn-claim" data-div="K-9" data-min="Sergeant" disabled title="Načítám…">Zabrat divizi</button><span class="claim-note" data-div="K-9">Zabrat může Sergeant a výš.</span></div>
         </div>
 
         <div class="division-card">
@@ -291,6 +295,43 @@
         <p>&copy; 2026 San Andreas State Troopers.</p>
     </footer>
 
+    <script src="config.js"></script>
+    <script>
+    // Zabrání volných divizí: AMD a K-9 od Sergeanta, FW od Senior State Troopera, ASB od Captaina.
+    (function () {
+        var btns = [].slice.call(document.querySelectorAll(".btn-claim"));
+        function note(div) { return document.querySelector('.claim-note[data-div="' + div + '"]'); }
+        function showTaken(div, c) { var n = note(div); n.className = "claim-note taken"; n.textContent = "Zabral: " + c.name + (c.rank ? " (" + c.rank + ")" : ""); var b = document.querySelector('.btn-claim[data-div="' + div + '"]'); if (b) b.style.display = "none"; }
+        function api(method, body) {
+            return fetch((window.SASP_API || "") + "/claims", { method: method, headers: SASP.authHeaders(), body: body ? JSON.stringify(body) : undefined })
+                .then(function (r) { SASP.check401(r); return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, status: r.status, d: d }; }); });
+        }
+        api("GET").then(function (res) {
+            if (!res.ok) { btns.forEach(function (b) { b.title = "Zabírání divizí zatím není dostupné"; }); return; }
+            var claims = res.d.claims || {}, rules = res.d.rules || {}, lvl = res.d.myLevel;
+            var ORDER = ["trooper trainee","junior trooper","trooper i","trooper ii","trooper iii","state trooper","senior state trooper","sergeant","lieutenant","captain"];
+            btns.forEach(function (b) {
+                var div = b.getAttribute("data-div");
+                if (claims[div]) { showTaken(div, claims[div]); return; }
+                var need = ORDER.indexOf(rules[div] || "");
+                if (lvl >= need && need >= 0) { b.disabled = false; b.title = "Zabrat divizi " + div; }
+                else b.title = "Na zabrání divize potřebuješ hodnost " + b.getAttribute("data-min") + " nebo vyšší";
+            });
+        }).catch(function () {});
+        btns.forEach(function (b) {
+            b.addEventListener("click", function () {
+                var div = b.getAttribute("data-div");
+                if (!confirm("Opravdu chceš zabrat divizi " + div + "?")) return;
+                b.disabled = true;
+                api("POST", { division: div }).then(function (res) {
+                    if (res.ok) showTaken(div, res.d.claim);
+                    else if (res.status === 409 && res.d.claim) showTaken(div, res.d.claim);
+                    else { b.disabled = false; note(div).textContent = res.d.error === "rank_too_low" ? "Na tuto divizi nemáš dostatečnou hodnost." : "Zabrání se nepodařilo, zkus to znovu."; }
+                }).catch(function () { b.disabled = false; });
+            });
+        });
+    })();
+    </script>
 </body>
 </html>
 

@@ -441,25 +441,71 @@ async function handleRoster(request, env) {
     return json(200, origin, { ok: true, meta });
 }
 
-/* ---------- Veřejný přehled vedení (Commissioner až Captain) z rosteru ---------- */
+/* ---------- Přehled vedení a kontaktů z rosteru (Commissioner až Captain, s ?contacts=1 i Lieutenant a Sergeant) ---------- */
 const LEAD_RANKS = ['commissioner', 'asst. commissioner', 'assistant commissioner', 'deputy commissioner', 'staff commissioner', 'commander', 'area commander', 'captain'];
-async function handleLeaders(request, env) {
+const CONTACT_RANKS = LEAD_RANKS.concat(['lieutenant', 'sergeant']);
+async function handleLeaders(request, url, env) {
     const origin = request.headers.get('Origin') || '';
     const allowed = (env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
     const cors0 = allowed.includes(origin) ? cors(origin) : {};
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors0 });
     if (request.method !== 'GET') return new Response(null, { status: 405, headers: cors0 });
+    const contacts = url.searchParams.get('contacts') === '1';
+    // Discord kontakty jen pro přihlášené (platná propustka z webu)
+    const header = request.headers.get('Authorization') || '';
+    const who = contacts ? await verifyToken(header.replace(/^Bearer\s+/i, ''), env.SESSION_SECRET) : null;
+    const ranks = contacts ? CONTACT_RANKS : LEAD_RANKS;
     const stored = env.ROSTER ? await env.ROSTER.get('roster', 'json') : null;
     const leaders = [];
     if (stored && stored.data && Array.isArray(stored.data.sections)) {
         for (const sec of stored.data.sections) for (const r of (sec.rows || [])) {
             const rank = String(r.rank || '').trim();
-            if (!r.name || !LEAD_RANKS.includes(rank.toLowerCase())) continue;
+            if (!r.name || !ranks.includes(rank.toLowerCase())) continue;
             const funcs = rank.toLowerCase() === 'captain' ? [r.shift, r.info].map(x => String(x || '').trim()).filter(Boolean) : [];
-            leaders.push({ rank, name: String(r.name).trim(), funcs });
+            const item = { rank, name: String(r.name).trim(), funcs };
+            if (who && r.discord) item.discord = String(r.discord).trim();
+            leaders.push(item);
         }
     }
-    return new Response(JSON.stringify({ leaders }), { status: 200, headers: { ...cors0, 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=60' } });
+    return new Response(JSON.stringify({ leaders }), { status: 200, headers: { ...cors0, 'Content-Type': 'application/json', 'Cache-Control': who ? 'private, no-store' : 'public, max-age=60' } });
+}
+
+/* ---------- Zabrání divize (volné divize, od určité hodnosti) ---------- */
+const RANK_ORDER = ['trooper trainee', 'junior trooper', 'trooper i', 'trooper ii', 'trooper iii', 'state trooper', 'senior state trooper',
+    'sergeant', 'lieutenant', 'captain', 'area commander', 'commander', 'staff commissioner', 'deputy commissioner', 'asst. commissioner', 'assistant commissioner', 'commissioner'];
+const CLAIMABLE = { AMD: 'sergeant', FW: 'senior state trooper', 'K-9': 'sergeant', ASB: 'captain' };
+const rankLevel = (r) => {
+    const k = String(r || '').toLowerCase().replace(/[^a-z0-9. -]/g, '').replace(/\s+/g, ' ').trim();
+    const i = RANK_ORDER.indexOf(k === 'assistant commissioner' ? 'asst. commissioner' : k);
+    return i < 0 ? -1 : (k === 'commissioner' ? RANK_ORDER.length : i);
+};
+
+async function handleClaims(request, env) {
+    const origin = request.headers.get('Origin') || '';
+    const allowed = (env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
+    const originOk = allowed.includes(origin);
+    if (request.method === 'OPTIONS') return originOk ? reply(204, origin) : reply(403, null);
+    if (!originOk) return reply(403, null, 'Forbidden');
+    if (!env.ROSTER) return json(500, origin, { error: 'no_storage' });
+
+    const header = request.headers.get('Authorization') || '';
+    const who = await verifyToken(header.replace(/^Bearer\s+/i, ''), env.SESSION_SECRET);
+    if (!who) return json(401, origin, { error: 'unauthorized' });
+    if (who.a !== 1) return json(403, origin, { error: 'forbidden' });
+
+    const claims = (await env.ROSTER.get('claims', 'json')) || {};
+    if (request.method === 'GET') return json(200, origin, { claims, rules: CLAIMABLE, myLevel: rankLevel(who.r) });
+    if (request.method !== 'POST') return reply(405, origin);
+
+    let body;
+    try { body = JSON.parse(await request.text()); } catch (_) { return json(400, origin, { error: 'bad_json' }); }
+    const div = String(body && body.division || '');
+    if (!CLAIMABLE[div]) return json(400, origin, { error: 'not_claimable' });
+    if (rankLevel(who.r) < RANK_ORDER.indexOf(CLAIMABLE[div])) return json(403, origin, { error: 'rank_too_low', min: CLAIMABLE[div] });
+    if (claims[div]) return json(409, origin, { error: 'taken', claim: claims[div] });
+    claims[div] = { name: String(who.u).slice(0, 60), rank: String(who.r).slice(0, 40), id: who.id, at: new Date().toISOString() };
+    await env.ROSTER.put('claims', JSON.stringify(claims));
+    return json(200, origin, { ok: true, claim: claims[div] });
 }
 
 export default {
@@ -467,7 +513,8 @@ export default {
         const url = new URL(request.url);
         if (url.pathname.startsWith('/submit/')) return handleSubmit(request, url, env);
         if (url.pathname === '/roster') return handleRoster(request, env);
-        if (url.pathname === '/leaders') return handleLeaders(request, env);
+        if (url.pathname === '/leaders') return handleLeaders(request, url, env);
+        if (url.pathname === '/claims') return handleClaims(request, env);
         if (['/members', '/announce', '/dm'].includes(url.pathname)) return handleMessaging(request, url, env);
         if (url.pathname === '/' && request.method === 'GET') return handleLogin(url, env);
         return new Response('Not found', { status: 404 });
