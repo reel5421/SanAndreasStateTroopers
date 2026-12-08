@@ -515,47 +515,42 @@ function isManager(div, who) {
     return (div.leaders || []).some(l => { const n = normName(l.name); return n.length >= 5 && me.includes(' ' + n + ' '); });
 }
 const minRank = (div) => div.claimMin || CLAIMABLE[div.code] || '';
-async function claimHook(env, payload) {
-    const hook = env.WEBHOOK_CLAIMS;
-    if (!hook || !WEBHOOK_RE.test(hook)) return false;
-    try {
-        let r = await fetch(hook + '?with_components=true', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-        if (!r.ok && payload.components) {
-            delete payload.components;
-            r = await fetch(hook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-        }
-        return r.ok;
-    } catch (_) { return false; }
-}
 function claimEmbed(env, rq) {
     const logo = httpsUrl(env.AVATAR_URL) || `${SITE_URL}/logo.png`;
     const d = rq.div || {};
-    const link = `${SITE_URL}/internaldivision.html`;
     const fields = [
         { name: 'Divize', value: `${d.icon ? d.icon + ' ' : ''}${d.name}${d.code ? ' (' + d.code + ')' : ''}`.slice(0, 1024), inline: true },
         { name: 'Žadatel', value: `${rq.user.name} (${rq.user.rank})${rq.user.id ? ' <@' + rq.user.id + '>' : ''}`.slice(0, 1024), inline: true },
     ];
     if (rq.type === 'create' && d.desc) fields.push({ name: 'Popis divize', value: d.desc.slice(0, 1024) });
     rq.answers.forEach(x => fields.push({ name: x.q.slice(0, 256), value: (x.a || '—').slice(0, 1024) }));
+    if (rq.status && rq.status !== 'pending') fields.splice(23, 0, { name: rq.status === 'approved' ? '✅ Schváleno' : '❌ Zamítnuto', value: `${rq.decidedBy}${rq.note ? ' — ' + rq.note : ''}`.slice(0, 1024) });
     return {
         author: { name: 'SAN ANDREAS STATE TROOPERS', icon_url: logo },
         title: rq.type === 'create' ? 'ŽÁDOST O ZALOŽENÍ DIVIZE' : 'ŽÁDOST O ZABRÁNÍ DIVIZE',
-        description: `Čeká na schválení vedením sboru. [✅ Schválit](${link}#schvalit-${rq.rid}) · [❌ Zamítnout](${link}#zamitnout-${rq.rid})`,
-        color: 0xc59b27, thumbnail: { url: logo }, fields: fields.slice(0, 25),
+        description: rq.status === 'pending' ? 'Čeká na schválení vedením sboru.' : '',
+        color: rq.status === 'approved' ? 0x16a34a : rq.status === 'rejected' ? 0xdc2626 : 0xc59b27, thumbnail: { url: logo }, fields: fields.slice(0, 25),
         footer: { text: 'Žádost ' + rq.rid }, timestamp: rq.at,
     };
 }
+const claimButtons = (rq) => [{ type: 1, components: [
+    { type: 2, style: 3, label: '✅ Schválit', custom_id: 'claim:y:' + rq.rid },
+    { type: 2, style: 4, label: '❌ Zamítnout', custom_id: 'claim:n:' + rq.rid },
+] }];
 async function notifyRequest(env, rq) {
+    const ch = await hookChannel(env.WEBHOOK_CLAIMS);
+    const posted = await botPost(env, ch, { embeds: [claimEmbed(env, rq)], components: claimButtons(rq) });
+    if (posted) { rq.msg = { ch, id: posted.id }; return true; }
+    rq.botErr = botPost.err;
+    // bot do kanálu nemůže psát: pošle se přes webhook s odkazy na web
     const link = `${SITE_URL}/internaldivision.html`;
-    const payload = { username: 'SAST Divize', allowed_mentions: { parse: [] }, embeds: [claimEmbed(env, rq)],
-        components: [{ type: 1, components: [
-            { type: 2, style: 5, label: '✅ Schválit', url: `${link}#schvalit-${rq.rid}` },
-            { type: 2, style: 5, label: '❌ Zamítnout', url: `${link}#zamitnout-${rq.rid}` },
-        ] }] };
+    const embed = claimEmbed(env, rq);
+    embed.description += ` [✅ Schválit](${link}#schvalit-${rq.rid}) · [❌ Zamítnout](${link}#zamitnout-${rq.rid})`;
+    const payload = { username: 'SAST Divize', allowed_mentions: { parse: [] }, embeds: [embed] };
     if (httpsUrl(env.AVATAR_URL)) payload.avatar_url = env.AVATAR_URL;
-    return claimHook(env, payload);
+    return postHook(env.WEBHOOK_CLAIMS, payload);
 }
-async function notifyDecision(env, rq) {
+async function notifyDecision(env, rq, editMessage) {
     const ok = rq.status === 'approved';
     const d = rq.div || {};
     const embed = {
@@ -567,16 +562,45 @@ async function notifyDecision(env, rq) {
     };
     const payload = { username: 'SAST Divize', allowed_mentions: { parse: [] }, embeds: [embed] };
     if (httpsUrl(env.AVATAR_URL)) payload.avatar_url = env.AVATAR_URL;
-    await claimHook(env, payload);
-    if (env.BOT_TOKEN && /^\d{5,25}$/.test(rq.user.id || '')) {
-        try {
-            const ch = await fetch('https://discord.com/api/users/@me/channels', { method: 'POST', headers: botHeaders(env), body: JSON.stringify({ recipient_id: rq.user.id }) });
-            if (ch.ok) {
-                const dm = await ch.json();
-                await fetch(`https://discord.com/api/channels/${dm.id}/messages`, { method: 'POST', headers: botHeaders(env), body: JSON.stringify({ allowed_mentions: { parse: [] }, embeds: [embed] }) });
-            }
-        } catch (_) { }
+    if (rq.msg) {
+        if (editMessage) { try { await fetch(`https://discord.com/api/channels/${rq.msg.ch}/messages/${rq.msg.id}`, { method: 'PATCH', headers: botHeaders(env), body: JSON.stringify({ embeds: [claimEmbed(env, rq)], components: [] }) }); } catch (_) { } }
+    } else await postHook(env.WEBHOOK_CLAIMS, payload);
+    await sendDM(env, rq.user.id, { embeds: [embed] });
+}
+// Schválení / zamítnutí žádosti o divizi (z webu i z tlačítka v Discordu)
+async function decideClaim(env, reqs, rq, stored, approve, who, note) {
+    const list = stored.data.list;
+    const now = new Date().toISOString();
+    let div = null;
+    if (approve) {
+        if (rq.type === 'claim') {
+            div = list.find(d => d.id === rq.divId);
+            if (!div) return { error: 'no_division' };
+            if (div.owner) return { error: 'taken' };
+        } else {
+            if (list.length >= 40) return { error: 'too_many' };
+            let id = (rq.div.code || rq.div.name).replace(/[^A-Za-z0-9-]/g, '').slice(0, 20) || 'DIV';
+            while (list.some(d => d.id === id)) id = id.slice(0, 18) + Math.floor(Math.random() * 90 + 10);
+            div = { id, code: rq.div.code, icon: rq.div.icon, name: rq.div.name, desc: rq.div.desc, leaders: [], status: 'V přípravě',
+                claimMin: 'none', claimQs: [], recruit: { open: false, questions: [] } };
+            list.push(div);
+            rq.divId = id;
+        }
+        div.owner = { id: rq.user.id, name: rq.user.name, rank: rq.user.rank };
+        div.leaders = [{ role: 'Velitel', name: rq.user.name }].concat((div.leaders || []).filter(l => !/^velitel$/i.test(l.role || '')));
+        await saveDivs(env, stored, who);
     }
+    rq.status = approve ? 'approved' : 'rejected';
+    rq.decidedBy = `${String(who.u).slice(0, 60)} (${String(who.r).slice(0, 40)})`;
+    rq.decidedAt = now;
+    rq.note = cs(note, 300);
+    if (approve && rq.type === 'claim') reqs.forEach(r => {
+        if (r !== rq && r.status === 'pending' && r.type === 'claim' && r.divId === rq.divId) {
+            r.status = 'rejected'; r.decidedBy = rq.decidedBy; r.decidedAt = now; r.note = 'Divizi už převzal jiný příslušník.';
+        }
+    });
+    await env.ROSTER.put('claimreq', JSON.stringify(reqs));
+    return { div };
 }
 async function handleClaims(request, url, env) {
     const g = await gate(request, env);
@@ -602,45 +626,16 @@ async function handleClaims(request, url, env) {
     if (!stored) return json(409, origin, { error: 'not_ready' });
     const list = stored.data.list;
     const now = new Date().toISOString();
-
     // POST /claims/decide {rid, approve, note} — schválení / zamítnutí vedením sboru (Captain a výš)
     if (url.pathname === '/claims/decide') {
         if (!cmd) return json(403, origin, { error: 'forbidden' });
         const rq = reqs.find(r => r.rid === String(body.rid || ''));
         if (!rq) return json(404, origin, { error: 'no_request' });
         if (rq.status !== 'pending') return json(409, origin, { error: 'decided', request: rq });
-        const approve = body.approve === true;
-        let div = null;
-        if (approve) {
-            if (rq.type === 'claim') {
-                div = list.find(d => d.id === rq.divId);
-                if (!div) return json(404, origin, { error: 'no_division' });
-                if (div.owner) return json(409, origin, { error: 'taken' });
-            } else {
-                if (list.length >= 40) return json(400, origin, { error: 'too_many' });
-                let id = (rq.div.code || rq.div.name).replace(/[^A-Za-z0-9-]/g, '').slice(0, 20) || 'DIV';
-                while (list.some(d => d.id === id)) id = id.slice(0, 18) + Math.floor(Math.random() * 90 + 10);
-                div = { id, code: rq.div.code, icon: rq.div.icon, name: rq.div.name, desc: rq.div.desc, leaders: [], status: 'V přípravě',
-                    claimMin: 'none', claimQs: [], recruit: { open: false, questions: [] } };
-                list.push(div);
-                rq.divId = id;
-            }
-            div.owner = { id: rq.user.id, name: rq.user.name, rank: rq.user.rank };
-            div.leaders = [{ role: 'Velitel', name: rq.user.name }].concat((div.leaders || []).filter(l => !/^velitel$/i.test(l.role || '')));
-            await saveDivs(env, stored, who);
-        }
-        rq.status = approve ? 'approved' : 'rejected';
-        rq.decidedBy = `${String(who.u).slice(0, 60)} (${String(who.r).slice(0, 40)})`;
-        rq.decidedAt = now;
-        rq.note = cs(body.note, 300);
-        if (approve && rq.type === 'claim') reqs.forEach(r => {
-            if (r !== rq && r.status === 'pending' && r.type === 'claim' && r.divId === rq.divId) {
-                r.status = 'rejected'; r.decidedBy = rq.decidedBy; r.decidedAt = now; r.note = 'Divizi už převzal jiný příslušník.';
-            }
-        });
-        await env.ROSTER.put('claimreq', JSON.stringify(reqs));
-        await notifyDecision(env, rq);
-        return json(200, origin, { ok: true, request: rq, division: div });
+        const res = await decideClaim(env, reqs, rq, stored, body.approve === true, who, body.note);
+        if (res.error) return json(res.error === 'taken' ? 409 : res.error === 'too_many' ? 400 : 404, origin, { error: res.error });
+        await notifyDecision(env, rq, true);
+        return json(200, origin, { ok: true, request: rq, division: res.div });
     }
 
     // POST /claims {id, answers} — žádost o zabrání divize; {custom:{name, code, icon, desc}, answers} — žádost o založení vlastní divize
@@ -674,9 +669,9 @@ async function handleClaims(request, url, env) {
     rq.at = now;
     const cutoff = Date.now() - 30 * 864e5;
     const kept = reqs.filter(r => r.status === 'pending' || Date.parse(r.decidedAt || r.at) > cutoff);
+    const notified = await notifyRequest(env, rq);
     kept.unshift(rq);
     await env.ROSTER.put('claimreq', JSON.stringify(kept.slice(0, 150)));
-    const notified = await notifyRequest(env, rq);
     return json(200, origin, { ok: true, request: rq, notified });
 }
 
@@ -887,6 +882,7 @@ async function handleRecruit(request, url, env) {
         const posted = await botPost(env, ch, { embeds: [appEmbed(env, app)], components: appButtons(app) });
         if (posted) app.msg = { ch, id: posted.id };
         else {
+            app.botErr = botPost.err;
             // bot do kanálu nemůže psát: pošle se přes webhook s odkazy na web
             const link = `${SITE_URL}/internaldivision.html`;
             const embed = appEmbed(env, app);
@@ -919,11 +915,15 @@ async function hookChannel(hook) {
     try { const r = await fetch(hook); if (!r.ok) return ''; const j = await r.json(); return String(j.channel_id || ''); } catch (_) { return ''; }
 }
 async function botPost(env, channel, msg) {
-    if (!env.BOT_TOKEN || !/^\d{5,25}$/.test(channel || '')) return null;
+    if (!env.BOT_TOKEN) { botPost.err = 'chybí BOT_TOKEN'; return null; }
+    if (!/^\d{5,25}$/.test(channel || '')) { botPost.err = 'nepodařilo se zjistit kanál webhooku'; return null; }
     try {
         const r = await fetch(`https://discord.com/api/channels/${channel}/messages`, { method: 'POST', headers: botHeaders(env), body: JSON.stringify(Object.assign({ allowed_mentions: { parse: [] } }, msg)) });
-        return r.ok ? await r.json() : null;
-    } catch (_) { return null; }
+        if (r.ok) { botPost.err = ''; return await r.json(); }
+        const e = await r.json().catch(() => ({}));
+        botPost.err = `Discord ${r.status}${e.code ? ' / ' + e.code : ''}${e.message ? ' ' + String(e.message).slice(0, 80) : ''}`;
+        return null;
+    } catch (_) { botPost.err = 'chyba sítě'; return null; }
 }
 async function sendDM(env, userId, msg) {
     if (!env.BOT_TOKEN || !/^\d{5,25}$/.test(userId || '')) return false;
@@ -1035,29 +1035,48 @@ async function handleInteraction(request, env, ctx) {
     const out = (o) => new Response(JSON.stringify(o), { headers: { 'Content-Type': 'application/json' } });
     const eph = (t) => out({ type: 4, data: { content: t, flags: 64 } });
     if (it.type === 1) return out({ type: 1 });
-    const m = it.type === 3 && it.data ? String(it.data.custom_id || '').match(/^app:([yn]):([a-z0-9]{6,24})$/) : null;
+    const m = it.type === 3 && it.data ? String(it.data.custom_id || '').match(/^(app|claim):([yn]):([a-z0-9]{6,24})$/) : null;
     if (!m) return eph('Neznámá akce.');
     if (!env.ROSTER) return eph('Úložiště není dostupné.');
-    const apps = (await env.ROSTER.get('divapps', 'json')) || [];
-    const app = apps.find(a => a.aid === m[2]);
-    if (!app) return eph('Přihláška nebyla nalezena.');
     const member = it.member || {};
     const user = member.user || it.user || {};
-    const nick = member.nick || user.global_name || user.username || '';
-    const stored = await loadDivs(env);
-    const div = stored ? stored.data.list.find(d => d.id === app.divId) : null;
-    let cmd = false;
+    const nick = member.nick || user.global_name || user.username || 'Discord';
+    // Captain a výš podle rolí na serveru, kde se kliklo
+    let cmd = false, rank = '';
     if (it.guild_id && Array.isArray(member.roles) && member.roles.length) {
         try {
             const r = await fetch(`https://discord.com/api/guilds/${it.guild_id}/roles`, { headers: botHeaders(env) });
-            if (r.ok) cmd = (await r.json()).some(x => member.roles.includes(x.id) && COMMAND_RE.test(String(x.name).normalize('NFKD').toLowerCase().replace(/[^a-z. ]/g, ' ').replace(/ +/g, ' ').trim()));
+            if (r.ok) (await r.json()).filter(x => member.roles.includes(x.id)).sort((a, b) => b.position - a.position).forEach(x => {
+                const n = String(x.name).normalize('NFKD').toLowerCase().replace(/[^a-z. ]/g, ' ').replace(/ +/g, ' ').trim();
+                if (COMMAND_RE.test(n)) { cmd = true; if (!rank) rank = String(x.name).trim(); }
+            });
         } catch (_) { }
     }
+    const stored = await loadDivs(env);
+    const approve = m[2] === 'y';
+    let done;
+    if (m[1] === 'claim') {
+        const reqs = (await env.ROSTER.get('claimreq', 'json')) || [];
+        const rq = reqs.find(r => r.rid === m[3]);
+        if (!rq) return eph('Žádost nebyla nalezena.');
+        if (!cmd) return eph('⛔ Žádosti o divize schvaluje jen vedení sboru (Captain a výš).');
+        if (rq.status !== 'pending') return out({ type: 7, data: { embeds: [claimEmbed(env, rq)], components: [] } });
+        if (!stored) return eph('Divize zatím nejsou připravené.');
+        const res = await decideClaim(env, reqs, rq, stored, approve, { u: nick, r: rank || 'Discord' }, '');
+        if (res.error) return eph(res.error === 'taken' ? 'Divizi už někdo převzal.' : res.error === 'too_many' ? 'Divizí je už moc (max. 40).' : 'Divize nebyla nalezena.');
+        done = notifyDecision(env, rq, false);
+        if (ctx && ctx.waitUntil) ctx.waitUntil(done); else await done;
+        return out({ type: 7, data: { embeds: [claimEmbed(env, rq)], components: [] } });
+    }
+    const apps = (await env.ROSTER.get('divapps', 'json')) || [];
+    const app = apps.find(a => a.aid === m[3]);
+    if (!app) return eph('Přihláška nebyla nalezena.');
+    const div = stored ? stored.data.list.find(d => d.id === app.divId) : null;
     if (!cmd && !isManager(div, { id: user.id, u: nick })) return eph('⛔ Přihlášku může vyřídit jen velitel divize nebo Captain a výš.');
     if (app.status !== 'pending') return out({ type: 7, data: { embeds: [appEmbed(env, app)], components: [] } });
-    decideApp(app, m[1] === 'y', nick || 'Discord', '');
+    decideApp(app, approve, rank ? `${nick} (${rank})` : nick, '');
     await env.ROSTER.put('divapps', JSON.stringify(apps));
-    const done = finishApp(env, app, div, false);
+    done = finishApp(env, app, div, false);
     if (ctx && ctx.waitUntil) ctx.waitUntil(done); else await done;
     return out({ type: 7, data: { embeds: [appEmbed(env, app)], components: [] } });
 }

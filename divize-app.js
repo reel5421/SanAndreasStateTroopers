@@ -329,6 +329,7 @@
                 r.answers.forEach(function (a) { det.appendChild(el("b", "", a.q)); det.appendChild(el("p", "", a.a || "—")); });
                 c.appendChild(det);
             }
+            if (cmd && r.status === "pending" && r.botErr) c.appendChild(el("p", "dv-claim warn", "⚠️ Bot nemohl poslat žádost do kanálu na Discordu (" + r.botErr + "), přišla jen přes webhook s odkazy."));
             if (r.status !== "pending") c.appendChild(el("p", "dv-claim", "Rozhodl: " + (r.decidedBy || "") + " · " + fmtDate(r.decidedAt) + (r.note ? " · " + r.note : "")));
             else if (!cmd) c.appendChild(el("p", "dv-claim wait", "Čekej na schválení vedení sboru."));
             if (cmd && r.status === "pending") {
@@ -380,6 +381,7 @@
                 a.answers.forEach(function (x) { det.appendChild(el("b", "", x.q)); det.appendChild(el("p", "", x.a || "—")); });
                 c.appendChild(det);
             }
+            if (a.manage && a.status === "pending" && a.botErr) c.appendChild(el("p", "dv-claim warn", "⚠️ Bot nemohl poslat přihlášku do kanálu na Discordu (" + a.botErr + "), přišla jen přes webhook s odkazy."));
             if (a.status !== "pending") c.appendChild(el("p", "dv-claim", "Rozhodl: " + (a.decidedBy || "") + " · " + fmtDate(a.decidedAt) + (a.note ? " · " + a.note : "")));
             if (a.manage && a.status === "pending") {
                 var row = el("div", "dv-row");
