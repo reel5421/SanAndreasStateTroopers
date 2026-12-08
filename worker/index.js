@@ -509,7 +509,7 @@ async function handleClaims(request, env) {
 }
 
 /* ---------- Upravitelný obsah webu (Vedení, Vozový park) — čtení: viz CONTENT, zápis: Captain a výš ---------- */
-const CONTENT = { vedeni: { public: true }, fleet: { public: false }, media: { public: true } };
+const CONTENT = { vedeni: { public: true }, fleet: { public: false }, media: { public: true }, divisions: { public: true } };
 const cs = (v, max) => (typeof v === 'string' ? Array.from(v, ch => (ch.charCodeAt(0) < 32 && ch.charCodeAt(0) !== 10 ? ' ' : ch)).join('').trim().slice(0, max) : '');
 const IMG_ID = /^[a-z0-9]{8,32}$/;
 
@@ -532,6 +532,16 @@ function cleanContent(key, d) {
             img: IMG_ID.test(String(v && v.img || '')) ? v.img : '',
         })).filter(v => v.id && v.name);
         return { divisions, vehicles };
+    }
+    if (key === 'divisions') {
+        if (!d || !Array.isArray(d.list)) return null;
+        return { list: d.list.slice(0, 40).map(x => ({
+            id: cs(x && x.id, 24).replace(/[^A-Za-z0-9-]/g, ''), code: cs(x && x.code, 12), icon: cs(x && x.icon, 8),
+            name: cs(x && x.name, 80), desc: cs(x && x.desc, 1000),
+            leaders: (Array.isArray(x && x.leaders) ? x.leaders : []).slice(0, 6).map(l => ({ role: cs(l && l.role, 40), name: cs(l && l.name, 60) })).filter(l => l.name),
+            recruit: { open: !!(x && x.recruit && x.recruit.open),
+                questions: (Array.isArray(x && x.recruit && x.recruit.questions) ? x.recruit.questions : []).map(q => cs(q, 200)).filter(Boolean).slice(0, 15) },
+        })).filter(x => x.id && x.name) };
     }
     if (key === 'media') {
         if (!d || !Array.isArray(d.posts)) return null;
@@ -621,6 +631,78 @@ async function handleImage(request, url, env) {
     return json(200, origin, { ok: true, id, url: `${WORKER_URL}/img/${id}` });
 }
 
+/* ---------- Nábor do divizí: webhook nastavuje Captain a výš, přihlášky posílá kdokoli z příslušníků ---------- */
+const WEBHOOK_RE = /^https:\/\/(?:ptb\.|canary\.)?discord(?:app)?\.com\/api\/webhooks\/\d{5,25}\/[A-Za-z0-9_-]{20,100}$/;
+async function handleRecruit(request, url, env) {
+    const origin = request.headers.get('Origin') || '';
+    const allowed = (env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
+    const originOk = allowed.includes(origin);
+    if (request.method === 'OPTIONS') return originOk ? reply(204, origin) : reply(403, null);
+    if (!originOk) return reply(403, null, 'Forbidden');
+    if (!env.ROSTER) return json(500, origin, { error: 'no_storage' });
+    const header = request.headers.get('Authorization') || '';
+    const who = await verifyToken(header.replace(/^Bearer\s+/i, ''), env.SESSION_SECRET);
+    if (!who) return json(401, origin, { error: 'unauthorized' });
+    if (who.a !== 1) return json(403, origin, { error: 'forbidden' });
+    const hooks = (await env.ROSTER.get('divhooks', 'json')) || {};
+
+    // GET /divhooks — které divize mají nastavený webhook (jen Captain a výš, URL se nevrací)
+    if (url.pathname === '/divhooks' && request.method === 'GET') {
+        if (who.c !== 1) return json(403, origin, { error: 'forbidden' });
+        const set = {}; Object.keys(hooks).forEach(k => { set[k] = true; });
+        return json(200, origin, { hooks: set });
+    }
+    if (request.method !== 'POST') return reply(405, origin);
+    if (env.RATE_LIMITER) {
+        const { success } = await env.RATE_LIMITER.limit({ key: String(who.id) + ':recruit' });
+        if (!success) return json(429, origin, { error: 'rate_limited' });
+    }
+    let body;
+    try { body = JSON.parse(await request.text()); } catch (_) { return json(400, origin, { error: 'bad_json' }); }
+    const id = String(body && body.id || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 24);
+    if (!id) return json(400, origin, { error: 'bad_id' });
+
+    // POST /divhooks {id, url} — nastavit / smazat webhook divize (Captain a výš)
+    if (url.pathname === '/divhooks') {
+        if (who.c !== 1) return json(403, origin, { error: 'forbidden' });
+        const u = String(body.url || '').trim();
+        if (!u) delete hooks[id];
+        else if (!WEBHOOK_RE.test(u)) return json(400, origin, { error: 'bad_webhook' });
+        else hooks[id] = u;
+        await env.ROSTER.put('divhooks', JSON.stringify(hooks));
+        return json(200, origin, { ok: true, set: !!hooks[id] });
+    }
+
+    // POST /apply {id, answers:[...]} — přihláška do divize
+    if (url.pathname === '/apply') {
+        const stored = await env.ROSTER.get('content:divisions', 'json');
+        const div = stored && stored.data && (stored.data.list || []).find(x => x.id === id);
+        if (!div) return json(404, origin, { error: 'no_division' });
+        if (!div.recruit || !div.recruit.open) return json(403, origin, { error: 'closed' });
+        if (!hooks[id]) return json(500, origin, { error: 'no_webhook' });
+        const answers = Array.isArray(body.answers) ? body.answers : [];
+        const qs = div.recruit.questions || [];
+        const fields = qs.map((q, i) => ({ name: q.slice(0, 256), value: (String(answers[i] || '').trim() || '—').slice(0, 1024) })).slice(0, 15);
+        if (qs.length && fields.every(f => f.value === '—')) return json(400, origin, { error: 'empty' });
+        const logo = httpsUrl(env.AVATAR_URL) || `${SITE_URL}/logo.png`;
+        const embed = {
+            author: { name: 'SAN ANDREAS STATE TROOPERS', icon_url: logo },
+            title: `PŘIHLÁŠKA DO DIVIZE — ${div.name}`.slice(0, 256),
+            color: 0x1e3a8a, thumbnail: { url: logo }, fields,
+            footer: { text: `Uchazeč: ${String(who.u).slice(0, 60)} (${String(who.r).slice(0, 40)})` },
+            timestamp: new Date().toISOString(),
+        };
+        if (who.id) embed.description = `Discord: <@${String(who.id).replace(/\D/g, '')}>`;
+        const payload = { username: `SAST Nábor — ${div.code || div.name}`.slice(0, 80), allowed_mentions: { parse: [] }, embeds: [embed] };
+        if (httpsUrl(env.AVATAR_URL)) payload.avatar_url = env.AVATAR_URL;
+        let res;
+        try { res = await fetch(hooks[id], { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }); }
+        catch (_) { return json(502, origin, { error: 'upstream' }); }
+        return res.ok ? json(200, origin, { ok: true }) : json(502, origin, { error: 'upstream' });
+    }
+    return reply(404, origin);
+}
+
 export default {
     async fetch(request, env) {
         const url = new URL(request.url);
@@ -630,6 +712,7 @@ export default {
         if (url.pathname === '/claims') return handleClaims(request, env);
         if (url.pathname.startsWith('/content/')) return handleContent(request, url, env);
         if (url.pathname === '/img' || url.pathname.startsWith('/img/')) return handleImage(request, url, env);
+        if (url.pathname === '/divhooks' || url.pathname === '/apply') return handleRecruit(request, url, env);
         if (['/members', '/announce', '/dm'].includes(url.pathname)) return handleMessaging(request, url, env);
         if (url.pathname === '/' && request.method === 'GET') return handleLogin(url, env);
         return new Response('Not found', { status: 404 });

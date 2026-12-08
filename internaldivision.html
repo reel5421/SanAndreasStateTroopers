@@ -168,6 +168,36 @@
         .btn-claim:disabled { opacity:.55 !important; cursor:not-allowed !important; }
         .claim-note { margin-left:.75rem; font-size:.85rem; color:#64748b; }
         .claim-note.taken { color:#15803d; font-weight:700; }
+        .dv-bar { margin-bottom:1rem; }
+        .dv-tools { display:flex; gap:.5rem; justify-content:flex-end; flex-wrap:wrap; }
+        .dv-btn { font:inherit; font-weight:700; font-size:.85rem; cursor:pointer; border-radius:6px; padding:.5rem .9rem; border:1px solid #3b82f6; background:#1e3a8a; color:#fff; }
+        .dv-btn.ghost { background:#fff; color:#1e3a8a; border-color:#94a3b8; }
+        .dv-btn.ok { background:#166534; border-color:#22c55e; }
+        .dv-btn.danger { background:#fff; color:#b91c1c; border-color:#fca5a5; }
+        .dv-btn.claim { background:#166534; border-color:#22c55e; }
+        .dv-btn.off, .dv-btn:disabled { opacity:.55; cursor:not-allowed; }
+        .dv-btn.sm { padding:.2rem .6rem; font-size:.75rem; }
+        .dv-msg { display:none; margin-bottom:.8rem; padding:.7rem 1rem; border-radius:6px; }
+        .dv-msg.ok { display:block; background:#dcfce7; border:1px solid #16a34a; color:#14532d; }
+        .dv-msg.err { display:block; background:#fee2e2; border:1px solid #dc2626; color:#7f1d1d; }
+        .dv-leaders { margin-top:.5rem; }
+        .dv-leader { display:inline-block; margin:.2rem .4rem .2rem 0; padding:.15rem .6rem; border-radius:4px; background:#1e3a8a; color:#fff; font-size:.8rem; font-weight:700; }
+        .division-actions { display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; margin-top:.8rem; }
+        .dv-claim { font-size:.85rem; color:#64748b; }
+        .dv-claim.taken { color:#15803d; font-weight:700; }
+        .dv-claim.warn { color:#b45309; font-weight:700; }
+        .dv-empty { text-align:center; color:#64748b; padding:1rem; }
+        .dv-edit .dv-label, .dv-modal-box .dv-label { display:block; font-size:.72rem; color:#64748b; text-transform:uppercase; letter-spacing:.4px; margin:.6rem 0 .2rem; }
+        .dv-edit input[type=text], .dv-edit input[type=password], .dv-edit textarea, .dv-modal-box textarea { width:100%; font:inherit; font-size:.88rem; padding:.4rem .55rem; border:1px solid #cbd5e1; border-radius:5px; background:#fff; color:#0f172a; }
+        .dv-edit textarea { min-height:70px; } .dv-modal-box textarea { min-height:80px; }
+        .dv-row3 { display:grid; grid-template-columns:90px 1fr 120px; gap:.6rem; }
+        .dv-row { display:flex; gap:.4rem; margin-top:.8rem; flex-wrap:wrap; }
+        .dv-recruit { margin-top:.9rem; padding:.8rem 1rem; border:1px dashed #94a3b8; border-radius:6px; background:#f8fafc; }
+        .dv-check { display:flex; gap:.4rem; align-items:center; margin-top:.4rem; font-size:.9rem; }
+        .dv-wrow { display:flex; gap:.4rem; } .dv-wrow input { flex:1; }
+        .dv-modal { position:fixed; inset:0; background:rgba(15,23,42,.6); display:flex; align-items:center; justify-content:center; z-index:1000; padding:1rem; }
+        .dv-modal-box { background:#fff; border-top:4px solid #1e3a8a; border-radius:8px; padding:1.3rem 1.5rem; width:min(620px,100%); max-height:90vh; overflow:auto; color:#0f172a; }
+        .dv-modal-box h3 { margin:0 0 .4rem; color:#0f2a5a; }
     </style>
 <style>
         .soon-badge { display:inline-block; background:#1e3a8a; color:#fff; border:1px solid #3b82f6; padding:.25rem .8rem; border-radius:4px; font-size:.8rem; font-weight:700; letter-spacing:.5px; text-transform:uppercase; margin-left:.6rem; vertical-align:middle; }
@@ -216,6 +246,7 @@
             <p>Přehled interních divizí sboru, rozdělení služeb a jejich působnosti.</p>
         </div>
 
+        <div id="divApp" data-mode="internal">
         <div class="division-card">
             <h3>🏢 Administration and Standards Bureau (ASB)</h3>
             <p>Administrativní a řídící složka sboru. Odpovídá za personální agendu, nábor, výcvik, dodržování standardů a interních předpisů a logistiku.</p>
@@ -289,6 +320,7 @@
             <div class="division-actions"><button type="button" class="btn-nabor" disabled aria-disabled="true" title="Nábor momentálně není otevřen">Nábor</button></div>
         </div>
 
+        </div>
     </div>
 
     <footer>
@@ -296,42 +328,7 @@
     </footer>
 
     <script src="config.js"></script>
-    <script>
-    // Zabrání volných divizí: AMD a K-9 od Sergeanta, FW od Senior State Troopera, ASB od Captaina.
-    (function () {
-        var btns = [].slice.call(document.querySelectorAll(".btn-claim"));
-        function note(div) { return document.querySelector('.claim-note[data-div="' + div + '"]'); }
-        function showTaken(div, c) { var n = note(div); n.className = "claim-note taken"; n.textContent = "Zabral: " + c.name + (c.rank ? " (" + c.rank + ")" : ""); var b = document.querySelector('.btn-claim[data-div="' + div + '"]'); if (b) b.style.display = "none"; }
-        function api(method, body) {
-            return fetch((window.SASP_API || "") + "/claims", { method: method, headers: SASP.authHeaders(), body: body ? JSON.stringify(body) : undefined })
-                .then(function (r) { SASP.check401(r); return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, status: r.status, d: d }; }); });
-        }
-        api("GET").then(function (res) {
-            if (!res.ok) { btns.forEach(function (b) { b.title = "Zabírání divizí zatím není dostupné"; }); return; }
-            var claims = res.d.claims || {}, rules = res.d.rules || {}, lvl = res.d.myLevel;
-            var ORDER = ["trooper trainee","junior trooper","trooper i","trooper ii","trooper iii","state trooper","senior state trooper","sergeant","lieutenant","captain"];
-            btns.forEach(function (b) {
-                var div = b.getAttribute("data-div");
-                if (claims[div]) { showTaken(div, claims[div]); return; }
-                var need = ORDER.indexOf(rules[div] || "");
-                if (lvl >= need && need >= 0) { b.disabled = false; b.title = "Zabrat divizi " + div; }
-                else b.title = "Na zabrání divize potřebuješ hodnost " + b.getAttribute("data-min") + " nebo vyšší";
-            });
-        }).catch(function () {});
-        btns.forEach(function (b) {
-            b.addEventListener("click", function () {
-                var div = b.getAttribute("data-div");
-                if (!confirm("Opravdu chceš zabrat divizi " + div + "?")) return;
-                b.disabled = true;
-                api("POST", { division: div }).then(function (res) {
-                    if (res.ok) showTaken(div, res.d.claim);
-                    else if (res.status === 409 && res.d.claim) showTaken(div, res.d.claim);
-                    else { b.disabled = false; note(div).textContent = res.d.error === "rank_too_low" ? "Na tuto divizi nemáš dostatečnou hodnost." : "Zabrání se nepodařilo, zkus to znovu."; }
-                }).catch(function () { b.disabled = false; });
-            });
-        });
-    })();
-    </script>
+    <script src="divize-app.js?v=1"></script>
 </body>
 </html>
 

@@ -158,6 +158,36 @@
                 gap: 1rem;
             }
         }
+        .dv-bar { margin-bottom:1rem; }
+        .dv-tools { display:flex; gap:.5rem; justify-content:flex-end; flex-wrap:wrap; }
+        .dv-btn { font:inherit; font-weight:700; font-size:.85rem; cursor:pointer; border-radius:6px; padding:.5rem .9rem; border:1px solid #3b82f6; background:#1e3a8a; color:#fff; }
+        .dv-btn.ghost { background:#fff; color:#1e3a8a; border-color:#94a3b8; }
+        .dv-btn.ok { background:#166534; border-color:#22c55e; }
+        .dv-btn.danger { background:#fff; color:#b91c1c; border-color:#fca5a5; }
+        .dv-btn.claim { background:#166534; border-color:#22c55e; }
+        .dv-btn.off, .dv-btn:disabled { opacity:.55; cursor:not-allowed; }
+        .dv-btn.sm { padding:.2rem .6rem; font-size:.75rem; }
+        .dv-msg { display:none; margin-bottom:.8rem; padding:.7rem 1rem; border-radius:6px; }
+        .dv-msg.ok { display:block; background:#dcfce7; border:1px solid #16a34a; color:#14532d; }
+        .dv-msg.err { display:block; background:#fee2e2; border:1px solid #dc2626; color:#7f1d1d; }
+        .dv-leaders { margin-top:.5rem; }
+        .dv-leader { display:inline-block; margin:.2rem .4rem .2rem 0; padding:.15rem .6rem; border-radius:4px; background:#1e3a8a; color:#fff; font-size:.8rem; font-weight:700; }
+        .division-actions { display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; margin-top:.8rem; }
+        .dv-claim { font-size:.85rem; color:#64748b; }
+        .dv-claim.taken { color:#15803d; font-weight:700; }
+        .dv-claim.warn { color:#b45309; font-weight:700; }
+        .dv-empty { text-align:center; color:#64748b; padding:1rem; }
+        .dv-edit .dv-label, .dv-modal-box .dv-label { display:block; font-size:.72rem; color:#64748b; text-transform:uppercase; letter-spacing:.4px; margin:.6rem 0 .2rem; }
+        .dv-edit input[type=text], .dv-edit input[type=password], .dv-edit textarea, .dv-modal-box textarea { width:100%; font:inherit; font-size:.88rem; padding:.4rem .55rem; border:1px solid #cbd5e1; border-radius:5px; background:#fff; color:#0f172a; }
+        .dv-edit textarea { min-height:70px; } .dv-modal-box textarea { min-height:80px; }
+        .dv-row3 { display:grid; grid-template-columns:90px 1fr 120px; gap:.6rem; }
+        .dv-row { display:flex; gap:.4rem; margin-top:.8rem; flex-wrap:wrap; }
+        .dv-recruit { margin-top:.9rem; padding:.8rem 1rem; border:1px dashed #94a3b8; border-radius:6px; background:#f8fafc; }
+        .dv-check { display:flex; gap:.4rem; align-items:center; margin-top:.4rem; font-size:.9rem; }
+        .dv-wrow { display:flex; gap:.4rem; } .dv-wrow input { flex:1; }
+        .dv-modal { position:fixed; inset:0; background:rgba(15,23,42,.6); display:flex; align-items:center; justify-content:center; z-index:1000; padding:1rem; }
+        .dv-modal-box { background:#fff; border-top:4px solid #1e3a8a; border-radius:8px; padding:1.3rem 1.5rem; width:min(620px,100%); max-height:90vh; overflow:auto; color:#0f172a; }
+        .dv-modal-box h3 { margin:0 0 .4rem; color:#0f2a5a; }
     </style>
     <link rel="stylesheet" href="site.css">
     <script src="sasp-embed.js?v=3"></script>
@@ -199,6 +229,7 @@
             <p>Přehled všech oddělení působících v rámci San Andreas State Troopers.</p>
         </div>
 
+        <div id="divApp" data-mode="public">
         <div class="division-card">
             <h3>🏢 Administration and Standards Bureau (ASB)</h3>
             <p>Administrativní a řídící složka sboru. Odpovídá za personální agendu, nábor, výcvik, dodržování standardů a interních předpisů a logistiku.</p>
@@ -261,12 +292,15 @@
             <p style="margin-top:.5rem"><span style="display:inline-block;margin:.2rem .4rem .2rem 0;padding:.15rem .6rem;border-radius:4px;background:#1e3a8a;color:#fff;font-size:.8rem;font-weight:700">Velitel: Ryan Valentino</span><span style="display:inline-block;margin:.2rem .4rem .2rem 0;padding:.15rem .6rem;border-radius:4px;background:#1e3a8a;color:#fff;font-size:.8rem;font-weight:700">Zástupce velitele: Brian Carter</span></p>
         </div>
 
+        </div>
     </div>
 
     <footer>
         <p>&copy; 2026 San Andreas State Troopers.</p>
     </footer>
 
+    <script src="config.js"></script>
+    <script src="divize-app.js?v=1"></script>
 </body>
 </html>
 
