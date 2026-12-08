@@ -206,6 +206,19 @@
             }
         }
             .leader-func { display:inline-block; margin:.35rem .2rem .4rem; padding:.2rem .7rem; border-radius:4px; background:#1e3a8a; color:#fff; font-size:.8rem; font-weight:700; letter-spacing:.3px; }
+        .ved-tools { display:flex; gap:.5rem; justify-content:flex-end; align-items:center; flex-wrap:wrap; margin-bottom:1rem; }
+        .ved-meta { color:#64748b; font-size:.8rem; margin-right:auto; }
+        .ved-btn { font:inherit; font-weight:700; font-size:.85rem; cursor:pointer; border-radius:6px; padding:.5rem .9rem; border:1px solid #3b82f6; background:#1e3a8a; color:#fff; }
+        .ved-btn.ghost { background:#fff; color:#1e3a8a; border-color:#94a3b8; }
+        .ved-btn.ok { background:#166534; border-color:#22c55e; }
+        .ved-btn.sm { padding:.15rem .5rem; font-size:.75rem; }
+        .ved-msg { display:none; margin-bottom:1rem; padding:.7rem 1rem; border-radius:6px; }
+        .ved-msg.ok { display:block; background:#dcfce7; border:1px solid #16a34a; color:#14532d; }
+        .ved-msg.err { display:block; background:#fee2e2; border:1px solid #dc2626; color:#7f1d1d; }
+        .ved-edit input, .ved-edit textarea { width:100%; font:inherit; font-size:.85rem; padding:.35rem .5rem; border:1px solid #cbd5e1; border-radius:4px; margin:.2rem 0; }
+        .ved-edit textarea { min-height:70px; }
+        .ved-edit label { display:block; text-align:left; font-size:.72rem; color:#64748b; margin-top:.3rem; text-transform:uppercase; letter-spacing:.4px; }
+        .ved-row { display:flex; gap:.3rem; justify-content:center; margin-top:.5rem; }
     </style>
     <link rel="stylesheet" href="site.css">
     <script src="sasp-embed.js?v=3"></script>
@@ -247,6 +260,14 @@
             <p>Představitelé velení San Andreas State Troopers zodpovědní za chod celého sboru.</p>
         </div>
 
+        <div id="vedMsg" class="ved-msg"></div>
+        <div class="ved-tools" id="vedTools" style="display:none">
+            <span class="ved-meta" id="vedMeta"></span>
+            <button class="ved-btn" id="vedEdit">✏️ Upravit vedení</button>
+            <button class="ved-btn ghost" id="vedAdd" style="display:none">+ Přidat kartu</button>
+            <button class="ved-btn ghost" id="vedCancel" style="display:none">Zrušit</button>
+            <button class="ved-btn ok" id="vedSave" style="display:none">💾 Uložit</button>
+        </div>
         <div class="leadership-grid" id="leadersGrid">
             <div class="leader-card">
                 <div class="leader-img-container">
@@ -347,35 +368,75 @@
 
     <script src="config.js"></script>
     <script>
-    // Vedení se načítá z rosteru (Commissioner až Captain). Funkce divizí se ukazují jen u Captainů.
+    // Vedení: upravuje Captain a výš (uloženo ve workeru). Bez uložených dat se ukáže verze z HTML.
     (function () {
-        var DESC = {
-            "commissioner": "Nejvyšší velitel San Andreas State Troopers. Odpovídá za celkovou strategii, mezisložkovou spolupráci a směřování celého sboru.",
-            "asst. commissioner": "Pomocný velitel sboru zodpovědný za administrativu, výcvik a personální záležitosti příslušníků SAST.",
-            "assistant commissioner": "Pomocný velitel sboru zodpovědný za administrativu, výcvik a personální záležitosti příslušníků SAST.",
-            "deputy commissioner": "Zástupce velitele sboru. Dohlíží na operativní řízení divizí a zastupuje Commissionera v jeho nepřítomnosti.",
-            "staff commissioner": "Člen vrchního vedení odpovědný za chod štábu a koordinaci velení.",
-            "commander": "Velitel zodpovědný za řízení služby a koordinaci jednotlivých oblastí.",
-            "area commander": "Velitel oblasti dohlížející na výkon služby a speciální jednotky v přidělené oblasti.",
-            "captain": "Velitel na úrovni oddělení odpovědný za jeho chod, směny a příslušníky."
-        };
-        var ROLE = { "asst. commissioner": "Assistant Commissioner" };
-        function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
-        fetch((window.SASP_API || "") + "/leaders").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-            if (!d || !Array.isArray(d.leaders) || !d.leaders.length) return;
-            var grid = document.getElementById("leadersGrid"); grid.innerHTML = "";
-            d.leaders.forEach(function (l) {
-                var key = (l.rank || "").toLowerCase();
-                var card = el("div", "leader-card");
+        var $ = function (id) { return document.getElementById(id); };
+        var grid = $("leadersGrid"), cards = null, saved = null, editing = false;
+        function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+        function msg(ok, t) { var m = $("vedMsg"); m.className = "ved-msg " + (ok ? "ok" : "err"); m.textContent = t; if (ok) setTimeout(function () { m.className = "ved-msg"; }, 4000); }
+        function fromDom() {
+            return [].slice.call(grid.querySelectorAll(".leader-card")).map(function (c) {
+                var q = function (s) { var e = c.querySelector(s); return e ? e.textContent.trim() : ""; };
+                return { role: q(".leader-role"), name: q(".leader-name"), desc: q(".leader-desc"),
+                    funcs: [].slice.call(c.querySelectorAll(".leader-func")).map(function (f) { return f.textContent.trim(); }) };
+            });
+        }
+        function input(val, onIn, area) { var i = el(area ? "textarea" : "input"); i.value = val || ""; i.addEventListener("input", function () { onIn(i.value); }); return i; }
+        function render() {
+            grid.innerHTML = "";
+            cards.forEach(function (c, i) {
+                var card = el("div", "leader-card" + (editing ? " ved-edit" : ""));
                 var box = el("div", "leader-img-container"); var img = document.createElement("img"); img.src = "logo.png?v=2"; img.alt = "SAST logo"; box.appendChild(img); card.appendChild(box);
                 var info = el("div", "leader-info");
-                info.appendChild(el("div", "leader-role", ROLE[key] || l.rank));
-                info.appendChild(el("div", "leader-name", l.name));
-                (l.funcs || []).forEach(function (f) { info.appendChild(el("div", "leader-func", f)); });
-                info.appendChild(el("p", "leader-desc", DESC[key] || ""));
+                if (!editing) {
+                    info.appendChild(el("div", "leader-role", c.role));
+                    info.appendChild(el("div", "leader-name", c.name));
+                    (c.funcs || []).forEach(function (f) { info.appendChild(el("div", "leader-func", f)); });
+                    info.appendChild(el("p", "leader-desc", c.desc));
+                } else {
+                    info.appendChild(el("label", "", "Hodnost")); info.appendChild(input(c.role, function (v) { c.role = v; }));
+                    info.appendChild(el("label", "", "Jméno")); info.appendChild(input(c.name, function (v) { c.name = v; }));
+                    info.appendChild(el("label", "", "Funkce (každá na nový řádek)")); info.appendChild(input((c.funcs || []).join("\n"), function (v) { c.funcs = v.split("\n").map(function (x) { return x.trim(); }).filter(Boolean); }, true));
+                    info.appendChild(el("label", "", "Popis")); info.appendChild(input(c.desc, function (v) { c.desc = v; }, true));
+                    var row = el("div", "ved-row");
+                    var up = el("button", "ved-btn ghost sm", "← Dřív"); up.onclick = function () { if (i > 0) { cards.splice(i - 1, 0, cards.splice(i, 1)[0]); render(); } };
+                    var dn = el("button", "ved-btn ghost sm", "Později →"); dn.onclick = function () { if (i < cards.length - 1) { cards.splice(i + 1, 0, cards.splice(i, 1)[0]); render(); } };
+                    var del = el("button", "ved-btn ghost sm", "✕ Odebrat"); del.style.color = "#b91c1c"; del.onclick = function () { if (confirm("Odebrat kartu " + (c.name || c.role) + "?")) { cards.splice(i, 1); render(); } };
+                    [up, dn, del].forEach(function (b) { row.appendChild(b); });
+                    info.appendChild(row);
+                }
                 card.appendChild(info); grid.appendChild(card);
             });
-        }).catch(function () {});
+        }
+        function setEditing(on) {
+            editing = on; $("vedEdit").style.display = on ? "none" : "";
+            ["vedAdd", "vedCancel", "vedSave"].forEach(function (id) { $(id).style.display = on ? "" : "none"; });
+            render();
+        }
+        $("vedEdit").onclick = function () { saved = JSON.parse(JSON.stringify(cards)); setEditing(true); };
+        $("vedCancel").onclick = function () { cards = saved; setEditing(false); };
+        $("vedAdd").onclick = function () { cards.push({ role: "Captain", name: "", funcs: [], desc: "" }); render(); };
+        $("vedSave").onclick = function () {
+            var b = $("vedSave"); b.disabled = true;
+            fetch(window.SASP_API + "/content/vedeni", { method: "POST", headers: SASP.authHeaders(), body: JSON.stringify({ data: { cards: cards } }) })
+                .then(function (r) { SASP.check401(r); return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, s: r.status, d: d }; }); })
+                .then(function (res) {
+                    b.disabled = false;
+                    if (res.ok) { setEditing(false); meta(res.d.meta); msg(true, "Vedení bylo uloženo."); }
+                    else msg(false, res.s === 403 ? "Upravovat vedení může jen Captain a výš." : "Uložení se nezdařilo.");
+                }).catch(function () { b.disabled = false; msg(false, "Uložení se nezdařilo. Zkontroluj připojení."); });
+        };
+        function meta(m) { $("vedMeta").textContent = m && m.at ? "Naposledy upraveno: " + new Date(m.at).toLocaleString("cs-CZ") + " — " + m.by : ""; }
+        cards = fromDom();
+        var headers = {}; try { if (SASP.token()) headers.Authorization = "Bearer " + SASP.token(); } catch (e) {}
+        fetch((window.SASP_API || "") + "/content/vedeni", { headers: headers })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (d) {
+                if (!d) return;
+                if (d.data && Array.isArray(d.data.cards) && d.data.cards.length) { cards = d.data.cards; render(); }
+                meta(d.meta);
+                if (d.canEdit) $("vedTools").style.display = "";
+            }).catch(function () {});
     })();
     </script>
 </body>

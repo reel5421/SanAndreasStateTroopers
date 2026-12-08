@@ -508,6 +508,109 @@ async function handleClaims(request, env) {
     return json(200, origin, { ok: true, claim: claims[div] });
 }
 
+/* ---------- Upravitelný obsah webu (Vedení, Vozový park) — čtení: viz CONTENT, zápis: Captain a výš ---------- */
+const CONTENT = { vedeni: { public: true }, fleet: { public: false } };
+const cs = (v, max) => (typeof v === 'string' ? Array.from(v, ch => (ch.charCodeAt(0) < 32 && ch !== '\n' ? ' ' : ch)).join('').trim().slice(0, max) : '');
+const IMG_ID = /^[a-z0-9]{8,32}$/;
+
+function cleanContent(key, d) {
+    if (key === 'vedeni') {
+        if (!d || !Array.isArray(d.cards)) return null;
+        return { cards: d.cards.slice(0, 40).map(c => ({
+            role: cs(c && c.role, 60), name: cs(c && c.name, 80), desc: cs(c && c.desc, 600),
+            funcs: (Array.isArray(c && c.funcs) ? c.funcs : []).map(f => cs(f, 80)).filter(Boolean).slice(0, 6),
+        })).filter(c => c.role || c.name) };
+    }
+    if (key === 'fleet') {
+        if (!d || !Array.isArray(d.divisions) || !Array.isArray(d.vehicles)) return null;
+        const divisions = d.divisions.slice(0, 40).map(x => ({ id: cs(x && x.id, 24), name: cs(x && x.name, 60) })).filter(x => x.id && x.name);
+        const ids = divisions.map(x => x.id);
+        const vehicles = d.vehicles.slice(0, 300).map(v => ({
+            id: cs(v && v.id, 24), name: cs(v && v.name, 80), purpose: cs(v && v.purpose, 300), status: cs(v && v.status, 40),
+            division: ids.includes(v && v.division) ? v.division : '',
+            ranks: (Array.isArray(v && v.ranks) ? v.ranks : []).map(r => cs(r, 40)).filter(Boolean).slice(0, 20),
+            img: IMG_ID.test(String(v && v.img || '')) ? v.img : '',
+        })).filter(v => v.id && v.name);
+        return { divisions, vehicles };
+    }
+    return null;
+}
+
+async function handleContent(request, url, env) {
+    const origin = request.headers.get('Origin') || '';
+    const allowed = (env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
+    const originOk = allowed.includes(origin);
+    const m = url.pathname.match(/^\/content\/([a-z]+)$/);
+    const key = m && CONTENT[m[1]] ? m[1] : null;
+    if (request.method === 'OPTIONS') return originOk ? reply(204, origin) : reply(403, null);
+    if (!originOk) return reply(403, null, 'Forbidden');
+    if (!key) return json(404, origin, { error: 'unknown' });
+    if (!env.ROSTER) return json(500, origin, { error: 'no_storage' });
+
+    const header = request.headers.get('Authorization') || '';
+    const who = await verifyToken(header.replace(/^Bearer\s+/i, ''), env.SESSION_SECRET);
+
+    if (request.method === 'GET') {
+        if (!CONTENT[key].public && !who) return json(401, origin, { error: 'unauthorized' });
+        const stored = await env.ROSTER.get('content:' + key, 'json');
+        return json(200, origin, { data: stored ? stored.data : null, meta: stored ? stored.meta : null, canEdit: !!(who && who.a === 1 && who.c === 1) });
+    }
+    if (request.method !== 'POST') return reply(405, origin);
+    if (!who) return json(401, origin, { error: 'unauthorized' });
+    if (who.a !== 1 || who.c !== 1) return json(403, origin, { error: 'forbidden' });
+    if (env.RATE_LIMITER) {
+        const { success } = await env.RATE_LIMITER.limit({ key: String(who.id) + ':content' });
+        if (!success) return json(429, origin, { error: 'rate_limited' });
+    }
+    const raw = await request.text();
+    if (raw.length > 300_000) return json(413, origin, { error: 'too_large' });
+    let body;
+    try { body = JSON.parse(raw); } catch (_) { return json(400, origin, { error: 'bad_json' }); }
+    const data = cleanContent(key, body && body.data);
+    if (!data) return json(400, origin, { error: 'bad_data' });
+    const prev = await env.ROSTER.get('content:' + key);
+    if (prev) await env.ROSTER.put('content:' + key + ':prev', prev);
+    const meta = { by: `${String(who.u).slice(0, 60)} (${String(who.r).slice(0, 40)})`, at: new Date().toISOString() };
+    await env.ROSTER.put('content:' + key, JSON.stringify({ data, meta }));
+    return json(200, origin, { ok: true, meta });
+}
+
+/* Obrázky vozidel: POST /img (Captain a výš, data:image/jpeg|png|webp;base64), GET /img/<id> veřejně */
+async function handleImage(request, url, env) {
+    const origin = request.headers.get('Origin') || '';
+    const allowed = (env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
+    const originOk = allowed.includes(origin);
+    if (request.method === 'GET') {
+        const id = url.pathname.split('/')[2] || '';
+        if (!IMG_ID.test(id) || !env.ROSTER) return new Response('Not found', { status: 404 });
+        const rec = await env.ROSTER.get('img:' + id, 'json');
+        if (!rec) return new Response('Not found', { status: 404 });
+        const bytes = Uint8Array.from(atob(rec.b64), c => c.charCodeAt(0));
+        return new Response(bytes, { headers: { 'Content-Type': rec.type, 'Cache-Control': 'public, max-age=31536000, immutable', 'X-Content-Type-Options': 'nosniff' } });
+    }
+    if (request.method === 'OPTIONS') return originOk ? reply(204, origin) : reply(403, null);
+    if (!originOk) return reply(403, null, 'Forbidden');
+    if (request.method !== 'POST' || url.pathname !== '/img') return reply(405, origin);
+    if (!env.ROSTER) return json(500, origin, { error: 'no_storage' });
+    const header = request.headers.get('Authorization') || '';
+    const who = await verifyToken(header.replace(/^Bearer\s+/i, ''), env.SESSION_SECRET);
+    if (!who) return json(401, origin, { error: 'unauthorized' });
+    if (who.a !== 1 || who.c !== 1) return json(403, origin, { error: 'forbidden' });
+    if (env.RATE_LIMITER) {
+        const { success } = await env.RATE_LIMITER.limit({ key: String(who.id) + ':img' });
+        if (!success) return json(429, origin, { error: 'rate_limited' });
+    }
+    const raw = await request.text();
+    if (raw.length > 1_500_000) return json(413, origin, { error: 'too_large' });
+    let body;
+    try { body = JSON.parse(raw); } catch (_) { return json(400, origin, { error: 'bad_json' }); }
+    const mm = String(body && body.data || '').match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+    if (!mm) return json(400, origin, { error: 'bad_image' });
+    const id = Array.from(crypto.getRandomValues(new Uint8Array(10)), b => b.toString(16).padStart(2, '0')).join('');
+    await env.ROSTER.put('img:' + id, JSON.stringify({ type: mm[1], b64: mm[2], by: String(who.u).slice(0, 60) }));
+    return json(200, origin, { ok: true, id, url: `${WORKER_URL}/img/${id}` });
+}
+
 export default {
     async fetch(request, env) {
         const url = new URL(request.url);
@@ -515,6 +618,8 @@ export default {
         if (url.pathname === '/roster') return handleRoster(request, env);
         if (url.pathname === '/leaders') return handleLeaders(request, url, env);
         if (url.pathname === '/claims') return handleClaims(request, env);
+        if (url.pathname.startsWith('/content/')) return handleContent(request, url, env);
+        if (url.pathname === '/img' || url.pathname.startsWith('/img/')) return handleImage(request, url, env);
         if (['/members', '/announce', '/dm'].includes(url.pathname)) return handleMessaging(request, url, env);
         if (url.pathname === '/' && request.method === 'GET') return handleLogin(url, env);
         return new Response('Not found', { status: 404 });

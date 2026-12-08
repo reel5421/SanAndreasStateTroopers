@@ -158,6 +158,36 @@
                 gap: 1rem;
             }
         }
+        .f-tools { display:flex; gap:.5rem; justify-content:flex-end; align-items:center; flex-wrap:wrap; margin-bottom:1rem; }
+        .f-meta { color:#64748b; font-size:.8rem; margin-right:auto; }
+        .f-btn { font:inherit; font-weight:700; font-size:.85rem; cursor:pointer; border-radius:6px; padding:.5rem .9rem; border:1px solid #3b82f6; background:#1e3a8a; color:#fff; }
+        .f-btn.ghost { background:#fff; color:#1e3a8a; border-color:#94a3b8; }
+        .f-btn.ok { background:#166534; border-color:#22c55e; }
+        .f-btn.danger { background:#fff; color:#b91c1c; border-color:#fca5a5; }
+        .f-btn.sm { padding:.2rem .55rem; font-size:.75rem; }
+        .f-msg { display:none; margin-bottom:1rem; padding:.7rem 1rem; border-radius:6px; }
+        .f-msg.ok { display:block; background:#dcfce7; border:1px solid #16a34a; color:#14532d; }
+        .f-msg.err { display:block; background:#fee2e2; border:1px solid #dc2626; color:#7f1d1d; }
+        .f-empty { text-align:center; color:#64748b; padding:1.5rem; }
+        .f-div { margin-bottom:2rem; }
+        .f-div-head { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; border-bottom:3px solid #1e3a8a; padding-bottom:.4rem; margin-bottom:1rem; }
+        .f-div-head h3 { margin:0; color:#0f2a5a; font-size:1.25rem; }
+        .f-div-head input { font:inherit; font-weight:700; font-size:1.05rem; padding:.3rem .5rem; border:1px solid #cbd5e1; border-radius:4px; }
+        .f-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:1rem; }
+        .f-car { background:#fff; border:1px solid #dbe3ee; border-top:4px solid #1e3a8a; border-radius:8px; overflow:hidden; display:flex; flex-direction:column; }
+        .f-img { aspect-ratio:16/9; background:#e2e8f0 center/cover no-repeat; display:flex; align-items:center; justify-content:center; color:#94a3b8; font-size:2.5rem; }
+        .f-body { padding:.8rem 1rem 1rem; flex:1; }
+        .f-name { font-weight:800; color:#0f2a5a; font-size:1.05rem; }
+        .f-purpose { color:#475569; font-size:.88rem; margin:.3rem 0 .5rem; }
+        .f-status { display:inline-block; font-size:.72rem; font-weight:700; padding:.1rem .5rem; border-radius:4px; background:#dcfce7; color:#166534; margin-bottom:.4rem; }
+        .f-status.off { background:#fee2e2; color:#991b1b; }
+        .f-ranks { display:flex; flex-wrap:wrap; gap:.25rem; }
+        .f-rank { font-size:.7rem; font-weight:700; padding:.1rem .45rem; border-radius:4px; background:#e0e7ff; color:#1e3a8a; }
+        .f-car.edit .f-body label { display:block; font-size:.7rem; color:#64748b; text-transform:uppercase; letter-spacing:.4px; margin-top:.4rem; }
+        .f-car.edit input[type=text], .f-car.edit textarea, .f-car.edit select { width:100%; font:inherit; font-size:.85rem; padding:.3rem .45rem; border:1px solid #cbd5e1; border-radius:4px; }
+        .f-rank-pick { display:grid; grid-template-columns:1fr 1fr; gap:.1rem .5rem; font-size:.78rem; margin-top:.2rem; }
+        .f-rank-pick label { text-transform:none !important; letter-spacing:0 !important; color:#334155 !important; font-size:.78rem !important; margin:0 !important; display:flex !important; gap:.3rem; align-items:center; }
+        .f-row { display:flex; gap:.3rem; flex-wrap:wrap; margin-top:.6rem; }
     </style>
 <style>
         .soon-badge { display:inline-block; background:#1e3a8a; color:#fff; border:1px solid #3b82f6; padding:.25rem .8rem; border-radius:4px; font-size:.8rem; font-weight:700; letter-spacing:.5px; text-transform:uppercase; margin-left:.6rem; vertical-align:middle; }
@@ -202,29 +232,180 @@
         <a href="index.html" class="btn-back">&larr; Zpět na hlavní stránku</a>
 
         <div class="page-title">
-            <h2>Vozový Park SAST <span class="soon-badge">SOON</span></h2>
-            <p>Přehled služebních vozidel San Andreas State Troopers. Sekce je ve přípravě a bude doplněna.</p>
+            <h2>Vozový Park SAST</h2>
+            <p>Přehled služebních vozidel San Andreas State Troopers, jejich určení, přidělení k divizím a hodností, které je smí používat.</p>
         </div>
 
-        <div class="division-card">
-            <h3>🚔 Vozový park — SOON</h3>
-            <p>Kompletní přehled služebních vozidel, jejich určení a přidělení k jednotlivým divizím bude zveřejněn v nejbližší době.</p>
-            <table class="fleet">
-                <thead>
-                    <tr><th>Vozidlo</th><th>Určení</th><th>Divize</th><th>Stav</th></tr>
-                </thead>
-                <tbody>
-                    <tr><td colspan="4" class="soon">SOON</td></tr>
-                </tbody>
-            </table>
+        <div id="fMsg" class="f-msg"></div>
+        <div class="f-tools">
+            <span class="f-meta" id="fMeta"></span>
+            <span id="fEditTools" style="display:none">
+                <button class="f-btn" id="fEdit">✏️ Upravit vozový park</button>
+                <button class="f-btn ghost" id="fAddDiv" style="display:none">+ Divize</button>
+                <button class="f-btn ghost" id="fCancel" style="display:none">Zrušit</button>
+                <button class="f-btn ok" id="fSave" style="display:none">💾 Uložit</button>
+            </span>
         </div>
-
+        <div id="fleetBox"><p class="f-empty">Načítám vozový park…</p></div>
     </div>
 
     <footer>
         <p>&copy; 2026 San Andreas State Troopers.</p>
     </footer>
 
+    <script src="config.js"></script>
+    <script>
+    // Vozový park: čtou přihlášení, upravuje Captain a výš. Obrázky se ukládají do workeru.
+    (function () {
+        var RANKS = ["Trooper Trainee", "Junior Trooper", "Trooper I", "Trooper II", "Trooper III", "State Trooper", "Senior State Trooper",
+            "Sergeant", "Lieutenant", "Captain", "Area Commander", "Commander", "Staff Commissioner", "Deputy Commissioner", "Asst. Commissioner", "Commissioner"];
+        var STATUS = ["V provozu", "V opravě", "Vyřazeno"];
+        var $ = function (id) { return document.getElementById(id); };
+        var box = $("fleetBox"), fleet = null, saved = null, editing = false;
+        function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+        function uid() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); }
+        function msg(ok, t) { var m = $("fMsg"); m.className = "f-msg " + (ok ? "ok" : "err"); m.textContent = t; if (ok) setTimeout(function () { m.className = "f-msg"; }, 4000); }
+        function imgUrl(id) { return id ? window.SASP_API + "/img/" + id : ""; }
+        function txt(val, on, area) { var i = el(area ? "textarea" : "input"); if (!area) i.type = "text"; i.value = val || ""; i.addEventListener("input", function () { on(i.value); }); return i; }
+
+        function resize(file) {
+            return new Promise(function (res, rej) {
+                var fr = new FileReader();
+                fr.onerror = rej;
+                fr.onload = function () {
+                    var im = new Image();
+                    im.onerror = rej;
+                    im.onload = function () {
+                        var max = 1200, w = im.width, h = im.height, k = Math.min(1, max / Math.max(w, h));
+                        var c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h * k);
+                        c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+                        res(c.toDataURL("image/jpeg", 0.82));
+                    };
+                    im.src = fr.result;
+                };
+                fr.readAsDataURL(file);
+            });
+        }
+        function upload(file, v, imgBox) {
+            imgBox.textContent = "⏳";
+            resize(file).then(function (data) {
+                return fetch(window.SASP_API + "/img", { method: "POST", headers: SASP.authHeaders(), body: JSON.stringify({ data: data }) });
+            }).then(function (r) { SASP.check401(r); return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+              .then(function (res) {
+                  if (res.ok && res.d.id) { v.img = res.d.id; render(); msg(true, "Obrázek nahrán. Nezapomeň uložit."); }
+                  else { imgBox.textContent = "🚓"; msg(false, "Obrázek se nepodařilo nahrát."); }
+              }).catch(function () { imgBox.textContent = "🚓"; msg(false, "Obrázek se nepodařilo nahrát."); });
+        }
+
+        function carCard(v, list, idx) {
+            var card = el("div", "f-car" + (editing ? " edit" : ""));
+            var im = el("div", "f-img", v.img ? "" : "🚓");
+            if (v.img) im.style.backgroundImage = "url('" + imgUrl(v.img) + "')";
+            card.appendChild(im);
+            var b = el("div", "f-body");
+            if (!editing) {
+                b.appendChild(el("div", "f-name", v.name));
+                if (v.status) b.appendChild(el("span", "f-status" + (v.status === "V provozu" ? "" : " off"), v.status));
+                if (v.purpose) b.appendChild(el("div", "f-purpose", v.purpose));
+                var rk = el("div", "f-ranks");
+                if ((v.ranks || []).length) v.ranks.forEach(function (r) { rk.appendChild(el("span", "f-rank", r)); });
+                else rk.appendChild(el("span", "f-rank", "Všechny hodnosti"));
+                b.appendChild(rk);
+            } else {
+                var file = el("input"); file.type = "file"; file.accept = "image/*"; file.style.display = "none";
+                file.onchange = function () { if (file.files[0]) upload(file.files[0], v, im); };
+                b.appendChild(file);
+                var pick = el("button", "f-btn ghost sm", v.img ? "🖼️ Změnit obrázek" : "🖼️ Nahrát obrázek"); pick.onclick = function () { file.click(); };
+                b.appendChild(pick);
+                if (v.img) { var rm = el("button", "f-btn danger sm", "Odebrat obrázek"); rm.onclick = function () { v.img = ""; render(); }; b.appendChild(document.createTextNode(" ")); b.appendChild(rm); }
+                b.appendChild(el("label", "", "Název vozidla")); b.appendChild(txt(v.name, function (x) { v.name = x; }));
+                b.appendChild(el("label", "", "Určení / popis")); b.appendChild(txt(v.purpose, function (x) { v.purpose = x; }, true));
+                b.appendChild(el("label", "", "Stav"));
+                var st = el("select"); STATUS.forEach(function (s) { var o = el("option", "", s); o.value = s; if (s === (v.status || "V provozu")) o.selected = true; st.appendChild(o); });
+                st.onchange = function () { v.status = st.value; }; if (!v.status) v.status = "V provozu"; b.appendChild(st);
+                b.appendChild(el("label", "", "Divize"));
+                var ds = el("select"); var o0 = el("option", "", "— bez divize —"); o0.value = ""; ds.appendChild(o0);
+                fleet.divisions.forEach(function (d) { var o = el("option", "", d.name); o.value = d.id; if (d.id === v.division) o.selected = true; ds.appendChild(o); });
+                ds.onchange = function () { v.division = ds.value; render(); }; b.appendChild(ds);
+                b.appendChild(el("label", "", "Smí používat (nic nezaškrtnuto = všichni)"));
+                var rp = el("div", "f-rank-pick");
+                RANKS.forEach(function (r) {
+                    var l = el("label"); var cb = el("input"); cb.type = "checkbox"; cb.checked = (v.ranks || []).indexOf(r) >= 0;
+                    cb.onchange = function () { v.ranks = (v.ranks || []).filter(function (x) { return x !== r; }); if (cb.checked) v.ranks.push(r); v.ranks.sort(function (a, b2) { return RANKS.indexOf(a) - RANKS.indexOf(b2); }); };
+                    l.appendChild(cb); l.appendChild(document.createTextNode(r)); rp.appendChild(l);
+                });
+                b.appendChild(rp);
+                var row = el("div", "f-row");
+                var del = el("button", "f-btn danger sm", "✕ Smazat vozidlo");
+                del.onclick = function () { if (confirm("Smazat vozidlo " + (v.name || "") + "?")) { fleet.vehicles.splice(fleet.vehicles.indexOf(v), 1); render(); } };
+                row.appendChild(del); b.appendChild(row);
+            }
+            card.appendChild(b);
+            return card;
+        }
+
+        function section(title, divId, vehicles, d) {
+            var sec = el("div", "f-div");
+            var head = el("div", "f-div-head");
+            if (editing && d) {
+                head.appendChild(txt(d.name, function (x) { d.name = x; }));
+                var del = el("button", "f-btn danger sm", "Smazat divizi");
+                del.onclick = function () { if (confirm("Smazat divizi " + d.name + "? Vozidla zůstanou bez divize.")) { fleet.divisions.splice(fleet.divisions.indexOf(d), 1); fleet.vehicles.forEach(function (v) { if (v.division === d.id) v.division = ""; }); render(); } };
+                head.appendChild(del);
+            } else head.appendChild(el("h3", "", title));
+            if (editing) {
+                var add = el("button", "f-btn sm", "+ Vozidlo");
+                add.onclick = function () { fleet.vehicles.push({ id: uid(), name: "Nové vozidlo", purpose: "", status: "V provozu", division: divId, ranks: [], img: "" }); render(); };
+                head.appendChild(add);
+            }
+            sec.appendChild(head);
+            var g = el("div", "f-grid");
+            vehicles.forEach(function (v) { g.appendChild(carCard(v)); });
+            if (!vehicles.length) g.appendChild(el("p", "f-empty", editing ? "Zatím žádné vozidlo — přidej ho tlačítkem + Vozidlo." : "Zatím žádná vozidla."));
+            sec.appendChild(g);
+            return sec;
+        }
+
+        function render() {
+            box.innerHTML = "";
+            fleet.divisions.forEach(function (d) {
+                box.appendChild(section(d.name, d.id, fleet.vehicles.filter(function (v) { return v.division === d.id; }), d));
+            });
+            var rest = fleet.vehicles.filter(function (v) { return !v.division || !fleet.divisions.some(function (d) { return d.id === v.division; }); });
+            if (rest.length || editing || !fleet.divisions.length) box.appendChild(section(fleet.divisions.length ? "Ostatní vozidla" : "Vozidla", "", rest, null));
+        }
+
+        function setEditing(on) {
+            editing = on; $("fEdit").style.display = on ? "none" : "";
+            ["fAddDiv", "fCancel", "fSave"].forEach(function (id) { $(id).style.display = on ? "" : "none"; });
+            render();
+        }
+        $("fEdit").onclick = function () { saved = JSON.parse(JSON.stringify(fleet)); setEditing(true); };
+        $("fCancel").onclick = function () { if (confirm("Zahodit neuložené změny?")) { fleet = saved; setEditing(false); } };
+        $("fAddDiv").onclick = function () { var n = prompt("Název nové divize (např. Traffic Enforcement Unit):"); if (n && n.trim()) { fleet.divisions.push({ id: uid(), name: n.trim() }); render(); } };
+        $("fSave").onclick = function () {
+            var b = $("fSave"); b.disabled = true;
+            fetch(window.SASP_API + "/content/fleet", { method: "POST", headers: SASP.authHeaders(), body: JSON.stringify({ data: fleet }) })
+                .then(function (r) { SASP.check401(r); return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, s: r.status, d: d }; }); })
+                .then(function (res) {
+                    b.disabled = false;
+                    if (res.ok) { setEditing(false); meta(res.d.meta); msg(true, "Vozový park byl uložen."); }
+                    else msg(false, res.s === 403 ? "Upravovat vozový park může jen Captain a výš." : "Uložení se nezdařilo.");
+                }).catch(function () { b.disabled = false; msg(false, "Uložení se nezdařilo. Zkontroluj připojení."); });
+        };
+        function meta(m) { $("fMeta").textContent = m && m.at ? "Naposledy upraveno: " + new Date(m.at).toLocaleString("cs-CZ") + " — " + m.by : ""; }
+
+        fetch(window.SASP_API + "/content/fleet", { headers: SASP.authHeaders() })
+            .then(function (r) { SASP.check401(r); return r.ok ? r.json() : null; })
+            .then(function (d) {
+                if (!d) { box.innerHTML = '<p class="f-empty">Vozový park se nepodařilo načíst.</p>'; return; }
+                fleet = d.data || { divisions: [], vehicles: [] };
+                meta(d.meta);
+                if (d.canEdit) $("fEditTools").style.display = "";
+                render();
+            }).catch(function () { box.innerHTML = '<p class="f-empty">Vozový park se nepodařilo načíst.</p>'; });
+    })();
+    </script>
 </body>
 </html>
 
