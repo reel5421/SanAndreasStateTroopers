@@ -510,7 +510,7 @@ async function handleClaims(request, env) {
 
 /* ---------- Upravitelný obsah webu (Vedení, Vozový park) — čtení: viz CONTENT, zápis: Captain a výš ---------- */
 const CONTENT = { vedeni: { public: true }, fleet: { public: false } };
-const cs = (v, max) => (typeof v === 'string' ? Array.from(v, ch => (ch.charCodeAt(0) < 32 && ch !== '\n' ? ' ' : ch)).join('').trim().slice(0, max) : '');
+const cs = (v, max) => (typeof v === 'string' ? Array.from(v, ch => (ch.charCodeAt(0) < 32 && ch.charCodeAt(0) !== 10 ? ' ' : ch)).join('').trim().slice(0, max) : '');
 const IMG_ID = /^[a-z0-9]{8,32}$/;
 
 function cleanContent(key, d) {
