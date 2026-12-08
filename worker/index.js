@@ -442,7 +442,7 @@ async function handleRoster(request, env) {
 }
 
 /* ---------- Přehled vedení a kontaktů z rosteru (Commissioner až Captain, s ?contacts=1 i Lieutenant a Sergeant) ---------- */
-const LEAD_RANKS = ['commissioner', 'asst. commissioner', 'assistant commissioner', 'deputy commissioner', 'staff commissioner', 'commander', 'area commander', 'captain'];
+const LEAD_RANKS = ['commissioner', 'deputy commissioner', 'asst. commissioner', 'assistant commissioner', 'staff commissioner', 'commander', 'area commander', 'captain'];
 const CONTACT_RANKS = LEAD_RANKS.concat(['lieutenant', 'sergeant']);
 async function handleLeaders(request, url, env) {
     const origin = request.headers.get('Origin') || '';
@@ -472,7 +472,7 @@ async function handleLeaders(request, url, env) {
 
 /* ---------- Zabrání divize (volné divize, od určité hodnosti) ---------- */
 const RANK_ORDER = ['trooper trainee', 'junior trooper', 'trooper i', 'trooper ii', 'trooper iii', 'state trooper', 'senior state trooper',
-    'sergeant', 'lieutenant', 'captain', 'area commander', 'commander', 'staff commissioner', 'deputy commissioner', 'asst. commissioner', 'assistant commissioner', 'commissioner'];
+    'sergeant', 'lieutenant', 'captain', 'area commander', 'commander', 'staff commissioner', 'asst. commissioner', 'assistant commissioner', 'deputy commissioner', 'commissioner'];
 const CLAIMABLE = { AMD: 'sergeant', FW: 'senior state trooper', 'K-9': 'sergeant', ASB: 'captain' };
 const rankLevel = (r) => {
     const k = String(r || '').toLowerCase().replace(/[^a-z0-9. -]/g, '').replace(/\s+/g, ' ').trim();
