@@ -509,7 +509,7 @@ async function handleClaims(request, env) {
 }
 
 /* ---------- Upravitelný obsah webu (Vedení, Vozový park) — čtení: viz CONTENT, zápis: Captain a výš ---------- */
-const CONTENT = { vedeni: { public: true }, fleet: { public: false } };
+const CONTENT = { vedeni: { public: true }, fleet: { public: false }, media: { public: true } };
 const cs = (v, max) => (typeof v === 'string' ? Array.from(v, ch => (ch.charCodeAt(0) < 32 && ch.charCodeAt(0) !== 10 ? ' ' : ch)).join('').trim().slice(0, max) : '');
 const IMG_ID = /^[a-z0-9]{8,32}$/;
 
@@ -532,6 +532,16 @@ function cleanContent(key, d) {
             img: IMG_ID.test(String(v && v.img || '')) ? v.img : '',
         })).filter(v => v.id && v.name);
         return { divisions, vehicles };
+    }
+    if (key === 'media') {
+        if (!d || !Array.isArray(d.posts)) return null;
+        const CATS = ['press', 'event', 'wanted', 'public'];
+        return { posts: d.posts.slice(0, 200).map(p => ({
+            id: cs(p && p.id, 24), cat: CATS.includes(p && p.cat) ? p.cat : 'press',
+            title: cs(p && p.title, 150), date: cs(p && p.date, 40), place: cs(p && p.place, 120), text: cs(p && p.text, 5000),
+            images: (Array.isArray(p && p.images) ? p.images : []).filter(i => IMG_ID.test(String(i))).slice(0, 10),
+            by: cs(p && p.by, 100),
+        })).filter(p => p.id && p.title) };
     }
     return null;
 }

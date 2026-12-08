@@ -188,6 +188,34 @@
                 gap: 1rem;
             }
         }
+        .m-tools { display:flex; gap:.5rem; justify-content:flex-end; align-items:center; flex-wrap:wrap; margin-bottom:1rem; }
+        .m-meta { color:#64748b; font-size:.8rem; margin-right:auto; }
+        .m-btn { font:inherit; font-weight:700; font-size:.85rem; cursor:pointer; border-radius:6px; padding:.5rem .9rem; border:1px solid #3b82f6; background:#1e3a8a; color:#fff; }
+        .m-btn.ghost { background:#fff; color:#1e3a8a; border-color:#94a3b8; }
+        .m-btn.ok { background:#166534; border-color:#22c55e; }
+        .m-btn.danger { background:#fff; color:#b91c1c; border-color:#fca5a5; }
+        .m-btn.sm { padding:.2rem .55rem; font-size:.75rem; }
+        .m-msg { display:none; margin-bottom:1rem; padding:.7rem 1rem; border-radius:6px; }
+        .m-msg.ok { display:block; background:#dcfce7; border:1px solid #16a34a; color:#14532d; }
+        .m-msg.err { display:block; background:#fee2e2; border:1px solid #dc2626; color:#7f1d1d; }
+        .m-editor { background:#fff; border:1px solid #dbe3ee; border-top:4px solid #1e3a8a; border-radius:8px; padding:1.2rem 1.4rem; margin-bottom:2rem; }
+        .m-editor h3 { margin:0 0 .6rem; color:#0f2a5a; }
+        .m-editor label { display:block; font-size:.72rem; color:#64748b; text-transform:uppercase; letter-spacing:.4px; margin:.7rem 0 .2rem; }
+        .m-editor input[type=text], .m-editor select, .m-editor textarea { width:100%; font:inherit; font-size:.9rem; padding:.45rem .6rem; border:1px solid #cbd5e1; border-radius:5px; background:#fff; color:#0f172a; }
+        .m-editor textarea { min-height:160px; }
+        .m-two { display:grid; grid-template-columns:1fr 1fr; gap:.8rem; }
+        .m-row { display:flex; gap:.5rem; margin-top:1rem; }
+        .m-photos { display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:.5rem; }
+        .m-thumb { position:relative; width:120px; height:80px; border-radius:6px; background:#e2e8f0 center/cover no-repeat; display:flex; align-items:center; justify-content:center; }
+        .m-thumb button { position:absolute; top:3px; right:3px; border:0; border-radius:4px; background:rgba(185,28,28,.9); color:#fff; font-size:.7rem; cursor:pointer; padding:.1rem .35rem; }
+        .m-empty { text-align:center; color:#64748b; padding:1rem; }
+        .m-gallery { display:grid; grid-template-columns:repeat(auto-fill, minmax(180px, 1fr)); gap:.5rem; margin-top:.8rem; }
+        .m-gallery a { display:block; aspect-ratio:4/3; border-radius:6px; background:#e2e8f0 center/cover no-repeat; }
+        .m-place { font-size:.85rem; color:#475569; margin-bottom:.4rem; }
+        .m-text { white-space:pre-line; }
+        .m-by { font-size:.75rem; color:#94a3b8; margin-top:.6rem; }
+        .m-actions { display:flex; gap:.4rem; margin-top:.6rem; }
+        @media (max-width:640px) { .m-two { grid-template-columns:1fr; } }
     </style>
     <link rel="stylesheet" href="site.css">
     <script src="sasp-embed.js?v=3"></script>
@@ -229,51 +257,167 @@
             <p>Oficiální tiskové zprávy, pátrání po hledaných osobách a důležitá oznámení pro veřejnost.</p>
         </div>
 
-        <!-- 1. Tiskové zprávy -->
-        <div class="media-section">
-            <h3>📰 Tiskové Zprávy</h3>
-            
-            <div class="media-item">
-                <div class="media-date">##/##/####</div>
-                <h4>###</h4>
-                <p>Bližší info dodáme v případě potřeby</p>
-            </div>
+        <div id="mMsg" class="m-msg"></div>
+        <div class="m-tools" id="mTools" style="display:none">
+            <span class="m-meta" id="mMeta"></span>
+            <button class="m-btn" id="mNew">✏️ Nový příspěvek / událost</button>
+        </div>
 
-            <div class="media-item">
-                <div class="media-date">##/##/####</div>
-                <h4>###</h4>
-                <p>Bližší info dodáme v případě potřeby</p>
+        <div id="mEditor" class="m-editor" style="display:none">
+            <h3 id="mEdTitle">Nový příspěvek</h3>
+            <label>Rubrika</label>
+            <select id="mCat">
+                <option value="press">📰 Tisková zpráva</option>
+                <option value="event">📅 Událost</option>
+                <option value="wanted">🚨 Pátrání po osobách</option>
+                <option value="public">📢 Oznámení pro veřejnost</option>
+            </select>
+            <label>Nadpis</label><input type="text" id="mTitle" maxlength="150" placeholder="Např. Dopravní kontroly na Route 68">
+            <div class="m-two">
+                <div><label>Datum a čas</label><input type="text" id="mDate" maxlength="40" placeholder="Např. 12. 12. 2026 18:00"></div>
+                <div><label>Místo (u událostí)</label><input type="text" id="mPlace" maxlength="120" placeholder="Např. Stanice Vespucci"></div>
+            </div>
+            <label>Text</label><textarea id="mText" maxlength="5000" placeholder="Text příspěvku…"></textarea>
+            <label>Fotky (max. 10)</label>
+            <div class="m-photos" id="mPhotos"></div>
+            <input type="file" id="mFile" accept="image/*" multiple style="display:none">
+            <button class="m-btn ghost" id="mAddPhoto" type="button">🖼️ Přidat fotky</button>
+            <div class="m-row">
+                <button class="m-btn ok" id="mPublish">💾 Zveřejnit</button>
+                <button class="m-btn ghost" id="mCancel">Zrušit</button>
             </div>
         </div>
 
-        <!-- 2. Pátrání po osobách -->
-        <div class="media-section">
-            <h3>🚨 Pátrání po osobách</h3>
-            
-            <div class="media-item">
-                <div class="media-date">Aktuální pátrání</div>
-                <h4>Hledaná osoba: ###</h4>
-                <p>Bližší Info dodáme při aktualitě/aktivnímu pátrání po osobách</p>
-            </div>
-        </div>
-
-        <!-- 3. Oznámení pro veřejnost -->
-        <div class="media-section">
-            <h3>📢 Oznámení pro veřejnost</h3>
-            
-            <div class="media-item">
-                <div class="media-date">Oznámení velení</div>
-                <h4>###</h4>
-                <p>V případě nějáké události zde dáme veškeré info</p>
-            </div>
-        </div>
-
+        <div id="mBox"><p class="m-empty">Načítám…</p></div>
     </div>
 
     <footer>
         <p>&copy; 2026 San Andreas State Troopers.</p>
     </footer>
 
+    <script src="config.js"></script>
+    <script>
+    // Media Relations: příspěvky a události píše Captain a výš (uloženo ve workeru), fotky přes /img.
+    (function () {
+        var SECTIONS = [["event", "📅 Události"], ["press", "📰 Tiskové Zprávy"], ["wanted", "🚨 Pátrání po osobách"], ["public", "📢 Oznámení pro veřejnost"]];
+        var $ = function (id) { return document.getElementById(id); };
+        var posts = [], canEdit = false, editId = null, draftImgs = [];
+        function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+        function msg(ok, t) { var m = $("mMsg"); m.className = "m-msg " + (ok ? "ok" : "err"); m.textContent = t; if (ok) setTimeout(function () { m.className = "m-msg"; }, 4000); }
+        function imgUrl(id) { return window.SASP_API + "/img/" + id; }
+        function uid() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); }
+        function headers() { var h = {}; try { if (SASP.token()) h.Authorization = "Bearer " + SASP.token(); } catch (e) {} return h; }
+
+        function render() {
+            var box = $("mBox"); box.innerHTML = "";
+            SECTIONS.forEach(function (s) {
+                var list = posts.filter(function (p) { return p.cat === s[0]; });
+                if (!list.length && s[0] === "event" && !canEdit) return;
+                var sec = el("div", "media-section"); sec.appendChild(el("h3", "", s[1]));
+                if (!list.length) sec.appendChild(el("p", "m-empty", "Zatím zde nic není."));
+                list.forEach(function (p) {
+                    var it = el("div", "media-item");
+                    if (p.date) it.appendChild(el("div", "media-date", p.date));
+                    it.appendChild(el("h4", "", p.title));
+                    if (p.place) it.appendChild(el("div", "m-place", "📍 " + p.place));
+                    if (p.text) it.appendChild(el("p", "m-text", p.text));
+                    if ((p.images || []).length) {
+                        var g = el("div", "m-gallery");
+                        p.images.forEach(function (id) { var a = el("a"); a.href = imgUrl(id); a.target = "_blank"; a.rel = "noopener"; a.style.backgroundImage = "url('" + imgUrl(id) + "')"; g.appendChild(a); });
+                        it.appendChild(g);
+                    }
+                    if (canEdit) {
+                        if (p.by) it.appendChild(el("div", "m-by", "Zveřejnil: " + p.by));
+                        var act = el("div", "m-actions");
+                        var e = el("button", "m-btn ghost sm", "✏️ Upravit"); e.onclick = function () { openEditor(p); };
+                        var d = el("button", "m-btn danger sm", "✕ Smazat");
+                        d.onclick = function () { if (confirm("Smazat „" + p.title + "“?")) { var prev = posts.slice(); posts = posts.filter(function (x) { return x.id !== p.id; }); save(prev, "Příspěvek byl smazán."); } };
+                        act.appendChild(e); act.appendChild(d); it.appendChild(act);
+                    }
+                    sec.appendChild(it);
+                });
+                box.appendChild(sec);
+            });
+        }
+
+        function thumbs() {
+            var w = $("mPhotos"); w.innerHTML = "";
+            draftImgs.forEach(function (id, i) {
+                var t = el("div", "m-thumb"); t.style.backgroundImage = "url('" + imgUrl(id) + "')";
+                var x = el("button", "", "✕"); x.type = "button"; x.onclick = function () { draftImgs.splice(i, 1); thumbs(); };
+                t.appendChild(x); w.appendChild(t);
+            });
+        }
+        function openEditor(p) {
+            editId = p ? p.id : null;
+            $("mEdTitle").textContent = p ? "Upravit příspěvek" : "Nový příspěvek";
+            $("mCat").value = p ? p.cat : "press"; $("mTitle").value = p ? p.title : ""; $("mDate").value = p ? p.date : new Date().toLocaleDateString("cs-CZ");
+            $("mPlace").value = p ? (p.place || "") : ""; $("mText").value = p ? p.text : "";
+            draftImgs = p ? (p.images || []).slice() : []; thumbs();
+            $("mEditor").style.display = "block"; $("mEditor").scrollIntoView({ behavior: "smooth" });
+        }
+        function closeEditor() { $("mEditor").style.display = "none"; editId = null; draftImgs = []; }
+
+        function resize(file) {
+            return new Promise(function (res, rej) {
+                var fr = new FileReader(); fr.onerror = rej;
+                fr.onload = function () {
+                    var im = new Image(); im.onerror = rej;
+                    im.onload = function () {
+                        var k = Math.min(1, 1400 / Math.max(im.width, im.height));
+                        var c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+                        c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL("image/jpeg", 0.82));
+                    };
+                    im.src = fr.result;
+                };
+                fr.readAsDataURL(file);
+            });
+        }
+        $("mAddPhoto").onclick = function () { $("mFile").click(); };
+        $("mFile").onchange = function () {
+            var files = [].slice.call($("mFile").files).slice(0, 10 - draftImgs.length);
+            $("mFile").value = "";
+            if (!files.length) { msg(false, "Maximálně 10 fotek na příspěvek."); return; }
+            $("mAddPhoto").disabled = true; $("mAddPhoto").textContent = "⏳ Nahrávám…";
+            files.reduce(function (pr, f) {
+                return pr.then(function () { return resize(f); }).then(function (data) {
+                    return fetch(window.SASP_API + "/img", { method: "POST", headers: SASP.authHeaders(), body: JSON.stringify({ data: data }) });
+                }).then(function (r) { SASP.check401(r); return r.json(); }).then(function (d) { if (d && d.id) { draftImgs.push(d.id); thumbs(); } else msg(false, "Některou fotku se nepodařilo nahrát."); });
+            }, Promise.resolve()).catch(function () { msg(false, "Některou fotku se nepodařilo nahrát."); })
+              .then(function () { $("mAddPhoto").disabled = false; $("mAddPhoto").textContent = "🖼️ Přidat fotky"; });
+        };
+        $("mNew").onclick = function () { openEditor(null); };
+        $("mCancel").onclick = closeEditor;
+        $("mPublish").onclick = function () {
+            var title = $("mTitle").value.trim();
+            if (!title) { msg(false, "Vyplň nadpis."); return; }
+            var sess = (SASP.session && SASP.session()) || {};
+            var item = { id: editId || uid(), cat: $("mCat").value, title: title, date: $("mDate").value.trim(), place: $("mPlace").value.trim(),
+                text: $("mText").value.trim(), images: draftImgs.slice(), by: (sess.u || "") + (sess.r ? " (" + sess.r + ")" : "") };
+            var prev = posts.slice();
+            if (editId) posts = posts.map(function (p) { return p.id === editId ? item : p; }); else posts.unshift(item);
+            save(prev, editId ? "Příspěvek byl upraven." : "Příspěvek byl zveřejněn.", true);
+        };
+        function save(prev, okText, close) {
+            fetch(window.SASP_API + "/content/media", { method: "POST", headers: SASP.authHeaders(), body: JSON.stringify({ data: { posts: posts } }) })
+                .then(function (r) { SASP.check401(r); return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, s: r.status, d: d }; }); })
+                .then(function (res) {
+                    if (res.ok) { if (close) closeEditor(); meta(res.d.meta); render(); msg(true, okText); }
+                    else { posts = prev; render(); msg(false, res.s === 403 ? "Psát do Media Relations může jen Captain a výš." : "Uložení se nezdařilo."); }
+                }).catch(function () { posts = prev; render(); msg(false, "Uložení se nezdařilo. Zkontroluj připojení."); });
+        }
+        function meta(m) { $("mMeta").textContent = m && m.at ? "Naposledy upraveno: " + new Date(m.at).toLocaleString("cs-CZ") + " — " + m.by : ""; }
+
+        fetch((window.SASP_API || "") + "/content/media", { headers: headers() })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (d) {
+                if (!d) { $("mBox").innerHTML = '<p class="m-empty">Media Relations se nepodařilo načíst.</p>'; return; }
+                posts = (d.data && d.data.posts) || []; canEdit = !!d.canEdit;
+                if (canEdit) { $("mTools").style.display = ""; meta(d.meta); }
+                render();
+            }).catch(function () { $("mBox").innerHTML = '<p class="m-empty">Media Relations se nepodařilo načíst.</p>'; });
+    })();
+    </script>
 </body>
 </html>
 
