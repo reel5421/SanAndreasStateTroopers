@@ -241,7 +241,6 @@
             <span class="f-meta" id="fMeta"></span>
             <span id="fEditTools" style="display:none">
                 <button class="f-btn" id="fEdit">✏️ Upravit vozový park</button>
-                <button class="f-btn ghost" id="fAddDiv" style="display:none">+ Divize</button>
                 <button class="f-btn ghost" id="fCancel" style="display:none">Zrušit</button>
                 <button class="f-btn ok" id="fSave" style="display:none">💾 Uložit</button>
             </span>
@@ -260,6 +259,11 @@
         var RANKS = ["Trooper Trainee", "Junior Trooper", "Trooper I", "Trooper II", "Trooper III", "State Trooper", "Senior State Trooper",
             "Sergeant", "Lieutenant", "Captain", "Area Commander", "Commander", "Staff Commissioner", "Deputy Commissioner", "Asst. Commissioner", "Commissioner"];
         var STATUS = ["V provozu", "V opravě", "Vyřazeno"];
+        // Divize podle rosteru (pevný seznam)
+        var DIVS = [["ASB", "Administration and Standards Bureau (ASB)"], ["TEU", "Traffic Enforcement Unit (TEU)"], ["GIU", "Gang Intelligence Unit (GIU)"],
+            ["SWAT", "Special Weapons and Tactics (SWAT)"], ["CI", "Criminal Investigations (CI)"], ["MET", "Metro Division (MET)"], ["AMD", "Air & Marine Division (AMD)"],
+            ["FW", "Fish & Wildlife (FW)"], ["K-9", "K-9 Unit (K-9)"], ["FTO", "Field Training Officer (FTO)"], ["IAB", "Internal Affairs Bureau (IAB)"]];
+        function withDivs(f) { f = f || {}; f.vehicles = Array.isArray(f.vehicles) ? f.vehicles : []; f.divisions = DIVS.map(function (d) { return { id: d[0], name: d[1] }; }); return f; }
         var $ = function (id) { return document.getElementById(id); };
         var box = $("fleetBox"), fleet = null, saved = null, editing = false;
         function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -347,12 +351,7 @@
         function section(title, divId, vehicles, d) {
             var sec = el("div", "f-div");
             var head = el("div", "f-div-head");
-            if (editing && d) {
-                head.appendChild(txt(d.name, function (x) { d.name = x; }));
-                var del = el("button", "f-btn danger sm", "Smazat divizi");
-                del.onclick = function () { if (confirm("Smazat divizi " + d.name + "? Vozidla zůstanou bez divize.")) { fleet.divisions.splice(fleet.divisions.indexOf(d), 1); fleet.vehicles.forEach(function (v) { if (v.division === d.id) v.division = ""; }); render(); } };
-                head.appendChild(del);
-            } else head.appendChild(el("h3", "", title));
+            head.appendChild(el("h3", "", title));
             if (editing) {
                 var add = el("button", "f-btn sm", "+ Vozidlo");
                 add.onclick = function () { fleet.vehicles.push({ id: uid(), name: "Nové vozidlo", purpose: "", status: "V provozu", division: divId, ranks: [], img: "" }); render(); };
@@ -369,20 +368,21 @@
         function render() {
             box.innerHTML = "";
             fleet.divisions.forEach(function (d) {
-                box.appendChild(section(d.name, d.id, fleet.vehicles.filter(function (v) { return v.division === d.id; }), d));
+                var list = fleet.vehicles.filter(function (v) { return v.division === d.id; });
+                if (list.length || editing) box.appendChild(section(d.name, d.id, list, d));
             });
+            if (!editing && !fleet.vehicles.length) { box.appendChild(el("p", "f-empty", "Vozový park je zatím prázdný.")); return; }
             var rest = fleet.vehicles.filter(function (v) { return !v.division || !fleet.divisions.some(function (d) { return d.id === v.division; }); });
             if (rest.length || editing || !fleet.divisions.length) box.appendChild(section(fleet.divisions.length ? "Ostatní vozidla" : "Vozidla", "", rest, null));
         }
 
         function setEditing(on) {
             editing = on; $("fEdit").style.display = on ? "none" : "";
-            ["fAddDiv", "fCancel", "fSave"].forEach(function (id) { $(id).style.display = on ? "" : "none"; });
+            ["fCancel", "fSave"].forEach(function (id) { $(id).style.display = on ? "" : "none"; });
             render();
         }
         $("fEdit").onclick = function () { saved = JSON.parse(JSON.stringify(fleet)); setEditing(true); };
         $("fCancel").onclick = function () { if (confirm("Zahodit neuložené změny?")) { fleet = saved; setEditing(false); } };
-        $("fAddDiv").onclick = function () { var n = prompt("Název nové divize (např. Traffic Enforcement Unit):"); if (n && n.trim()) { fleet.divisions.push({ id: uid(), name: n.trim() }); render(); } };
         $("fSave").onclick = function () {
             var b = $("fSave"); b.disabled = true;
             fetch(window.SASP_API + "/content/fleet", { method: "POST", headers: SASP.authHeaders(), body: JSON.stringify({ data: fleet }) })
@@ -399,7 +399,7 @@
             .then(function (r) { SASP.check401(r); return r.ok ? r.json() : null; })
             .then(function (d) {
                 if (!d) { box.innerHTML = '<p class="f-empty">Vozový park se nepodařilo načíst.</p>'; return; }
-                fleet = d.data || { divisions: [], vehicles: [] };
+                fleet = withDivs(d.data);
                 meta(d.meta);
                 if (d.canEdit) $("fEditTools").style.display = "";
                 render();
