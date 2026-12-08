@@ -6,7 +6,8 @@
     if (!app) return;
     var INTERNAL = app.getAttribute("data-mode") === "internal";
     var API = window.SASP_API || "";
-    var list = [], canEdit = false, editing = false, saved = null, hooks = {}, mine = [], info = null, requests = [];
+    var list = [], canEdit = false, editing = false, saved = null, hooks = {}, mine = [], info = null, requests = [], apps = [];
+    var INVITE_RE = /^https:\/\/(?:discord\.gg|(?:www\.)?discord(?:app)?\.com\/invite)\/[A-Za-z0-9-]{2,40}$/;
     var STATUSES = ["Aktivní", "Nábor otevřen", "Nábor uzavřen", "V přípravě", "Pozastaveno"];
     var RANK_NAMES = ["Trooper Trainee", "Junior Trooper", "Trooper I", "Trooper II", "Trooper III", "State Trooper", "Senior State Trooper",
         "Sergeant", "Lieutenant", "Captain", "Area Commander", "Commander", "Staff Commissioner", "Asst. Commissioner"];
@@ -29,11 +30,11 @@
     function minRank(d) { return d.claimMin || (info && info.defaults && info.defaults[d.code]) || ""; }
     function errText(res, fallback) {
         var e = res.d && res.d.error;
-        return ({ rank_too_low: "Na tuto divizi nemáš dostatečnou hodnost.", taken: "Divizi už někdo převzal.", already_pending: "O tuto divizi už máš podanou žádost.",
+        return ({ rank_too_low: "Na tuto divizi nemáš dostatečnou hodnost.", taken: "Divizi už někdo převzal.", already_pending: "Už máš podanou žádost / přihlášku, která čeká na vyřízení.",
             too_many_pending: "Máš moc nevyřízených žádostí, počkej na rozhodnutí vedení.", not_ready: "Divize zatím nejsou připravené — stačí, aby stránku jednou otevřel Captain nebo výš.",
             exists: "Divize s tímto názvem nebo zkratkou už existuje.", empty: "Vyplň aspoň jednu odpověď.", no_name: "Zadej název divize.", closed: "Nábor do této divize je uzavřen.",
             no_webhook: "Divize zatím nemá nastavené přijímání přihlášek.", bad_webhook: "To není platný Discord webhook.", forbidden: "Na tuto akci nemáš oprávnění.",
-            decided: "O žádosti už bylo rozhodnuto.", rate_limited: "Moc pokusů, zkus to za chvíli." })[e] || (res.status === 429 ? "Moc pokusů, zkus to za chvíli." : fallback);
+            decided: "O tomhle už bylo rozhodnuto.", rate_limited: "Moc pokusů, zkus to za chvíli." })[e] || (res.status === 429 ? "Moc pokusů, zkus to za chvíli." : fallback);
     }
 
     // Lišta se zprávami a nástroji
@@ -48,9 +49,11 @@
     [bNew, bEdit, bAdd, bCancel, bSave].forEach(function (b) { tools.appendChild(b); });
     [bEdit, bAdd, bCancel, bSave].forEach(function (b) { b.style.display = "none"; });
     var reqBox = el("div", "dv-reqs"); reqBox.style.display = "none";
+    var appBox = el("div", "dv-reqs"); appBox.style.display = "none";
     bar.appendChild(msgBox); bar.appendChild(tools);
     app.parentNode.insertBefore(bar, app);
     app.parentNode.insertBefore(reqBox, app);
+    app.parentNode.insertBefore(appBox, app);
 
     function msg(ok, t) { msgBox.className = "dv-msg " + (ok ? "ok" : "err"); msgBox.textContent = t; msgBox.scrollIntoView({ block: "nearest" }); if (ok) setTimeout(function () { msgBox.className = "dv-msg"; }, 6000); }
 
@@ -86,10 +89,16 @@
         list.forEach(function (d, i) { app.appendChild(editing ? editCard(d, i) : viewCard(d)); });
         if (!list.length) app.appendChild(el("p", "dv-empty", "Zatím žádné divize."));
         renderRequests();
+        renderApps();
     }
 
     function pendingMine(d) {
         return requests.filter(function (r) { var s = session(); return r.status === "pending" && r.type === "claim" && r.divId === d.id && s && r.user && String(r.user.id) === String(s.id); })[0];
+    }
+
+    function myPendingApp(d) {
+        var s = session();
+        return apps.filter(function (a) { return a.status === "pending" && a.divId === d.id && s && a.user && String(a.user.id) === String(s.id); })[0];
     }
 
     function viewCard(d) {
@@ -107,7 +116,10 @@
         var act = el("div", "division-actions");
         var open = d.recruit && d.recruit.open;
         var nb = btn(open ? "" : "off", open ? "📝 Nábor — podat přihlášku" : "Nábor uzavřen", open ? function () { openApply(d); } : null);
-        nb.disabled = !open; act.appendChild(nb);
+        var myApp = myPendingApp(d);
+        if (myApp) { nb.disabled = true; nb.textContent = "⏳ Přihláška čeká na vyřízení"; nb.onclick = null; }
+        else nb.disabled = !open;
+        act.appendChild(nb);
         var manage = canEdit || mine.indexOf(d.id) >= 0;
         if (manage) act.appendChild(btn("gold", "⚙️ Spravovat divizi", function () { openManage(d); }));
         var min = minRank(d);
@@ -172,7 +184,11 @@
         field(rec, "Otázky v přihlášce (každá na nový řádek, max. 15)", input(((d.recruit && d.recruit.questions) || []).join("\n"), function (v) {
             d.recruit = d.recruit || { open: false }; d.recruit.questions = lines(v).slice(0, 15);
         }, true, "Proč se chceš přidat do divize?\nJaké máš zkušenosti?\nKdy jsi aktivní?"));
-        var lab = label("Discord webhook pro přihlášky " + (hooks[d.id] ? "— ✔ nastaven" : "— zatím nenastaven"));
+        var inv = input(d.invite, function (v) { d.invite = v.trim(); invHint.style.display = !d.invite || INVITE_RE.test(d.invite) ? "none" : ""; }, false, "https://discord.gg/…");
+        field(rec, "Pozvánka na Discord divize (bot ji pošle přijatým uchazečům)", inv);
+        var invHint = el("p", "dv-claim warn", "Zadej pozvánku ve tvaru https://discord.gg/xxxx — jinak se neuloží."); invHint.style.display = !d.invite || INVITE_RE.test(d.invite) ? "none" : "";
+        rec.appendChild(invHint);
+        var lab = label("Discord webhook pro přihlášky — kanál, kam bot pošle přihlášky s tlačítky " + (hooks[d.id] ? "— ✔ nastaven" : "— zatím nenastaven"));
         rec.appendChild(lab);
         var wrow = el("div", "dv-wrow");
         var wi = el("input"); wi.type = "password"; wi.autocomplete = "off";
@@ -181,7 +197,7 @@
             ws.disabled = true;
             call("POST", "/divhooks", { id: d.id, url: url }).then(function (res) {
                 ws.disabled = false;
-                if (res.ok) { hooks[d.id] = res.d.set; wi.value = ""; lab.textContent = "Discord webhook pro přihlášky " + (res.d.set ? "— ✔ nastaven" : "— zatím nenastaven"); msg(true, res.d.set ? "Webhook náboru uložen." : "Webhook náboru odebrán."); if (onHook) onHook(); }
+                if (res.ok) { hooks[d.id] = res.d.set; wi.value = ""; lab.textContent = "Discord webhook pro přihlášky — kanál, kam bot pošle přihlášky s tlačítky " + (res.d.set ? "— ✔ nastaven" : "— zatím nenastaven"); msg(true, res.d.set ? "Webhook náboru uložen." : "Webhook náboru odebrán."); if (onHook) onHook(); }
                 else msg(false, errText(res, "Webhook se nepodařilo uložit."));
             });
         }
@@ -221,7 +237,7 @@
             send.disabled = true;
             call("POST", "/apply", { id: d.id, answers: fields.map(function (f) { return f.value; }) }).then(function (res) {
                 send.disabled = false;
-                if (res.ok) { closeModal(); msg(true, "Přihláška do divize " + d.name + " byla odeslána."); }
+                if (res.ok) { if (res.d.app) apps.unshift(res.d.app); closeModal(); render(); msg(true, "Přihláška do divize " + d.name + " byla odeslána. O výsledku ti přijde zpráva od bota na Discordu."); }
                 else alert(errText(res, "Přihlášku se nepodařilo odeslat."));
             });
         });
@@ -279,7 +295,7 @@
         box.appendChild(recruitBox(d));
         footer(box, "💾 Uložit divizi", function (send) {
             send.disabled = true;
-            call("POST", "/division/manage", { id: d.id, data: { icon: d.icon, name: d.name, desc: d.desc, status: d.status, leaders: d.leaders, recruit: d.recruit } }).then(function (res) {
+            call("POST", "/division/manage", { id: d.id, data: { icon: d.icon, name: d.name, desc: d.desc, status: d.status, leaders: d.leaders, recruit: d.recruit, invite: d.invite || "" } }).then(function (res) {
                 send.disabled = false;
                 if (res.ok) { list[list.indexOf(orig)] = res.d.division; closeModal(); render(); msg(true, "Divize " + res.d.division.name + " byla uložena."); }
                 else alert(errText(res, "Uložení se nezdařilo."));
@@ -340,7 +356,68 @@
             } else msg(false, errText(res, "Rozhodnutí se nepodařilo uložit."));
         });
     }
+    // Přihlášky do divizí: velitel divize (a Captain a výš) přijímá / zamítá, uchazeč vidí stav
+    var ASTATE = { pending: ["⏳ Čeká na vyřízení", "wait"], approved: ["✅ Přijato", "go"], rejected: ["❌ Zamítnuto", "stop"] };
+    function renderApps() {
+        if (!INTERNAL || editing || !apps.length) { appBox.style.display = "none"; return; }
+        var shown = apps.filter(function (a) { return a.status === "pending" || Date.now() - Date.parse(a.decidedAt || a.at) < 7 * 864e5; });
+        if (!shown.length) { appBox.style.display = "none"; return; }
+        appBox.style.display = ""; appBox.innerHTML = "";
+        var manages = apps.some(function (a) { return a.manage; });
+        var pend = apps.filter(function (a) { return a.manage && a.status === "pending"; }).length;
+        appBox.appendChild(el("h3", "", manages ? "📨 Přihlášky do divizí" + (pend ? " (" + pend + " čeká)" : "") : "📨 Moje přihlášky do divizí"));
+        shown.forEach(function (a) {
+            var c = el("div", "dv-req" + (a.status === "pending" ? " pending" : ""));
+            c.id = "prihlaska-" + a.aid;
+            var head = el("div", "dv-req-head");
+            head.appendChild(el("strong", "", (a.div.icon ? a.div.icon + " " : "") + a.div.name + " — " + a.user.name + " (" + a.user.rank + ")"));
+            head.appendChild(el("span", "dv-status " + ASTATE[a.status][1], ASTATE[a.status][0]));
+            c.appendChild(head);
+            c.appendChild(el("p", "dv-claim", "Podáno " + fmtDate(a.at)));
+            if (a.manage) {
+                var det = el("details"); if (a.status === "pending") det.open = true;
+                det.appendChild(el("summary", "", "Odpovědi"));
+                a.answers.forEach(function (x) { det.appendChild(el("b", "", x.q)); det.appendChild(el("p", "", x.a || "—")); });
+                c.appendChild(det);
+            }
+            if (a.status !== "pending") c.appendChild(el("p", "dv-claim", "Rozhodl: " + (a.decidedBy || "") + " · " + fmtDate(a.decidedAt) + (a.note ? " · " + a.note : "")));
+            if (a.manage && a.status === "pending") {
+                var row = el("div", "dv-row");
+                row.appendChild(btn("ok", "✅ Přijmout", function () { decideApp(a, true); }));
+                row.appendChild(btn("danger", "❌ Zamítnout", function () { decideApp(a, false); }));
+                c.appendChild(row);
+            }
+            appBox.appendChild(c);
+        });
+    }
+    function decideApp(a, approve) {
+        var note = "";
+        if (approve) { if (!confirm("Přijmout " + a.user.name + " do divize " + a.div.name + "?")) return; }
+        else { note = prompt("Zamítnout přihlášku: " + a.user.name + " — " + a.div.name + "\nDůvod (nepovinný, pošle se uchazeči):", ""); if (note === null) return; }
+        call("POST", "/apps/decide", { aid: a.aid, approve: approve, note: note }).then(function (res) {
+            if (res.ok || (res.status === 409 && res.d.app)) {
+                var na = res.d.app; na.manage = true;
+                apps = apps.map(function (x) { return x.aid === na.aid ? na : x; });
+                render();
+                if (res.ok) msg(true, (approve ? a.user.name + " přijat do divize " + a.div.name + "." : "Přihláška zamítnuta.") +
+                    (!res.d.dm ? " Soukromou zprávu od bota se nepodařilo doručit (uchazeč má nejspíš zavřené DM)." : approve ? (res.d.invite ? " Bot mu poslal pozvánku na Discord divize." : " Bot mu poslal výsledek, divize ale nemá nastavenou pozvánku na Discord.") : " Bot mu poslal výsledek."));
+                else msg(false, "O přihlášce už bylo rozhodnuto.");
+            } else msg(false, errText(res, "Rozhodnutí se nepodařilo uložit."));
+        });
+    }
+
     function handleHash() {
+        var ma = location.hash.match(/^#(prijmout|odmitnout)-([a-z0-9]+)$/);
+        if (ma) {
+            var a = apps.filter(function (x) { return x.aid === ma[2]; })[0];
+            history.replaceState(null, "", location.pathname + location.search);
+            if (!a || !a.manage) { msg(false, "Přihláška nebyla nalezena nebo ji nemůžeš vyřídit."); return; }
+            var node = document.getElementById("prihlaska-" + a.aid);
+            if (node) { node.scrollIntoView({ block: "center" }); node.classList.add("hl"); }
+            if (a.status !== "pending") { msg(false, "O této přihlášce už bylo rozhodnuto (" + ASTATE[a.status][0] + ")."); return; }
+            setTimeout(function () { decideApp(a, ma[1] === "prijmout"); }, 300);
+            return;
+        }
         var m = location.hash.match(/^#(schvalit|zamitnout)-([a-z0-9]+)$/);
         if (!m || !info || !info.command) return;
         var r = requests.filter(function (x) { return x.rid === m[2]; })[0];
@@ -381,6 +458,7 @@
         return Promise.all([
             call("GET", "/claims").then(function (r) { if (r.ok) { info = r.d; requests = r.d.requests || []; } }),
             call("GET", "/divhooks").then(function (r) { if (r.ok) { hooks = r.d.hooks || {}; mine = r.d.mine || []; } }),
+            call("GET", "/apps").then(function (r) { if (r.ok) apps = r.d.apps || []; }),
         ]);
     }).then(function () {
         // Divize se poprvé uloží do workeru, jakmile stránku otevře Captain nebo výš (aby šly zabírat a spravovat)
