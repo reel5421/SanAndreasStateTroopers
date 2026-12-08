@@ -260,10 +260,12 @@
             "Sergeant", "Lieutenant", "Captain", "Area Commander", "Commander", "Staff Commissioner", "Deputy Commissioner", "Asst. Commissioner", "Commissioner"];
         var STATUS = ["V provozu", "V opravě", "Vyřazeno"];
         // Divize podle rosteru (pevný seznam)
-        var DIVS = [["ASB", "Administration and Standards Bureau (ASB)"], ["TEU", "Traffic Enforcement Unit (TEU)"], ["GIU", "Gang Intelligence Unit (GIU)"],
+        var DIVS = [["PATROL", "Patrol Division"], ["ASB", "Administration and Standards Bureau (ASB)"], ["TEU", "Traffic Enforcement Unit (TEU)"], ["GIU", "Gang Intelligence Unit (GIU)"],
             ["SWAT", "Special Weapons and Tactics (SWAT)"], ["CI", "Criminal Investigations (CI)"], ["MET", "Metro Division (MET)"], ["AMD", "Air & Marine Division (AMD)"],
             ["FW", "Fish & Wildlife (FW)"], ["K-9", "K-9 Unit (K-9)"], ["FTO", "Field Training Officer (FTO)"], ["IAB", "Internal Affairs Bureau (IAB)"]];
-        function withDivs(f) { f = f || {}; f.vehicles = Array.isArray(f.vehicles) ? f.vehicles : []; f.divisions = DIVS.map(function (d) { return { id: d[0], name: d[1] }; }); return f; }
+        function withDivs(f) { f = f || {}; f.vehicles = Array.isArray(f.vehicles) ? f.vehicles : []; f.divisions = DIVS.map(function (d) { return { id: d[0], name: d[1] }; });
+            f.vehicles.forEach(function (v) { if (!DIVS.some(function (d) { return d[0] === v.division; })) v.division = "PATROL"; });
+            return f; }
         var $ = function (id) { return document.getElementById(id); };
         var box = $("fleetBox"), fleet = null, saved = null, editing = false;
         function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -328,7 +330,7 @@
                 var st = el("select"); STATUS.forEach(function (s) { var o = el("option", "", s); o.value = s; if (s === (v.status || "V provozu")) o.selected = true; st.appendChild(o); });
                 st.onchange = function () { v.status = st.value; }; if (!v.status) v.status = "V provozu"; b.appendChild(st);
                 b.appendChild(el("label", "", "Divize"));
-                var ds = el("select"); var o0 = el("option", "", "— bez divize —"); o0.value = ""; ds.appendChild(o0);
+                var ds = el("select");
                 fleet.divisions.forEach(function (d) { var o = el("option", "", d.name); o.value = d.id; if (d.id === v.division) o.selected = true; ds.appendChild(o); });
                 ds.onchange = function () { v.division = ds.value; render(); }; b.appendChild(ds);
                 b.appendChild(el("label", "", "Smí používat (nic nezaškrtnuto = všichni)"));
@@ -372,8 +374,7 @@
                 if (list.length || editing) box.appendChild(section(d.name, d.id, list, d));
             });
             if (!editing && !fleet.vehicles.length) { box.appendChild(el("p", "f-empty", "Vozový park je zatím prázdný.")); return; }
-            var rest = fleet.vehicles.filter(function (v) { return !v.division || !fleet.divisions.some(function (d) { return d.id === v.division; }); });
-            if (rest.length || editing || !fleet.divisions.length) box.appendChild(section(fleet.divisions.length ? "Ostatní vozidla" : "Vozidla", "", rest, null));
+
         }
 
         function setEditing(on) {
