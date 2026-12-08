@@ -470,7 +470,7 @@ async function handleLeaders(request, url, env) {
     return new Response(JSON.stringify({ leaders }), { status: 200, headers: { ...cors0, 'Content-Type': 'application/json', 'Cache-Control': who ? 'private, no-store' : 'public, max-age=60' } });
 }
 
-/* ---------- Zabrání divize (volné divize, od určité hodnosti) ---------- */
+/* ---------- Zabrání a založení divize: dotazník, schválení vedením sboru (Captain a výš), správa divize jejím velitelem ---------- */
 const RANK_ORDER = ['trooper trainee', 'junior trooper', 'trooper i', 'trooper ii', 'trooper iii', 'state trooper', 'senior state trooper',
     'sergeant', 'lieutenant', 'captain', 'area commander', 'commander', 'staff commissioner', 'asst. commissioner', 'assistant commissioner', 'deputy commissioner', 'commissioner'];
 const CLAIMABLE = { AMD: 'sergeant', FW: 'senior state trooper', 'K-9': 'sergeant', ASB: 'captain' };
@@ -480,32 +480,204 @@ const rankLevel = (r) => {
     return i < 0 ? -1 : (k === 'commissioner' ? RANK_ORDER.length : i);
 };
 
-async function handleClaims(request, env) {
+const DEFAULT_CLAIM_QS = ['Proč chceš vést právě tuto divizi?', 'Jaké máš v této oblasti zkušenosti?', 'Jaké máš plány a cíle pro divizi?', 'Kolik času týdně můžeš divizi věnovat?'];
+const CREATE_QS = ['Proč chceš divizi založit a co sboru přinese?', 'Jaká bude náplň a činnost divize?', 'Kolik členů plánuješ a jak je budeš nabírat?', 'Kolik času týdně můžeš divizi věnovat?'];
+async function gate(request, env) {
     const origin = request.headers.get('Origin') || '';
     const allowed = (env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
     const originOk = allowed.includes(origin);
-    if (request.method === 'OPTIONS') return originOk ? reply(204, origin) : reply(403, null);
-    if (!originOk) return reply(403, null, 'Forbidden');
-    if (!env.ROSTER) return json(500, origin, { error: 'no_storage' });
-
+    if (request.method === 'OPTIONS') return { res: originOk ? reply(204, origin) : reply(403, null) };
+    if (!originOk) return { res: reply(403, null, 'Forbidden') };
+    if (!env.ROSTER) return { res: json(500, origin, { error: 'no_storage' }) };
     const header = request.headers.get('Authorization') || '';
     const who = await verifyToken(header.replace(/^Bearer\s+/i, ''), env.SESSION_SECRET);
-    if (!who) return json(401, origin, { error: 'unauthorized' });
-    if (who.a !== 1) return json(403, origin, { error: 'forbidden' });
-
-    const claims = (await env.ROSTER.get('claims', 'json')) || {};
-    if (request.method === 'GET') return json(200, origin, { claims, rules: CLAIMABLE, myLevel: rankLevel(who.r) });
+    if (!who) return { res: json(401, origin, { error: 'unauthorized' }) };
+    if (who.a !== 1) return { res: json(403, origin, { error: 'forbidden' }) };
+    return { origin, who };
+}
+async function loadDivs(env) {
+    const s = await env.ROSTER.get('content:divisions', 'json');
+    return s && s.data && Array.isArray(s.data.list) ? s : null;
+}
+async function saveDivs(env, stored, who) {
+    const prev = await env.ROSTER.get('content:divisions');
+    if (prev) await env.ROSTER.put('content:divisions:prev', prev);
+    const data = cleanContent('divisions', stored.data);
+    const meta = { by: `${String(who.u).slice(0, 60)} (${String(who.r).slice(0, 40)})`, at: new Date().toISOString() };
+    await env.ROSTER.put('content:divisions', JSON.stringify({ data, meta }));
+    return data;
+}
+const normName = (s) => String(s || '').normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^A-Za-z]+/g, ' ').trim().toLowerCase();
+function isManager(div, who) {
+    if (!div) return false;
+    if (div.owner && who.id && String(div.owner.id) === String(who.id)) return true;
+    const me = ' ' + normName(who.u) + ' ';
+    return (div.leaders || []).some(l => { const n = normName(l.name); return n.length >= 5 && me.includes(' ' + n + ' '); });
+}
+const minRank = (div) => div.claimMin || CLAIMABLE[div.code] || '';
+async function claimHook(env, payload) {
+    const hook = env.WEBHOOK_CLAIMS;
+    if (!hook || !WEBHOOK_RE.test(hook)) return false;
+    try {
+        let r = await fetch(hook + '?with_components=true', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        if (!r.ok && payload.components) {
+            delete payload.components;
+            r = await fetch(hook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        }
+        return r.ok;
+    } catch (_) { return false; }
+}
+function claimEmbed(env, rq) {
+    const logo = httpsUrl(env.AVATAR_URL) || `${SITE_URL}/logo.png`;
+    const d = rq.div || {};
+    const link = `${SITE_URL}/internaldivision.html`;
+    const fields = [
+        { name: 'Divize', value: `${d.icon ? d.icon + ' ' : ''}${d.name}${d.code ? ' (' + d.code + ')' : ''}`.slice(0, 1024), inline: true },
+        { name: 'Žadatel', value: `${rq.user.name} (${rq.user.rank})${rq.user.id ? ' <@' + rq.user.id + '>' : ''}`.slice(0, 1024), inline: true },
+    ];
+    if (rq.type === 'create' && d.desc) fields.push({ name: 'Popis divize', value: d.desc.slice(0, 1024) });
+    rq.answers.forEach(x => fields.push({ name: x.q.slice(0, 256), value: (x.a || '—').slice(0, 1024) }));
+    return {
+        author: { name: 'SAN ANDREAS STATE TROOPERS', icon_url: logo },
+        title: rq.type === 'create' ? 'ŽÁDOST O ZALOŽENÍ DIVIZE' : 'ŽÁDOST O ZABRÁNÍ DIVIZE',
+        description: `Čeká na schválení vedením sboru. [✅ Schválit](${link}#schvalit-${rq.rid}) · [❌ Zamítnout](${link}#zamitnout-${rq.rid})`,
+        color: 0xc59b27, thumbnail: { url: logo }, fields: fields.slice(0, 25),
+        footer: { text: 'Žádost ' + rq.rid }, timestamp: rq.at,
+    };
+}
+async function notifyRequest(env, rq) {
+    const link = `${SITE_URL}/internaldivision.html`;
+    const payload = { username: 'SAST Divize', allowed_mentions: { parse: [] }, embeds: [claimEmbed(env, rq)],
+        components: [{ type: 1, components: [
+            { type: 2, style: 5, label: '✅ Schválit', url: `${link}#schvalit-${rq.rid}` },
+            { type: 2, style: 5, label: '❌ Zamítnout', url: `${link}#zamitnout-${rq.rid}` },
+        ] }] };
+    if (httpsUrl(env.AVATAR_URL)) payload.avatar_url = env.AVATAR_URL;
+    return claimHook(env, payload);
+}
+async function notifyDecision(env, rq) {
+    const ok = rq.status === 'approved';
+    const d = rq.div || {};
+    const embed = {
+        title: ok ? (rq.type === 'create' ? '✅ DIVIZE ZALOŽENA' : '✅ DIVIZE SCHVÁLENA') : '❌ ŽÁDOST O DIVIZI ZAMÍTNUTA',
+        description: `${rq.user.name} (${rq.user.rank}) — ${d.icon ? d.icon + ' ' : ''}${d.name}${d.code ? ' (' + d.code + ')' : ''}`.slice(0, 2000),
+        color: ok ? 0x16a34a : 0xdc2626,
+        fields: rq.note ? [{ name: 'Poznámka vedení', value: rq.note.slice(0, 1024) }] : [],
+        footer: { text: `Rozhodl: ${rq.decidedBy}`.slice(0, 2000) }, timestamp: rq.decidedAt,
+    };
+    const payload = { username: 'SAST Divize', allowed_mentions: { parse: [] }, embeds: [embed] };
+    if (httpsUrl(env.AVATAR_URL)) payload.avatar_url = env.AVATAR_URL;
+    await claimHook(env, payload);
+    if (env.BOT_TOKEN && /^\d{5,25}$/.test(rq.user.id || '')) {
+        try {
+            const ch = await fetch('https://discord.com/api/users/@me/channels', { method: 'POST', headers: botHeaders(env), body: JSON.stringify({ recipient_id: rq.user.id }) });
+            if (ch.ok) {
+                const dm = await ch.json();
+                await fetch(`https://discord.com/api/channels/${dm.id}/messages`, { method: 'POST', headers: botHeaders(env), body: JSON.stringify({ allowed_mentions: { parse: [] }, embeds: [embed] }) });
+            }
+        } catch (_) { }
+    }
+}
+async function handleClaims(request, url, env) {
+    const g = await gate(request, env);
+    if (g.res) return g.res;
+    const { origin, who } = g;
+    const reqs = (await env.ROSTER.get('claimreq', 'json')) || [];
+    const cmd = who.c === 1;
+    const uid = String(who.id || '');
+    if (request.method === 'GET') {
+        const mine = reqs.filter(r => r.user && r.user.id === uid);
+        return json(200, origin, { requests: cmd ? reqs : mine, myLevel: rankLevel(who.r), ranks: RANK_ORDER, defaults: CLAIMABLE,
+            claimQs: DEFAULT_CLAIM_QS, createQs: CREATE_QS, command: cmd });
+    }
     if (request.method !== 'POST') return reply(405, origin);
-
+    if (env.RATE_LIMITER) {
+        const { success } = await env.RATE_LIMITER.limit({ key: uid + ':claims' });
+        if (!success) return json(429, origin, { error: 'rate_limited' });
+    }
     let body;
     try { body = JSON.parse(await request.text()); } catch (_) { return json(400, origin, { error: 'bad_json' }); }
-    const div = String(body && body.division || '');
-    if (!CLAIMABLE[div]) return json(400, origin, { error: 'not_claimable' });
-    if (rankLevel(who.r) < RANK_ORDER.indexOf(CLAIMABLE[div])) return json(403, origin, { error: 'rank_too_low', min: CLAIMABLE[div] });
-    if (claims[div]) return json(409, origin, { error: 'taken', claim: claims[div] });
-    claims[div] = { name: String(who.u).slice(0, 60), rank: String(who.r).slice(0, 40), id: who.id, at: new Date().toISOString() };
-    await env.ROSTER.put('claims', JSON.stringify(claims));
-    return json(200, origin, { ok: true, claim: claims[div] });
+    body = body || {};
+    const stored = await loadDivs(env);
+    if (!stored) return json(409, origin, { error: 'not_ready' });
+    const list = stored.data.list;
+    const now = new Date().toISOString();
+
+    // POST /claims/decide {rid, approve, note} — schválení / zamítnutí vedením sboru (Captain a výš)
+    if (url.pathname === '/claims/decide') {
+        if (!cmd) return json(403, origin, { error: 'forbidden' });
+        const rq = reqs.find(r => r.rid === String(body.rid || ''));
+        if (!rq) return json(404, origin, { error: 'no_request' });
+        if (rq.status !== 'pending') return json(409, origin, { error: 'decided', request: rq });
+        const approve = body.approve === true;
+        let div = null;
+        if (approve) {
+            if (rq.type === 'claim') {
+                div = list.find(d => d.id === rq.divId);
+                if (!div) return json(404, origin, { error: 'no_division' });
+                if (div.owner) return json(409, origin, { error: 'taken' });
+            } else {
+                if (list.length >= 40) return json(400, origin, { error: 'too_many' });
+                let id = (rq.div.code || rq.div.name).replace(/[^A-Za-z0-9-]/g, '').slice(0, 20) || 'DIV';
+                while (list.some(d => d.id === id)) id = id.slice(0, 18) + Math.floor(Math.random() * 90 + 10);
+                div = { id, code: rq.div.code, icon: rq.div.icon, name: rq.div.name, desc: rq.div.desc, leaders: [], status: 'V přípravě',
+                    claimMin: 'none', claimQs: [], recruit: { open: false, questions: [] } };
+                list.push(div);
+                rq.divId = id;
+            }
+            div.owner = { id: rq.user.id, name: rq.user.name, rank: rq.user.rank };
+            div.leaders = [{ role: 'Velitel', name: rq.user.name }].concat((div.leaders || []).filter(l => !/^velitel$/i.test(l.role || '')));
+            await saveDivs(env, stored, who);
+        }
+        rq.status = approve ? 'approved' : 'rejected';
+        rq.decidedBy = `${String(who.u).slice(0, 60)} (${String(who.r).slice(0, 40)})`;
+        rq.decidedAt = now;
+        rq.note = cs(body.note, 300);
+        if (approve && rq.type === 'claim') reqs.forEach(r => {
+            if (r !== rq && r.status === 'pending' && r.type === 'claim' && r.divId === rq.divId) {
+                r.status = 'rejected'; r.decidedBy = rq.decidedBy; r.decidedAt = now; r.note = 'Divizi už převzal jiný příslušník.';
+            }
+        });
+        await env.ROSTER.put('claimreq', JSON.stringify(reqs));
+        await notifyDecision(env, rq);
+        return json(200, origin, { ok: true, request: rq, division: div });
+    }
+
+    // POST /claims {id, answers} — žádost o zabrání divize; {custom:{name, code, icon, desc}, answers} — žádost o založení vlastní divize
+    if (reqs.filter(r => r.status === 'pending' && r.user && r.user.id === uid).length >= 3) return json(429, origin, { error: 'too_many_pending' });
+    const answersIn = Array.isArray(body.answers) ? body.answers : [];
+    let rq, qs;
+    if (body.custom) {
+        const c = body.custom;
+        const div = { name: cs(c.name, 80), code: cs(c.code, 12), icon: cs(c.icon, 8), desc: cs(c.desc, 1000) };
+        if (!div.name) return json(400, origin, { error: 'no_name' });
+        const low = (v) => String(v || '').toLowerCase();
+        if (list.some(d => low(d.name) === low(div.name) || (div.code && low(d.code) === low(div.code)))) return json(409, origin, { error: 'exists' });
+        rq = { type: 'create', div };
+        qs = CREATE_QS;
+    } else {
+        const div = list.find(d => d.id === String(body.id || ''));
+        if (!div) return json(404, origin, { error: 'no_division' });
+        const min = minRank(div);
+        if (!min || min === 'none') return json(400, origin, { error: 'not_claimable' });
+        if (div.owner) return json(409, origin, { error: 'taken' });
+        if (rankLevel(who.r) < RANK_ORDER.indexOf(min)) return json(403, origin, { error: 'rank_too_low', min });
+        if (reqs.some(r => r.status === 'pending' && r.type === 'claim' && r.divId === div.id && r.user.id === uid)) return json(409, origin, { error: 'already_pending' });
+        rq = { type: 'claim', divId: div.id, div: { name: div.name, code: div.code, icon: div.icon } };
+        qs = (div.claimQs && div.claimQs.length) ? div.claimQs : DEFAULT_CLAIM_QS;
+    }
+    rq.answers = qs.map((q, i) => ({ q, a: cs(answersIn[i], 1000) }));
+    if (rq.answers.every(x => !x.a)) return json(400, origin, { error: 'empty' });
+    rq.rid = crypto.randomUUID().replace(/-/g, '').slice(0, 12);
+    rq.user = { id: uid, name: String(who.u).slice(0, 60), rank: String(who.r).slice(0, 40) };
+    rq.status = 'pending';
+    rq.at = now;
+    const cutoff = Date.now() - 30 * 864e5;
+    const kept = reqs.filter(r => r.status === 'pending' || Date.parse(r.decidedAt || r.at) > cutoff);
+    kept.unshift(rq);
+    await env.ROSTER.put('claimreq', JSON.stringify(kept.slice(0, 150)));
+    const notified = await notifyRequest(env, rq);
+    return json(200, origin, { ok: true, request: rq, notified });
 }
 
 /* ---------- Upravitelný obsah webu (Vedení, Vozový park) — čtení: viz CONTENT, zápis: Captain a výš ---------- */
@@ -541,6 +713,10 @@ function cleanContent(key, d) {
             leaders: (Array.isArray(x && x.leaders) ? x.leaders : []).slice(0, 6).map(l => ({ role: cs(l && l.role, 40), name: cs(l && l.name, 60) })).filter(l => l.name),
             recruit: { open: !!(x && x.recruit && x.recruit.open),
                 questions: (Array.isArray(x && x.recruit && x.recruit.questions) ? x.recruit.questions : []).map(q => cs(q, 200)).filter(Boolean).slice(0, 15) },
+            status: cs(x && x.status, 40),
+            owner: x && x.owner && /^\d{5,25}$/.test(String(x.owner.id || '')) ? { id: String(x.owner.id), name: cs(x.owner.name, 60), rank: cs(x.owner.rank, 40) } : null,
+            claimMin: x && (x.claimMin === 'none' || RANK_ORDER.includes(x.claimMin)) ? x.claimMin : '',
+            claimQs: (Array.isArray(x && x.claimQs) ? x.claimQs : []).map(q => cs(q, 200)).filter(Boolean).slice(0, 10),
         })).filter(x => x.id && x.name) };
     }
     if (key === 'media') {
@@ -634,23 +810,20 @@ async function handleImage(request, url, env) {
 /* ---------- Nábor do divizí: webhook nastavuje Captain a výš, přihlášky posílá kdokoli z příslušníků ---------- */
 const WEBHOOK_RE = /^https:\/\/(?:ptb\.|canary\.)?discord(?:app)?\.com\/api\/webhooks\/\d{5,25}\/[A-Za-z0-9_-]{20,100}$/;
 async function handleRecruit(request, url, env) {
-    const origin = request.headers.get('Origin') || '';
-    const allowed = (env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
-    const originOk = allowed.includes(origin);
-    if (request.method === 'OPTIONS') return originOk ? reply(204, origin) : reply(403, null);
-    if (!originOk) return reply(403, null, 'Forbidden');
-    if (!env.ROSTER) return json(500, origin, { error: 'no_storage' });
-    const header = request.headers.get('Authorization') || '';
-    const who = await verifyToken(header.replace(/^Bearer\s+/i, ''), env.SESSION_SECRET);
-    if (!who) return json(401, origin, { error: 'unauthorized' });
-    if (who.a !== 1) return json(403, origin, { error: 'forbidden' });
+    const g = await gate(request, env);
+    if (g.res) return g.res;
+    const { origin, who } = g;
     const hooks = (await env.ROSTER.get('divhooks', 'json')) || {};
+    const stored = await loadDivs(env);
+    const list = stored ? stored.data.list : [];
+    const canManage = (div) => who.c === 1 || isManager(div, who);
 
-    // GET /divhooks — které divize mají nastavený webhook (jen Captain a výš, URL se nevrací)
+    // GET /divhooks — které divize mají webhook (Captain a výš všechny, velitel divize svoji; URL se nevrací)
     if (url.pathname === '/divhooks' && request.method === 'GET') {
-        if (who.c !== 1) return json(403, origin, { error: 'forbidden' });
-        const set = {}; Object.keys(hooks).forEach(k => { set[k] = true; });
-        return json(200, origin, { hooks: set });
+        const set = {};
+        Object.keys(hooks).forEach(k => { if (who.c === 1 || isManager(list.find(d => d.id === k), who)) set[k] = true; });
+        const mine = list.filter(d => isManager(d, who)).map(d => d.id);
+        return json(200, origin, { hooks: set, mine });
     }
     if (request.method !== 'POST') return reply(405, origin);
     if (env.RATE_LIMITER) {
@@ -659,12 +832,14 @@ async function handleRecruit(request, url, env) {
     }
     let body;
     try { body = JSON.parse(await request.text()); } catch (_) { return json(400, origin, { error: 'bad_json' }); }
-    const id = String(body && body.id || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 24);
+    body = body || {};
+    const id = String(body.id || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 24);
     if (!id) return json(400, origin, { error: 'bad_id' });
+    const div = list.find(d => d.id === id);
 
-    // POST /divhooks {id, url} — nastavit / smazat webhook divize (Captain a výš)
+    // POST /divhooks {id, url} — webhook náboru divize (Captain a výš nebo velitel divize)
     if (url.pathname === '/divhooks') {
-        if (who.c !== 1) return json(403, origin, { error: 'forbidden' });
+        if (!canManage(div)) return json(403, origin, { error: 'forbidden' });
         const u = String(body.url || '').trim();
         if (!u) delete hooks[id];
         else if (!WEBHOOK_RE.test(u)) return json(400, origin, { error: 'bad_webhook' });
@@ -673,10 +848,28 @@ async function handleRecruit(request, url, env) {
         return json(200, origin, { ok: true, set: !!hooks[id] });
     }
 
+    // POST /division/manage {id, data} — velitel divize upravuje svoji divizi (stav, popis, velení, nábor)
+    if (url.pathname === '/division/manage') {
+        if (!div) return json(404, origin, { error: 'no_division' });
+        if (!canManage(div)) return json(403, origin, { error: 'forbidden' });
+        const p = body.data || {};
+        const merged = Object.assign({}, div, {
+            icon: p.icon != null ? p.icon : div.icon, name: p.name || div.name, desc: p.desc != null ? p.desc : div.desc,
+            status: p.status != null ? p.status : div.status, leaders: Array.isArray(p.leaders) ? p.leaders : div.leaders,
+            recruit: p.recruit || div.recruit,
+        });
+        const clean = cleanContent('divisions', { list: [merged] });
+        if (!clean || !clean.list.length) return json(400, origin, { error: 'bad_data' });
+        const nd = clean.list[0];
+        if (div.owner && !nd.leaders.some(l => l.name === div.owner.name)) nd.leaders.unshift({ role: 'Velitel', name: div.owner.name });
+        nd.leaders = nd.leaders.slice(0, 6);
+        list[list.indexOf(div)] = nd;
+        await saveDivs(env, stored, who);
+        return json(200, origin, { ok: true, division: nd });
+    }
+
     // POST /apply {id, answers:[...]} — přihláška do divize
     if (url.pathname === '/apply') {
-        const stored = await env.ROSTER.get('content:divisions', 'json');
-        const div = stored && stored.data && (stored.data.list || []).find(x => x.id === id);
         if (!div) return json(404, origin, { error: 'no_division' });
         if (!div.recruit || !div.recruit.open) return json(403, origin, { error: 'closed' });
         if (!hooks[id]) return json(500, origin, { error: 'no_webhook' });
@@ -709,10 +902,10 @@ export default {
         if (url.pathname.startsWith('/submit/')) return handleSubmit(request, url, env);
         if (url.pathname === '/roster') return handleRoster(request, env);
         if (url.pathname === '/leaders') return handleLeaders(request, url, env);
-        if (url.pathname === '/claims') return handleClaims(request, env);
+        if (url.pathname === '/claims' || url.pathname === '/claims/decide') return handleClaims(request, url, env);
         if (url.pathname.startsWith('/content/')) return handleContent(request, url, env);
         if (url.pathname === '/img' || url.pathname.startsWith('/img/')) return handleImage(request, url, env);
-        if (url.pathname === '/divhooks' || url.pathname === '/apply') return handleRecruit(request, url, env);
+        if (['/divhooks', '/apply', '/division/manage'].includes(url.pathname)) return handleRecruit(request, url, env);
         if (['/members', '/announce', '/dm'].includes(url.pathname)) return handleMessaging(request, url, env);
         if (url.pathname === '/' && request.method === 'GET') return handleLogin(url, env);
         return new Response('Not found', { status: 404 });

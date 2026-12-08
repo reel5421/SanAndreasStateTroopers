@@ -187,6 +187,24 @@
         .dv-wrow { display:flex; gap:.4rem; } .dv-wrow input { flex:1; }
         .dv-modal { position:fixed; inset:0; background:rgba(15,23,42,.6); display:flex; align-items:center; justify-content:center; z-index:1000; padding:1rem; }
         .dv-modal-box { background:#fff; border-top:4px solid #1e3a8a; border-radius:8px; padding:1.3rem 1.5rem; width:min(620px,100%); max-height:90vh; overflow:auto; color:#0f172a; }
+        .dv-btn.gold { background:#c59b27; border-color:#a17c16; color:#fff; }
+        .dv-status { display:inline-block; margin-left:.6rem; vertical-align:middle; padding:.1rem .55rem; border-radius:999px; font-size:.72rem; font-weight:700; letter-spacing:.2px; }
+        .dv-status.go { background:#dcfce7; color:#166534; border:1px solid #86efac; }
+        .dv-status.stop { background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; }
+        .dv-status.wait { background:#fef3c7; color:#92400e; border:1px solid #fcd34d; }
+        .dv-claim.wait { color:#92400e; font-weight:700; }
+        .dv-note { background:#eff6ff; border-left:3px solid #1e3a8a; padding:.5rem .8rem; font-size:.88rem; color:#1e3a8a; margin:.6rem 0; }
+        .dv-reqs { margin-bottom:1.5rem; padding:1rem 1.2rem; background:#fff; border-top:4px solid #c59b27; border-radius:8px; box-shadow:0 2px 8px rgba(15,23,42,.08); }
+        .dv-reqs h3 { margin:0 0 .8rem; color:#0f2a5a; }
+        .dv-req { border:1px solid #e2e8f0; border-radius:6px; padding:.7rem .9rem; margin-top:.6rem; }
+        .dv-req.pending { border-color:#fcd34d; background:#fffbeb; }
+        .dv-req.hl { box-shadow:0 0 0 3px #3b82f6; }
+        .dv-req-head { display:flex; justify-content:space-between; align-items:center; gap:.5rem; flex-wrap:wrap; }
+        .dv-req p { margin:.25rem 0; } .dv-req details { margin-top:.4rem; } .dv-req summary { cursor:pointer; font-weight:700; color:#1e3a8a; }
+        .dv-req details b { display:block; margin-top:.5rem; font-size:.8rem; color:#475569; } .dv-req details p { white-space:pre-wrap; }
+        .dv-edit select, .dv-modal-box select, .dv-modal-box input[type=text], .dv-modal-box input[type=password] { width:100%; font:inherit; font-size:.88rem; padding:.4rem .55rem; border:1px solid #cbd5e1; border-radius:5px; background:#fff; color:#0f172a; }
+        .dv-modal-box .dv-row3 { grid-template-columns:90px 1fr 160px; }
+        .dv-modal-box .dv-recruit { margin-top:1rem; }
         .dv-modal-box h3 { margin:0 0 .4rem; color:#0f2a5a; }
     </style>
     <link rel="stylesheet" href="site.css">
@@ -300,7 +318,7 @@
     </footer>
 
     <script src="config.js"></script>
-    <script src="divize-app.js?v=1"></script>
+    <script src="divize-app.js?v=2"></script>
 </body>
 </html>
 
