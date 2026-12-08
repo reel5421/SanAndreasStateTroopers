@@ -41,7 +41,7 @@ const FORMS = {
 };
 
 // Hodnosti Captain a výš smí posílat oznámení a soukromé zprávy
-const COMMAND_RE = /^(captain|area commander|commander|staff commissioner|deputy commissioner|asst\.? commissioner|assistant commissioner|commissioner)$/i;
+const COMMAND_RE = /\b(captain|commander|commissioner)\b/i;   // Captain, Area Commander, Commander, Staff/Asst./Deputy Commissioner, Commissioner
 // Role, které nejsou hodnost (nepočítají se do hodnosti na webu)
 const IGNORE_RE = /^$|trooper on duty|local trooper|high command|a-team|government officials/i;
 const MAX_DM_RECIPIENTS = 20;   // limit Cloudflare: 50 podpožadavků na jedno volání (1 + 2 na příjemce)
