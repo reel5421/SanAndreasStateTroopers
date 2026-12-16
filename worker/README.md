@@ -18,6 +18,12 @@ Jeden Cloudflare Worker dělá dvě věci:
 ## Limity
 Statické stránky (SOP, roster…) jsou na GitHub Pages veřejné; chráněno je odesílání formulářů a vstup do intranetu na straně klienta.
 
+## Úprava stránek (Captain a výš)
+Stránky Úvod, O nás, Historie, Galerie, Kontakty a SOP mají tlačítko **✏️ Upravit stránku** (`sasp-edit.js`).
+Obsah se ukládá do KV `ROSTER` pod klíčem `content:page-<stránka>` (předchozí verze v `…:prev`).
+Čtení je veřejné, zápis jen Captain a výš. Worker i prohlížeč obsah čistí (žádné skripty, `on…` atributy ani `javascript:` odkazy).
+Tlačítko **↺ Původní** + Uložit vrátí stránku do podoby z GitHubu.
+
 ## Oznámení a soukromé zprávy (Captain a výš)
 Stránky `oznameni.html` a `soukroma-zprava.html` volají worker (`/announce`, `/members`, `/dm`) a ten píše přes bota.
 - Proměnná **GUILD_ID (volitelné)** (Text): ID kanálu pro oznámení (Discord → Vývojářský režim → pravý klik na kanál → Kopírovat ID kanálu).

@@ -677,10 +677,24 @@ async function handleClaims(request, url, env) {
 
 /* ---------- Upravitelný obsah webu (Vedení, Vozový park) — čtení: viz CONTENT, zápis: Captain a výš ---------- */
 const CONTENT = { vedeni: { public: true }, fleet: { public: false }, media: { public: true }, divisions: { public: true } };
+// Celé stránky upravitelné editorem sasp-edit.js (Captain a výš). Klient obsah před zobrazením znovu čistí.
+const PAGE_KEYS = ['index', 'o-nas', 'historie', 'galerie', 'kontakty', 'sop'];
+for (const p of PAGE_KEYS) CONTENT['page-' + p] = { public: true };
+const MAX_PAGE_HTML = 250_000;
+// Obranná vrstva: odstraní skripty, vložené rámce, obsluhy událostí a javascript:/data: adresy
+const cleanPageHtml = (h) => String(h)
+    .replace(/<(script|style|iframe|frame|object|embed|template|noscript|svg|math)\b[\s\S]*?<\/\1\s*>/gi, '')
+    .replace(/<\/?(script|style|iframe|frame|object|embed|template|noscript|svg|math|link|meta|base|form|input|button|textarea|select)\b[^>]*>/gi, '')
+    .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    .replace(/(href|src)\s*=\s*(["']?)\s*(javascript|vbscript|data):/gi, '$1=$2#blocked:');
 const cs = (v, max) => (typeof v === 'string' ? Array.from(v, ch => (ch.charCodeAt(0) < 32 && ch.charCodeAt(0) !== 10 ? ' ' : ch)).join('').trim().slice(0, max) : '');
 const IMG_ID = /^[a-z0-9]{8,32}$/;
 
 function cleanContent(key, d) {
+    if (key.startsWith('page-')) {
+        if (!d || typeof d.html !== 'string' || d.html.length > MAX_PAGE_HTML) return null;
+        return { html: cleanPageHtml(d.html) };
+    }
     if (key === 'vedeni') {
         if (!d || !Array.isArray(d.cards)) return null;
         return { cards: d.cards.slice(0, 40).map(c => ({
@@ -732,8 +746,8 @@ async function handleContent(request, url, env) {
     const origin = request.headers.get('Origin') || '';
     const allowed = (env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
     const originOk = allowed.includes(origin);
-    const m = url.pathname.match(/^\/content\/([a-z]+)$/);
-    const key = m && CONTENT[m[1]] ? m[1] : null;
+    const m = url.pathname.match(/^\/content\/([a-z-]+)$/);
+    const key = m && Object.prototype.hasOwnProperty.call(CONTENT, m[1]) ? m[1] : null;
     if (request.method === 'OPTIONS') return originOk ? reply(204, origin) : reply(403, null);
     if (!originOk) return reply(403, null, 'Forbidden');
     if (!key) return json(404, origin, { error: 'unknown' });
