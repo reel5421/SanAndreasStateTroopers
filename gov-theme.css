@@ -292,3 +292,57 @@ footer.gov-footer .gov-911 { font-family: "Merriweather", Georgia, serif !import
     header h1, header h1[style] { font-size: 1.3rem !important; }
     .gov-home .hero-title h2 { font-size: 1.7rem !important; }
 }
+
+/* =====================================================================
+   v3 — úřední styl agentury: bílá hlavička i menu, tenký státní pruh
+   nahoře, bezpatkové písmo, dlaždice s odkazy, tmavý úvodní pruh
+   ===================================================================== */
+:root { --navy: #0a2240; --navy-2: #12325e; --blue: #0b5cab; --blue-d: #084886; --gold-acc: #b8860b; --bg: #f5f6f8; --line: #dde2e8; }
+* { font-family: "Public Sans", "Segoe UI", Arial, Helvetica, sans-serif !important; }
+h1, h2, .gov-foot-brand strong, header h1, header h1[style], .page-title h2, .hero-title h2, footer.gov-footer .gov-911 { font-family: "Public Sans", "Segoe UI", Arial, sans-serif !important; }
+body { border-top: 6px solid var(--navy); }
+body::before { content: ""; display: block; height: 3px; background: linear-gradient(90deg, var(--gold-acc) 0 33%, #fff 33% 34%, var(--blue) 34% 100%); }
+
+/* Hlavička */
+header, header[style] { background: #fff !important; padding-top: 1.3rem !important; padding-bottom: 1.3rem !important; }
+header img { max-height: 72px !important; }
+.gov-state { color: #5b6573; font-size: .7rem; letter-spacing: 2px; }
+header h1, header h1[style] { font-size: 1.75rem !important; font-weight: 800 !important; text-transform: uppercase !important; letter-spacing: .5px !important; color: var(--navy) !important; }
+header p, header p[style] { font-style: normal; color: #5b6573 !important; font-size: .85rem !important; letter-spacing: .3px; }
+header > div > span[style*="background"] { background: #b3261e !important; border-radius: 2px !important; }
+
+/* Menu */
+nav, nav[style] { background: #fff !important; border-top: 1px solid var(--line) !important; border-bottom: 1px solid var(--line) !important; box-shadow: 0 2px 6px rgba(10, 34, 64, .06) !important; }
+nav a, nav a[style] { color: var(--navy) !important; font-weight: 700 !important; font-size: .9rem !important; text-transform: uppercase !important; letter-spacing: .6px !important; padding: 1.05rem 1.1rem !important; border-bottom: 4px solid transparent !important; }
+nav a:hover { background: #f0f4f9 !important; color: var(--blue) !important; text-decoration: none !important; border-bottom-color: #9bb8d9 !important; }
+nav a.active, nav a[aria-current="page"] { background: transparent !important; color: var(--blue) !important; border-bottom-color: var(--blue) !important; }
+
+/* Drobečky */
+.gov-crumbs { background: var(--bg); border-bottom: 0; }
+.gov-crumbs b { font-weight: 700; }
+
+/* Nadpisy */
+.page-title h2, .hero-title h2 { font-weight: 800 !important; letter-spacing: -.3px !important; }
+.page-title h2::after, .hero-title h2::after { background: var(--blue) !important; width: 48px; height: 5px; }
+
+/* Úvodní pruh */
+.gov-home .hero-title { background: linear-gradient(90deg, rgba(10,34,64,.97) 0%, rgba(10,34,64,.9) 50%, rgba(11,92,171,.85) 100%) !important; border-bottom: 0 !important; padding-top: 4rem !important; padding-bottom: 4rem !important; }
+.gov-home .hero-title::before { opacity: .16; width: 320px; height: 320px; }
+.gov-home .hero-title h2::after { background: var(--gold-acc) !important; }
+.gov-home .hero-title::after { background: #fff; color: var(--navy); border: 0; border-radius: 2px; }
+
+/* Dlaždice */
+.card { border: 1px solid var(--line) !important; border-top: 0 !important; border-left: 5px solid var(--blue) !important; border-radius: 2px !important; box-shadow: 0 1px 3px rgba(10, 34, 64, .08) !important; }
+.card:hover { border-color: var(--line) !important; border-left-color: var(--navy) !important; box-shadow: 0 6px 18px rgba(10, 34, 64, .14) !important; }
+.card-header h3 { font-size: 1.1rem !important; font-weight: 800 !important; }
+.card-btn, a.card-btn, button.card-btn { background: transparent !important; color: var(--blue) !important; border: 2px solid var(--blue) !important; border-radius: 2px !important; text-transform: uppercase; font-size: .8rem !important; letter-spacing: .6px !important; }
+.card-btn:hover, a.card-btn:hover { background: var(--blue) !important; color: #fff !important; }
+.btn, .btn-submit, .submit-btn, .btn-nabor, .discord-btn { border-radius: 2px !important; }
+.division-card, .leader-card, .contact-card, .sop-card, .media-section, .timeline-content, .login-card, .soon-box, .table-container, .form-card, .about-section, .about-hero { border-top: 4px solid var(--navy) !important; border-radius: 2px !important; box-shadow: 0 1px 3px rgba(10, 34, 64, .08) !important; }
+
+/* Tabulky */
+th, thead th, .rank-table th { background: var(--navy) !important; text-transform: uppercase !important; font-size: .78rem !important; letter-spacing: .6px !important; }
+
+/* Patička */
+footer.gov-footer, footer.gov-footer[style] { border-top: 6px solid var(--blue) !important; }
+.gov-foot-brand em { color: #e0b44a !important; font-style: normal; }
