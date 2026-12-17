@@ -16,7 +16,7 @@ Jeden Cloudflare Worker dělá dvě věci:
 4. **Po úniku v chatu/kódu resetuj**: Client Secret (Developer Portal → OAuth2 → Reset Secret), Bot Token (Bot → Reset Token) a staré webhooky smaž a vytvoř nové.
 
 ## Limity
-Statické stránky (SOP, roster…) jsou na GitHub Pages veřejné; chráněno je odesílání formulářů a vstup do intranetu na straně klienta.
+Statické stránky (SOP, roster…) jsou na webu sasp.fun veřejné; chráněno je odesílání formulářů a vstup do intranetu na straně klienta.
 
 ## Úprava stránek (Captain a výš)
 Stránky Úvod, O nás, Historie, Galerie, Kontakty a SOP mají tlačítko **✏️ Upravit stránku** (`sasp-edit.js`).

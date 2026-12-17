@@ -1,10 +1,16 @@
 name = "sast-auth"
 main = "index.js"
-compatibility_date = "2024-11-01"
+compatibility_date = "2026-12-07"
 
-[vars]
-ALLOWED_ORIGINS = "https://reel5421.github.io"
-AVATAR_URL = "https://raw.githubusercontent.com/reel5421/SanAndreasStateTroopers/main/logo.png"
+# ALLOWED_ORIGINS a AVATAR_URL jsou v Cloudflare uložené jako Secrets (ne Variables):
+#   ALLOWED_ORIGINS = "http://sasp.fun:8080,http://sasp.fun,https://sasp.fun,http://www.sasp.fun:8080,http://www.sasp.fun,https://www.sasp.fun"
+#   AVATAR_URL      = "https://raw.githubusercontent.com/reel5421/SanAndreasStateTroopers/main/logo.png"
+#   npx wrangler secret put ALLOWED_ORIGINS
+
+# KV pro roster, obsah stránek a divize
+[[kv_namespaces]]
+binding = "ROSTER"
+id = "3f2ca670b647457eb074abc87f7b294c"
 
 # Omezení počtu odeslání: 5 za 60 s na jednu IP a formulář (volitelné, ale doporučené)
 [[unsafe.bindings]]
