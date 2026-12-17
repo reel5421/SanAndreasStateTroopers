@@ -16,26 +16,9 @@
     var INTERNAL = /^(interni|sop|personelroster|vozidla|patrol|booking|trafficincident|internaldivision|oznameni|soukroma-zprava)\.html$/;
 
     function build() {
-        if (document.querySelector(".gov-banner")) return;
+        if (document.documentElement.classList.contains("gov")) return;
         document.documentElement.classList.add("gov");
         if (page === "index.html") document.body.classList.add("gov-home");
-
-        /* 1) Státní lišta nahoře */
-        var banner = el("div", "gov-banner",
-            '<div class="gov-wrap"><span class="gov-flag" aria-hidden="true">★</span>' +
-            '<span>Oficiální webový portál státu San Andreas</span>' +
-            '<button type="button" class="gov-how" aria-expanded="false">Jak to poznáte <span aria-hidden="true">▾</span></button></div>' +
-            '<div class="gov-how-panel" hidden><div class="gov-wrap">' +
-            '<div class="gov-how-item"><b>🏛️ Oficiální portál</b><span>Stránky San Andreas State Troopers spravuje Department of Public Safety státu San Andreas.</span></div>' +
-            '<div class="gov-how-item"><b>🔒 Zabezpečené přihlášení</b><span>Do interních systémů se přihlašujete výhradně přes ověřený Discord účet. Heslo po vás nikdy nebudeme chtít.</span></div>' +
-            '</div></div>');
-        document.body.insertBefore(banner, document.body.firstChild);
-        var btn = banner.querySelector(".gov-how"), panel = banner.querySelector(".gov-how-panel");
-        btn.addEventListener("click", function () {
-            var open = panel.hasAttribute("hidden");
-            if (open) panel.removeAttribute("hidden"); else panel.setAttribute("hidden", "");
-            btn.setAttribute("aria-expanded", open ? "true" : "false");
-        });
 
         /* 2) Hlavička: nadpis "State of San Andreas" nad názvem sboru */
         var h1 = document.querySelector("header h1");
