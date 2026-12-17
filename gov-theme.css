@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Public+Sans:wght@400;500;600;700;800&display=swap");
 /* SASP — vzhled ve stylu státního portálu (světlé pozadí, modrá, ploché prvky).
    Mění pouze vzhled; obsah stránek zůstává stejný. Načítá se jako poslední. */
 :root {
@@ -8,7 +9,7 @@
 }
 html, body { background: var(--bg) !important; background-image: none !important; color: var(--ink) !important; }
 * { font-family: "Roboto", "Segoe UI", Arial, Helvetica, sans-serif !important; }
-body { font-size: 16px; line-height: 1.55; }
+body { font-size: 16px; line-height: 1.55; overflow-x: hidden; }
 a { color: var(--blue); }
 
 /* ---------- Hlavička ---------- */
@@ -192,3 +193,102 @@ ul, ol, li, li strong, li b, li em { color: var(--ink) !important; }
 .timeline-content h3, .timeline-content .year, .timeline-year { color: var(--blue-d) !important; }
 table.fleet td.soon { color: var(--muted) !important; }
 [hidden] { display: none !important; }
+
+/* =====================================================================
+   v2 — oficiální státní vzhled (lišta státu, sériová písma, tmavě modrá
+   navigace se zlatým lemem, drobečková navigace, velká patička)
+   ===================================================================== */
+:root { --navy: #0b2545; --navy-2: #13315c; --blue: #1d5fa8; --blue-d: #154a85; --gold-acc: #c9a227; --bg: #f1f3f6; }
+* { font-family: "Public Sans", "Segoe UI", Arial, Helvetica, sans-serif !important; }
+h1, h2, .gov-foot-brand strong, header h1, header h1[style], .page-title h2, .hero-title h2 { font-family: "Merriweather", Georgia, "Times New Roman", serif !important; }
+.gov-wrap { max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; }
+
+/* Státní lišta */
+.gov-banner { background: #0a1a30; color: #dbe4f0; font-size: .8rem; }
+.gov-banner > .gov-wrap { display: flex; align-items: center; gap: .55rem; padding-top: .35rem; padding-bottom: .35rem; }
+.gov-flag { color: var(--gold-acc); font-size: .9rem; }
+.gov-how { background: none !important; border: 0 !important; color: #9cc3ff !important; text-decoration: underline; cursor: pointer; font-size: .8rem !important; padding: 0 !important; font-weight: 500 !important; }
+.gov-how-panel { background: #102641; border-top: 1px solid #1c3a63; }
+.gov-how-panel .gov-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; padding-top: 1rem; padding-bottom: 1rem; }
+.gov-how-item b { display: block; color: #fff; margin-bottom: .2rem; font-size: .88rem; }
+.gov-how-item span { color: #c9d6e6; font-size: .85rem; line-height: 1.45; }
+.gov-how-panel[hidden] { display: none !important; }
+
+/* Hlavička */
+header, header[style] { padding: 1.1rem max(1.5rem, calc((100% - 1200px) / 2 + 1.5rem)) !important; border-bottom: 0 !important; }
+header img { max-height: 78px !important; }
+.gov-state { color: var(--blue-d); font-size: .72rem; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; margin-bottom: .15rem; }
+header h1, header h1[style] { color: var(--navy) !important; font-size: 1.7rem !important; font-weight: 900 !important; text-transform: none !important; letter-spacing: 0 !important; }
+header p, header p[style] { color: #5a6577 !important; font-size: .9rem !important; font-style: italic; }
+header > div > span[style*="background"] { background: var(--navy) !important; letter-spacing: .6px !important; }
+header strong[style] { color: #b3261e !important; }
+
+/* Navigace */
+nav, nav[style] {
+    background: var(--navy) !important; border-bottom: 4px solid var(--gold-acc) !important;
+    padding: 0 max(1rem, calc((100% - 1200px) / 2 + 1rem)) !important; justify-content: flex-start !important;
+}
+nav a, nav a[style] { color: #fff !important; font-weight: 600 !important; padding: .95rem 1.05rem !important; border-bottom: 0 !important; margin-bottom: 0 !important; font-size: .95rem !important; }
+nav a:hover { background: var(--navy-2) !important; color: #fff !important; text-decoration: underline !important; }
+nav a.active, nav a[aria-current="page"] { background: #fff !important; color: var(--navy) !important; }
+
+/* Drobečková navigace */
+.gov-crumbs { background: #fff; border-bottom: 1px solid var(--line); font-size: .85rem; }
+.gov-crumbs .gov-wrap { padding-top: .6rem; padding-bottom: .6rem; display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+.gov-crumbs a { color: var(--blue) !important; }
+.gov-crumbs span { color: #8a94a3; }
+.gov-crumbs b { color: var(--ink); font-weight: 600; }
+
+/* Nadpisy */
+.page-title h2::after, .hero-title h2::after { background: var(--gold-acc) !important; height: 4px; width: 64px; }
+.page-title h2, .hero-title h2 { font-weight: 900 !important; }
+
+/* Úvodní stránka: velký pruh */
+.gov-home .main-container { padding-top: 0 !important; }
+.gov-home .hero-title {
+    position: relative; overflow: hidden; width: 100vw; margin: 0 0 2.5rem calc(50% - 50vw) !important; padding: 3.2rem max(1.5rem, calc((100vw - 1152px) / 2)) 3rem !important; box-sizing: border-box;
+    background: linear-gradient(120deg, #0b2545 0%, #13315c 55%, #1d5fa8 100%) !important; color: #fff;
+    border-bottom: 4px solid var(--gold-acc);
+}
+.gov-home .hero-title::before {
+    content: ""; position: absolute; right: max(2rem, calc((100vw - 1200px) / 2)); top: 50%; width: 260px; height: 260px; transform: translateY(-50%);
+    background: url("logo.png?v=2") center / contain no-repeat; opacity: .12;
+}
+.gov-home .hero-title h2 { color: #fff !important; font-size: 2.3rem !important; max-width: 720px; position: relative; }
+.gov-home .hero-title p { color: #d9e4f2 !important; font-size: 1.1rem !important; max-width: 640px; position: relative; }
+.gov-home .hero-title::after { content: "Tísňová linka 911  ·  Nonstop operační středisko"; position: relative; display: inline-block; margin-top: 1.3rem; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.3); color: #fff; padding: .45rem .9rem; font-weight: 700; font-size: .85rem; border-radius: 3px; }
+
+/* Karty */
+.card { border-top: 4px solid var(--navy) !important; }
+.card:hover { border-color: var(--navy) !important; border-top-color: var(--gold-acc) !important; }
+.card-header { border-bottom: 0 !important; }
+.card-header h3 { font-size: 1.15rem !important; }
+
+/* Patička */
+footer.gov-footer, footer.gov-footer[style] { padding: 0 !important; text-align: left !important; background: var(--navy) !important; border-top: 4px solid var(--gold-acc) !important; }
+.gov-foot-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 2rem; padding-top: 2.4rem; padding-bottom: 2rem; }
+.gov-foot-brand { display: flex; gap: 1rem; align-items: flex-start; }
+.gov-foot-brand img { width: 64px; height: auto; }
+.gov-foot-brand small { display: block; color: #9fb4cf !important; text-transform: uppercase; letter-spacing: 1.4px; font-size: .7rem; font-weight: 700; }
+.gov-foot-brand strong { display: block; color: #fff !important; font-size: 1.15rem; margin: .2rem 0; }
+.gov-foot-brand em { color: #c9a227 !important; font-size: .85rem; }
+footer.gov-footer h4 { color: #fff !important; font-size: .8rem; text-transform: uppercase; letter-spacing: 1.2px; margin: 0 0 .8rem; padding-bottom: .5rem; border-bottom: 1px solid #284a77; }
+footer.gov-footer a { display: block; color: #d3deec !important; text-decoration: none; padding: .22rem 0; font-size: .92rem; }
+footer.gov-footer a:hover { color: #fff !important; text-decoration: underline; }
+footer.gov-footer p { color: #d3deec !important; font-size: .88rem; line-height: 1.5; margin: 0; }
+footer.gov-footer .gov-911 { font-family: "Merriweather", Georgia, serif !important; font-size: 2.2rem !important; font-weight: 900; color: #fff !important; line-height: 1; margin-bottom: .4rem; }
+.gov-foot-bottom { background: #071629; font-size: .8rem; }
+.gov-foot-bottom .gov-wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding-top: .85rem; padding-bottom: .85rem; }
+.gov-foot-bottom span { color: #9fb4cf !important; }
+.gov-foot-bottom .gov-rp { font-style: italic; }
+
+@media (max-width: 860px) {
+    .gov-foot-grid { grid-template-columns: 1fr 1fr; }
+    .gov-how-panel .gov-wrap { grid-template-columns: 1fr; }
+    .gov-home .hero-title::before { display: none; }
+}
+@media (max-width: 560px) {
+    .gov-foot-grid { grid-template-columns: 1fr; }
+    header h1, header h1[style] { font-size: 1.3rem !important; }
+    .gov-home .hero-title h2 { font-size: 1.7rem !important; }
+}
