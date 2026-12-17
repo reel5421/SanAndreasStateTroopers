@@ -1,244 +1,100 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="cs">
 <head>
     <meta charset="UTF-8">
-    <link rel="icon" type="image/png" href="logo.png?v=2">
-    <link rel="apple-touch-icon" href="logo.png?v=2">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SAST — Kontakty & Vedení</title>
+    <link rel="icon" type="image/png" href="logo.png?v=2">
+    <link rel="apple-touch-icon" href="logo.png?v=2">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
+    <link rel="stylesheet" href="sast.css?v=1">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
-        body {
-            background-color: #07090e;
-            color: #e6edf3;
-            line-height: 1.6;
-        }
-
-        header {
-            background: linear-gradient(135deg, #050b14 0%, #0d1e38 100%); border-bottom: 3px solid #2563eb;
-            border-bottom: 3px solid #c59b27;
-            padding: 1.5rem 2rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            text-align: center;
-        }
-
-        .header-side {
-            flex: 1;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .header-side img {
-            max-height: 110px;
-            width: auto;
-            
-        }
-
-        .header-center {
-            flex: 2;
-        }
-
-        .header-center h1 {
-            color: #ffffff;
-            font-size: 2rem;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-        }
-
-        .header-center p {
-            color: #c59b27;
-            font-weight: 600;
-            margin-top: 0.3rem;
-            font-size: 0.95rem;
-        }
-
-        nav {
-            background-color: #161b22;
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 15px;
-            padding: 1rem;
-            border-bottom: 1px solid #30363d;
-        }
-
-        nav a {
-            color: #e6edf3;
-            text-decoration: none;
-            font-weight: bold;
-            padding: 0.5rem 1rem;
-            border-radius: 6px;
-            transition: background 0.3s, color 0.3s;
-            font-size: 0.95rem;
-        }
-
-        nav a:hover, nav a.active {
-            background-color: #21262d;
-            color: #c59b27;
-        }
-
-        .container {
-            max-width: 1000px;
-            margin: 2rem auto;
-            padding: 0 1rem;
-        }
-
-        .btn-back {
-            display: inline-block;
-            background-color: #21262d;
-            color: #e6edf3;
-            padding: 0.6rem 1.2rem;
-            border-radius: 6px;
-            text-decoration: none;
-            font-weight: bold;
-            margin-bottom: 1.5rem;
-            border: 1px solid #30363d;
-            transition: background 0.3s;
-        }
-
-        .btn-back:hover {
-            background-color: #30363d;
-            color: #c59b27;
-        }
-
-        .page-title {
-            text-align: center;
+.section-group {
             margin-bottom: 2.5rem;
         }
-
-        .page-title h2 {
-            color: #c59b27;
-            font-size: 2rem;
-        }
-
-        .page-title p {
-            color: #8b949e;
-            margin-top: 0.5rem;
-        }
-
-        .section-group {
-            margin-bottom: 2.5rem;
-        }
-
-        /* Grid pro 1 sloupec (vycentrovaný box) */
-        .grid-1 {
+.grid-1 {
             display: grid;
             grid-template-columns: 1fr;
             max-width: 450px;
             margin: 0 auto;
         }
-
-        /* Grid pro 2 sloupce vedle sebe */
-        .grid-2 {
+.grid-2 {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
             gap: 1.5rem;
         }
-
-        .leader-card {
-            background-color: #161b22;
-            border: 1px solid #30363d;
-            border-radius: 8px;
+.leader-card {
+            background-color: #ffffff;
+            border: 1px solid #d9dfe7;
+            border-radius: 4px;
             padding: 1.5rem;
             text-align: center;
         }
-
-        .leader-card.main-card {
-            border: 2px solid #c59b27;
+.leader-card.main-card {
+            border: 2px solid #b38b1d;
         }
-
-        .leader-card img {
+.leader-card img {
             width: 120px;
             height: 120px;
             object-fit: cover;
             border-radius: 50%;
-            border: 3px solid #c59b27;
+            border: 3px solid #b38b1d;
             margin-bottom: 1rem;
         }
-
-        .leader-role {
-            color: #c59b27;
+.leader-role {
+            color: #7a5c0b;
             font-size: 0.85rem;
             font-weight: bold;
             text-transform: uppercase;
             margin-bottom: 0.3rem;
         }
-
-        .leader-name {
-            color: #ffffff;
+.leader-name {
+            color: #16202e;
             font-size: 1.2rem;
             font-weight: bold;
             margin-bottom: 0.5rem;
         }
-
-        .leader-contact {
-            color: #8b949e;
+.leader-contact {
+            color: #5d6879;
             font-size: 0.9rem;
         }
-
-        .leader-contact span {
-            color: #58a6ff;
-        }
-
-        footer {
-            text-align: center;
-            padding: 2rem;
-            background-color: #0d1b2a;
-            color: #8b949e;
-            margin-top: 3rem;
-            border-top: 1px solid #30363d;
-        }
-
-        @media (max-width: 768px) {
-            header {
-                flex-direction: column;
-                gap: 1rem;
-            }
+.leader-contact span {
+            color: #1d4f91;
         }
     </style>
-    <link rel="stylesheet" href="site.css">
     <script src="sasp-embed.js?v=3"></script>
-    <script src="sasp-gate.js?v=3"></script>
+    <script src="sasp-gate.js?v=4"></script>
     <script src="config.js"></script>
     <script src="sasp-edit.js?v=1"></script>
-    <link rel="stylesheet" href="gov-theme.css?v=4">
-    <script src="gov-chrome.js?v=2"></script>
 </head>
 <body>
-    
-    </div>
-
-        <header style="background: #0d1117; border-bottom: 2px solid #1e3a8a; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; color: white;">
-        <div style="display: flex; align-items: center; gap: 1.2rem;">
-            <img src="logo.png?v=2" style="max-height: 65px; filter: drop-shadow(0px 2px 4px rgba(0,0,0,0.5));">
-            <div>
-                <h1 style="font-size: 1.6rem; margin: 0; color: #ffffff; letter-spacing: 1px; font-weight: 800; text-transform: uppercase;">San Andreas State Troopers</h1>
-                <p style="font-size: 0.9rem; margin: 0.2rem 0 0 0; color: #c59b27; font-weight: 600;">Oběť — Čest — Služba | Oficiální Portál</p>
-            </div>
-        </div>
-        <div style="display: flex; align-items: center; gap: 20px; font-weight: bold;">
-            <span style="color: #e2e8f0; font-size: 0.95rem;">Tísňová linka: <strong style="color: #3b82f6; font-size: 1.1rem;">📞 911</strong></span>
-            <span style="background: #1e3a8a; color: white; padding: 0.5rem 1rem; border-radius: 4px; font-size: 0.85rem; letter-spacing: 0.5px; border: 1px solid #3b82f6;">NONSTOP OPERAČNÍ STŘEDISKO</span>
-        </div>
+    <a class="skip" href="#obsah">Přeskočit na obsah</a>
+    <header class="site-header">
+        <a class="brand" href="index.html">
+            <img src="logo.png?v=2" alt="Odznak San Andreas State Troopers">
+            <span class="brand-text">
+                <span class="brand-state">State of San Andreas · Department of Public Safety</span>
+                <span class="brand-name">San Andreas State Troopers</span>
+                <span class="brand-motto">Oběť · Čest · Služba</span>
+            </span>
+        </a>
+        <div class="hdr-user"></div>
     </header>
-
-    <nav>
-        <a href="index.html">Úvod</a>
-        <a href="o-nas.html">O nás</a>
-        <a href="media.html">Media Relations</a>
-        <a href="divize.html">Divize</a>
-        <a href="vedeni.html">Vedení</a>
-        <a href="kontakty.html" class="active">Kontakty & Vedení</a>
+    <nav class="site-nav" aria-label="Hlavní navigace">
+        <div class="wrap">
+            <a href="index.html">Úvod</a>
+            <a href="o-nas.html">O nás</a>
+            <a href="divize.html">Divize</a>
+            <a href="vedeni.html">Vedení</a>
+            <a href="media.html">Media Relations</a>
+            <a href="kontakty.html" aria-current="page">Kontakty</a>
+            <a href="formalcomplaint.html">Podat stížnost</a>
+        </div>
     </nav>
+    <div class="crumbs"><div class="wrap"><a href="index.html">Úvod</a><span aria-hidden="true">/</span><span aria-current="page">Kontakty</span></div></div>
+    <span id="obsah"></span>
 
     <div class="container">
         <a href="index.html" class="btn-back">&larr; Zpět na hlavní stránku</a>
@@ -375,14 +231,35 @@
         </div>
     </div>
 
-    <footer>
-        <p>&copy; 2026 San Andreas State Troopers.</p>
+    <footer class="site-footer">
+        <div class="wrap foot-grid">
+            <div class="foot-brand">
+                <img src="logo.png?v=2" alt="">
+                <div>
+                    <small>State of San Andreas</small>
+                    <b>San Andreas State Troopers</b>
+                    <p>Státní policejní sbor pro dálnice, dopravu a venkovské oblasti státu San Andreas.</p>
+                </div>
+            </div>
+            <div>
+                <h4>O sboru</h4>
+                <ul><li><a href="o-nas.html">O nás</a></li><li><a href="historie.html">Historie</a></li><li><a href="vedeni.html">Vedení</a></li><li><a href="divize.html">Divize</a></li></ul>
+            </div>
+            <div>
+                <h4>Pro veřejnost</h4>
+                <ul><li><a href="kontakty.html">Kontakty</a></li><li><a href="formalcomplaint.html">Podání stížnosti</a></li><li><a href="media.html">Media Relations</a></li><li><a href="galerie.html">Fotogalerie</a></li></ul>
+            </div>
+            <div>
+                <h4>Pro příslušníky</h4>
+                <ul><li><a href="interni.html">Interní systém</a></li><li><a href="sop.html">Předpisy a SOP</a></li><li><a href="personelroster.html">Roster</a></li><li><a href="patrol.html">Zápis patroly</a></li></ul>
+            </div>
+        </div>
+        <div class="foot-legal">
+            <div class="wrap">
+                <span>© 2026 State of San Andreas · San Andreas State Troopers</span>
+                <span>Fiktivní sbor herního (RP) serveru, bez vazby na skutečné úřady.</span>
+            </div>
+        </div>
     </footer>
-
 </body>
 </html>
-
-
-
-
-

@@ -1,227 +1,95 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="cs">
 <head>
     <meta charset="UTF-8">
-    <link rel="icon" type="image/png" href="logo.png?v=2">
-    <link rel="apple-touch-icon" href="logo.png?v=2">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SAST — O nás</title>
+    <link rel="icon" type="image/png" href="logo.png?v=2">
+    <link rel="apple-touch-icon" href="logo.png?v=2">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
+    <link rel="stylesheet" href="sast.css?v=1">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
-        body {
-            background-color: #07090e;
-            color: #e6edf3;
-            line-height: 1.6;
-        }
-
-        header {
-            background: linear-gradient(135deg, #050b14 0%, #0d1e38 100%); border-bottom: 3px solid #2563eb;
-            border-bottom: 3px solid #c59b27;
-            padding: 1.5rem 2rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            text-align: center;
-        }
-
-        .header-side {
-            flex: 1;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .header-side img {
-            max-height: 110px;
-            width: auto;
-            
-        }
-
-        .header-center {
-            flex: 2;
-        }
-
-        .header-center h1 {
-            color: #ffffff;
-            font-size: 2rem;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-        }
-
-        .header-center p {
-            color: #c59b27;
-            font-weight: 600;
-            margin-top: 0.3rem;
-            font-size: 0.95rem;
-        }
-
-        nav {
-            background-color: #161b22;
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 15px;
-            padding: 1rem;
-            border-bottom: 1px solid #30363d;
-        }
-
-        nav a {
-            color: #e6edf3;
-            text-decoration: none;
-            font-weight: bold;
-            padding: 0.5rem 1rem;
-            border-radius: 6px;
-            transition: background 0.3s, color 0.3s;
-            font-size: 0.95rem;
-        }
-
-        nav a:hover, nav a.active {
-            background-color: #21262d;
-            color: #c59b27;
-        }
-
-        .container {
-            max-width: 1000px;
-            margin: 2rem auto;
-            padding: 0 1rem;
-        }
-
-        .page-title {
-            text-align: center;
-            margin-bottom: 2rem;
-        }
-
-        .page-title h2 {
-            color: #c59b27;
-            font-size: 2rem;
-        }
-
-        .division-card {
-            background-color: #161b22;
-            border: 1px solid #30363d;
-            border-left: 5px solid #2563eb;
-            border-radius: 8px;
+.division-card {
+            background-color: #ffffff;
+            border: 1px solid #d9dfe7;
+            border-left: 5px solid #24609f;
+            border-radius: 4px;
             padding: 1.5rem;
             margin-bottom: 1.5rem;
             transition: transform 0.2s, border-color 0.2s;
         }
-
-        .division-card:hover {
+.division-card:hover {
             transform: translateY(-2px);
-            border-left-color: #3b82f6;
+            border-left-color: #24609f;
         }
-
-        .division-card h3 {
-            color: #58a6ff;
+.division-card h3 {
+            color: #1d4f91;
             margin-bottom: 0.5rem;
             font-size: 1.4rem;
         }
-
-        .division-card p {
-            color: #8b949e;
+.division-card p {
+            color: #5d6879;
         }
-
-        .btn-back {
-            display: inline-block;
-            background-color: #21262d;
-            color: #e6edf3;
-            padding: 0.6rem 1.2rem;
-            border-radius: 6px;
-            text-decoration: none;
-            font-weight: bold;
-            margin-bottom: 1.5rem;
-            border: 1px solid #30363d;
-            transition: background 0.3s;
-        }
-
-        .btn-back:hover {
-            background-color: #30363d;
-            color: #c59b27;
-        }
-
-        footer {
-            text-align: center;
-            padding: 2rem;
-            background-color: #0d1b2a;
-            color: #8b949e;
-            margin-top: 3rem;
-            border-top: 1px solid #30363d;
-        }
-
-        @media (max-width: 768px) {
-            header {
-                flex-direction: column;
-                gap: 1rem;
-            }
-        }
+.about-hero { display: grid; grid-template-columns: auto 1fr; gap: 2rem; align-items: center; margin-bottom: 2rem; }
+.about-hero img { width: 150px; height: auto; filter: drop-shadow(0 10px 22px rgba(16, 24, 40, 0.12)); }
+.about-hero h2 { font-size: 2rem; color: #16202e; text-transform: uppercase; letter-spacing: 2px; }
+.about-hero .tagline { color: #7a5c0b; letter-spacing: 3px; text-transform: uppercase; font-size: .8rem; font-weight: 700; margin-top: .4rem; }
+.about-hero p { color: #5d6879; margin-top: .8rem; line-height: 1.7; }
+.about-section { margin-bottom: 1.6rem; }
+.about-section h3 { display: flex; align-items: center; gap: .6rem; }
+.about-section h3 .num { color: #7a5c0b; font-weight: 800; font-size: .85rem; letter-spacing: 1px; }
+.about-section p { line-height: 1.75; margin-top: .7rem; }
+.commit-list { list-style: none; margin-top: 1rem; display: grid; gap: .6rem; }
+.commit-list li { background: #f8f9fb; border: 1px solid #d9dfe7; border-left: 4px solid #b38b1d; border-radius: 4px; padding: .8rem 1rem; color: #16202e; line-height: 1.55; }
+.commit-list li strong { color: #16202e; }
+.grid-cards { display: grid; grid-template-columns: repeat(auto-fit,minmax(230px,1fr)); gap: .9rem; margin-top: 1rem; }
+.mini-card { background: #f8f9fb; border: 1px solid #d9dfe7; border-radius: 4px; padding: 1rem 1.1rem; }
+.mini-card h4 { color: #7a5c0b; font-size: .9rem; letter-spacing: 1px; text-transform: uppercase; margin-bottom: .4rem; }
+.mini-card p { color: #5d6879; font-size: .9rem; line-height: 1.55; margin: 0; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit,minmax(150px,1fr)); gap: .9rem; margin-top: 1rem; }
+.fact { text-align: center; padding: 1rem; border: 1px solid #d9dfe7; border-radius: 4px; background: #f8f9fb; }
+.fact b { display: block; font-size: 1.7rem; color: #7a5c0b; font-family: Georgia,serif; }
+.fact span { color: #5d6879; font-size: .78rem; letter-spacing: 1px; text-transform: uppercase; }
+.about-links { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.2rem; }
+.about-links a { padding: .65rem 1.3rem; border: 1px solid rgba(197,155,39,.55); border-radius: 4px; color: #7a5c0b; text-decoration: none; font-weight: 700; font-size: .88rem; background: rgba(179, 139, 29, 0.08); transition: background .18s,color .18s; }
+.about-links a:hover { background: #b38b1d; color: #0b0e14; }
+@media (max-width:640px) {
+.about-hero { grid-template-columns: 1fr; text-align: center; justify-items: center; }
+}
     </style>
-    <link rel="stylesheet" href="site.css">
     <script src="sasp-embed.js?v=3"></script>
-    <script src="sasp-gate.js?v=3"></script>
+    <script src="sasp-gate.js?v=4"></script>
     <script src="config.js"></script>
     <script src="sasp-edit.js?v=1"></script>
-<style>
-        .about-hero { display:grid; grid-template-columns:auto 1fr; gap:2rem; align-items:center; margin-bottom:2rem; }
-        .about-hero img { width:150px; height:auto; filter:drop-shadow(0 10px 22px rgba(0,0,0,.6)); }
-        .about-hero h2 { font-size:2rem; color:#fff; text-transform:uppercase; letter-spacing:2px; }
-        .about-hero .tagline { color:#e3bd4f; letter-spacing:3px; text-transform:uppercase; font-size:.8rem; font-weight:700; margin-top:.4rem; }
-        .about-hero p { color:#8b98a9; margin-top:.8rem; line-height:1.7; }
-        .about-section { margin-bottom:1.6rem; }
-        .about-section h3 { display:flex; align-items:center; gap:.6rem; }
-        .about-section h3 .num { color:#c59b27; font-weight:800; font-size:.85rem; letter-spacing:1px; }
-        .about-section p { line-height:1.75; margin-top:.7rem; }
-        .commit-list { list-style:none; margin-top:1rem; display:grid; gap:.6rem; }
-        .commit-list li { background:rgba(8,12,19,.8); border:1px solid #1f2a3b; border-left:4px solid #c59b27; border-radius:10px; padding:.8rem 1rem; color:#cbd5e1; line-height:1.55; }
-        .commit-list li strong { color:#fff; }
-        .grid-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:.9rem; margin-top:1rem; }
-        .mini-card { background:rgba(8,12,19,.8); border:1px solid #1f2a3b; border-radius:12px; padding:1rem 1.1rem; }
-        .mini-card h4 { color:#e3bd4f; font-size:.9rem; letter-spacing:1px; text-transform:uppercase; margin-bottom:.4rem; }
-        .mini-card p { color:#9aa7b8; font-size:.9rem; line-height:1.55; margin:0; }
-        .facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:.9rem; margin-top:1rem; }
-        .fact { text-align:center; padding:1rem; border:1px solid #1f2a3b; border-radius:12px; background:rgba(8,12,19,.8); }
-        .fact b { display:block; font-size:1.7rem; color:#e3bd4f; font-family:Georgia,serif; }
-        .fact span { color:#8b98a9; font-size:.78rem; letter-spacing:1px; text-transform:uppercase; }
-        .about-links { display:flex; flex-wrap:wrap; gap:.8rem; margin-top:1.2rem; }
-        .about-links a { padding:.65rem 1.3rem; border:1px solid rgba(197,155,39,.55); border-radius:10px; color:#e3bd4f; text-decoration:none; font-weight:700; font-size:.88rem; background:rgba(197,155,39,.08); transition:background .18s,color .18s; }
-        .about-links a:hover { background:#c59b27; color:#0b0e14; }
-        @media (max-width:640px) { .about-hero { grid-template-columns:1fr; text-align:center; justify-items:center; } }
-    </style>
-    <link rel="stylesheet" href="gov-theme.css?v=4">
-    <script src="gov-chrome.js?v=2"></script>
 </head>
 <body>
-    
-    </div>
-
-        <header style="background: #0d1117; border-bottom: 2px solid #1e3a8a; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; color: white;">
-        <div style="display: flex; align-items: center; gap: 1.2rem;">
-            <img src="logo.png?v=2" style="max-height: 65px; filter: drop-shadow(0px 2px 4px rgba(0,0,0,0.5));">
-            <div>
-                <h1 style="font-size: 1.6rem; margin: 0; color: #ffffff; letter-spacing: 1px; font-weight: 800; text-transform: uppercase;">San Andreas State Troopers</h1>
-                <p style="font-size: 0.9rem; margin: 0.2rem 0 0 0; color: #c59b27; font-weight: 600;">Oběť — Čest — Služba | Oficiální Portál</p>
-            </div>
-        </div>
-        <div style="display: flex; align-items: center; gap: 20px; font-weight: bold;">
-            <span style="color: #e2e8f0; font-size: 0.95rem;">Tísňová linka: <strong style="color: #3b82f6; font-size: 1.1rem;">📞 911</strong></span>
-            <span style="background: #1e3a8a; color: white; padding: 0.5rem 1rem; border-radius: 4px; font-size: 0.85rem; letter-spacing: 0.5px; border: 1px solid #3b82f6;">NONSTOP OPERAČNÍ STŘEDISKO</span>
-        </div>
+    <a class="skip" href="#obsah">Přeskočit na obsah</a>
+    <header class="site-header">
+        <a class="brand" href="index.html">
+            <img src="logo.png?v=2" alt="Odznak San Andreas State Troopers">
+            <span class="brand-text">
+                <span class="brand-state">State of San Andreas · Department of Public Safety</span>
+                <span class="brand-name">San Andreas State Troopers</span>
+                <span class="brand-motto">Oběť · Čest · Služba</span>
+            </span>
+        </a>
+        <div class="hdr-user"></div>
     </header>
-
-    <nav>
-        <a href="index.html">Úvod</a>
-        <a href="o-nas.html" class="active">O nás</a>
-        <a href="historie.html">Historie</a>
-        <a href="galerie.html">Galerie</a>
-        <a href="divize.html">Divize</a>
-        <a href="vedeni.html">Vedení</a>
-        <a href="formalcomplaint.html">Stížnosti</a>
+    <nav class="site-nav" aria-label="Hlavní navigace">
+        <div class="wrap">
+            <a href="index.html">Úvod</a>
+            <a href="o-nas.html" aria-current="page">O nás</a>
+            <a href="divize.html">Divize</a>
+            <a href="vedeni.html">Vedení</a>
+            <a href="media.html">Media Relations</a>
+            <a href="kontakty.html">Kontakty</a>
+            <a href="formalcomplaint.html">Podat stížnost</a>
+        </div>
     </nav>
+    <div class="crumbs"><div class="wrap"><a href="index.html">Úvod</a><span aria-hidden="true">/</span><span aria-current="page">O nás</span></div></div>
+    <span id="obsah"></span>
 
     <div class="container">
         <a href="index.html" class="btn-back">&larr; Zpět na hlavní stránku</a>
@@ -238,7 +106,7 @@
         <div class="division-card about-section">
             <h3><span class="num">01</span> Účel sboru</h3>
             <p>SAST vznikl proto, aby na území celého státu zajišťoval jednotné vymáhání práva a bezpečnost silničního provozu. Naším hlavním cílem je <strong>bezpečný, plynulý a efektivní pohyb lidí a zboží</strong> po státních silnicích a dálnicích, snižování počtu nehod a ochrana životů a majetku. Naši příslušníci působí tam, kde je potřeba: na dálnicích, ve městech i na venkově, na vodě i ve vzduchu.</p>
-            <p>Vývoj sboru od prvních regionálních hlídek v roce 1878 až po dnešek najdete na stránce <a href="historie.html" style="color:#e3bd4f;">Historie sboru</a>.</p>
+            <p>Vývoj sboru od prvních regionálních hlídek v roce 1878 až po dnešek najdete na stránce <a href="historie.html" style="color: #7a5c0b;">Historie sboru</a>.</p>
         </div>
 
         <div class="division-card about-section">
@@ -312,15 +180,35 @@
 
     </div>
 
-    <footer>
-        <p>&copy; 2026 San Andreas State Troopers.</p>
+    <footer class="site-footer">
+        <div class="wrap foot-grid">
+            <div class="foot-brand">
+                <img src="logo.png?v=2" alt="">
+                <div>
+                    <small>State of San Andreas</small>
+                    <b>San Andreas State Troopers</b>
+                    <p>Státní policejní sbor pro dálnice, dopravu a venkovské oblasti státu San Andreas.</p>
+                </div>
+            </div>
+            <div>
+                <h4>O sboru</h4>
+                <ul><li><a href="o-nas.html">O nás</a></li><li><a href="historie.html">Historie</a></li><li><a href="vedeni.html">Vedení</a></li><li><a href="divize.html">Divize</a></li></ul>
+            </div>
+            <div>
+                <h4>Pro veřejnost</h4>
+                <ul><li><a href="kontakty.html">Kontakty</a></li><li><a href="formalcomplaint.html">Podání stížnosti</a></li><li><a href="media.html">Media Relations</a></li><li><a href="galerie.html">Fotogalerie</a></li></ul>
+            </div>
+            <div>
+                <h4>Pro příslušníky</h4>
+                <ul><li><a href="interni.html">Interní systém</a></li><li><a href="sop.html">Předpisy a SOP</a></li><li><a href="personelroster.html">Roster</a></li><li><a href="patrol.html">Zápis patroly</a></li></ul>
+            </div>
+        </div>
+        <div class="foot-legal">
+            <div class="wrap">
+                <span>© 2026 State of San Andreas · San Andreas State Troopers</span>
+                <span>Fiktivní sbor herního (RP) serveru, bez vazby na skutečné úřady.</span>
+            </div>
+        </div>
     </footer>
-
 </body>
 </html>
-
-
-
-
-
-

@@ -1,21 +1,9 @@
 /* SASP — oficiální vzhled formulářů (patrol, booking, trafficincident, formalcomplaint) */
 :root {
-    --navy: #14213d; --navy-2: #1e3a8a; --gold: #c59b27; --gold-2: #e3bd4f;
+    --navy: #0a1f3c; --navy-2: #1e3a8a; --gold: #c59b27; --gold-2: #e3bd4f;
     --paper: #f6f4ee; --paper-line: #c9c3b0; --ink: #172033; --ink-muted: #5b6577;
 }
 
-body {
-    background:
-        radial-gradient(900px 420px at 50% -120px, rgba(30, 58, 138, .35), transparent 70%),
-        #07090e !important;
-    background-attachment: fixed !important;
-}
-nav { background: rgba(13, 17, 23, .92) !important; border-bottom: 1px solid #1f2a3b !important; }
-nav a { border-radius: 8px !important; }
-nav a:hover, nav a.active { background: rgba(197, 155, 39, .1) !important; color: var(--gold) !important; }
-footer { background: #0a0f18 !important; border-top: 1px solid #1f2a3b !important; }
-.btn-back { background: rgba(255,255,255,.03) !important; border: 1px solid #1f2a3b !important; border-radius: 9px !important; color: #e6edf3 !important; }
-.btn-back:hover { border-color: var(--gold) !important; color: var(--gold) !important; }
 
 /* Titulky mimo dokument nahrazuje hlavička formuláře */
 .form-title, .page-title { display: none !important; }
@@ -28,7 +16,7 @@ footer { background: #0a0f18 !important; border-top: 1px solid #1f2a3b !importan
     border: 1px solid var(--paper-line) !important;
     border-radius: 4px !important;
     padding: 0 !important;
-    box-shadow: 0 28px 70px rgba(0, 0, 0, .6), 0 0 0 6px rgba(255, 255, 255, .03);
+    box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
     overflow: hidden;
     counter-reset: sekce;
 }

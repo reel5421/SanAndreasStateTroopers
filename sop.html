@@ -1,287 +1,138 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="cs">
 <head>
     <meta charset="UTF-8">
-    <link rel="icon" type="image/png" href="logo.png?v=2">
-    <link rel="apple-touch-icon" href="logo.png?v=2">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SAST — Standard Operating Procedure (SOP)</title>
+    <link rel="icon" type="image/png" href="logo.png?v=2">
+    <link rel="apple-touch-icon" href="logo.png?v=2">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
+    <link rel="stylesheet" href="sast.css?v=1">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
-        body {
-            background-color: #07090e;
-            color: #e6edf3;
-            line-height: 1.6;
-        }
-
-        header {
-            background: linear-gradient(135deg, #050b14 0%, #0d1e38 100%); border-bottom: 3px solid #2563eb;
-            border-bottom: 3px solid #c59b27;
-            padding: 1.5rem 2rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            text-align: center;
-        }
-
-        .header-side {
-            flex: 1;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .header-side img {
-            max-height: 110px;
-            width: auto;
-            
-        }
-
-        .header-center {
-            flex: 2;
-        }
-
-        .header-center h1 {
-            color: #ffffff;
-            font-size: 2rem;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-        }
-
-        .header-center p {
-            color: #c59b27;
-            font-weight: 600;
-            margin-top: 0.3rem;
-            font-size: 0.95rem;
-        }
-
-        nav {
-            background-color: #161b22;
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 15px;
-            padding: 1rem;
-            border-bottom: 1px solid #30363d;
-        }
-
-        nav a {
-            color: #e6edf3;
-            text-decoration: none;
-            font-weight: bold;
-            padding: 0.5rem 1rem;
-            border-radius: 6px;
-            transition: background 0.3s, color 0.3s;
-            font-size: 0.95rem;
-        }
-
-        nav a:hover, nav a.active {
-            background-color: #21262d;
-            color: #c59b27;
-        }
-
-        .container {
-            max-width: 1000px;
-            margin: 2rem auto;
-            padding: 0 1rem;
-        }
-
-        .btn-back {
-            display: inline-block;
-            background-color: #21262d;
-            color: #e6edf3;
-            padding: 0.6rem 1.2rem;
-            border-radius: 6px;
-            text-decoration: none;
-            font-weight: bold;
-            margin-bottom: 1.5rem;
-            border: 1px solid #30363d;
-            transition: background 0.3s;
-        }
-
-        .btn-back:hover {
-            background-color: #30363d;
-            color: #c59b27;
-        }
-
-        .page-title {
-            text-align: center;
-            margin-bottom: 2.5rem;
-        }
-
-        .page-title h2 {
-            color: #c59b27;
-            font-size: 2.2rem;
-            text-transform: uppercase;
-        }
-
-        .page-title p {
-            color: #8b949e;
-            margin-top: 0.5rem;
-            font-size: 1.05rem;
-        }
-
-        .sop-card {
-            background-color: #161b22;
-            border: 1px solid #30363d;
-            border-radius: 8px;
+.sop-card {
+            background-color: #ffffff;
+            border: 1px solid #d9dfe7;
+            border-radius: 4px;
             padding: 2rem;
             margin-bottom: 2rem;
         }
-
-        .sop-card h3 {
-            color: #58a6ff;
+.sop-card h3 {
+            color: #1d4f91;
             font-size: 1.4rem;
-            border-bottom: 1px solid #30363d;
+            border-bottom: 1px solid #d9dfe7;
             padding-bottom: 0.6rem;
             margin-bottom: 1.2rem;
         }
-
-        .sop-card h4 {
-            color: #c59b27;
+.sop-card h4 {
+            color: #7a5c0b;
             font-size: 1.1rem;
             margin-top: 1.2rem;
             margin-bottom: 0.5rem;
         }
-
-        .sop-card ul, .sop-card ol {
+.sop-card ul, .sop-card ol {
             padding-left: 1.5rem;
             margin-bottom: 1rem;
         }
-
-        .sop-card li {
+.sop-card li {
             margin-bottom: 0.5rem;
-            color: #e6edf3;
+            color: #16202e;
         }
-
-        .highlight-box {
-            background-color: #0d1b2a;
-            border-left: 4px solid #c59b27;
+.highlight-box {
+            background-color: #ffffff;
+            border-left: 4px solid #b38b1d;
             padding: 1rem;
             border-radius: 4px;
             margin: 1rem 0;
-            color: #8b949e;
+            color: #5d6879;
         }
-
-        .alert-box {
+.alert-box {
             background-color: rgba(248, 81, 73, 0.1);
-            border-left: 4px solid #f85149;
+            border-left: 4px solid #d9534f;
             padding: 1rem;
             border-radius: 4px;
             margin: 1rem 0;
-            color: #ff7b72;
+            color: #b42318;
         }
-
-        .code-grid {
+.code-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
             gap: 1rem;
             margin-top: 1rem;
         }
-
-        .code-item {
-            background-color: #07090e;
-            border: 1px solid #30363d;
+.code-item {
+            background-color: #f3f5f8;
+            border: 1px solid #d9dfe7;
             padding: 0.8rem 1rem;
             border-radius: 6px;
         }
-
-        .code-item strong {
-            color: #c59b27;
+.code-item strong {
+            color: #7a5c0b;
         }
-
-        .law-item {
-            background-color: #07090e;
-            border: 1px solid #30363d;
+.law-item {
+            background-color: #f3f5f8;
+            border: 1px solid #d9dfe7;
             padding: 0.8rem 1rem;
             border-radius: 6px;
             margin-bottom: 0.8rem;
         }
-
-        .law-item strong {
-            color: #58a6ff;
+.law-item strong {
+            color: #1d4f91;
         }
-
-        .law-price {
-            color: #3fb950;
+.law-price {
+            color: #166534;
             font-weight: bold;
         }
-
-        footer {
-            text-align: center;
-            padding: 2rem;
-            background-color: #0d1b2a;
-            color: #8b949e;
-            margin-top: 3rem;
-            border-top: 1px solid #30363d;
-        }
-
-        @media (max-width: 768px) {
-            header {
-                flex-direction: column;
-                gap: 1rem;
-            }
-        }
+.doc-meta { display: grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap: .8rem; margin-bottom: 2rem; }
+.doc-meta div { background: #f8f9fb; border: 1px solid #d9dfe7; border-radius: 4px; padding: .8rem 1rem; font-size: .9rem; color: #5d6879; }
+.doc-meta strong { display: block; color: #7a5c0b; font-size: .72rem; letter-spacing: 1px; text-transform: uppercase; margin-bottom: .2rem; }
+.toc { display: grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap: .6rem; margin-top: 1rem; }
+.toc a { display: flex; gap: .7rem; align-items: center; padding: .7rem 1rem; background: #f8f9fb; border: 1px solid #d9dfe7; border-radius: 4px; color: #16202e; text-decoration: none; font-weight: 600; font-size: .92rem; transition: border-color .18s,color .18s; }
+.toc a:hover { border-color: #b38b1d; color: #7a5c0b; }
+.toc a span { color: #7a5c0b; font-weight: 800; min-width: 2rem; }
+.chapter-no { display: inline-block; background: linear-gradient(135deg,#b38b1d,#b38b1d); color: #0b0e14; font-weight: 800; font-size: .75rem; letter-spacing: 1px; padding: .2rem .6rem; border-radius: 6px; margin-right: .6rem; vertical-align: middle; }
+.sec { margin-top: 1.6rem; padding-top: 1.2rem; border-top: 1px dashed #d9dfe7; }
+.sec:first-of-type { border-top: none; padding-top: 0; margin-top: 1rem; }
+.sec-id { color: #7a5c0b; font-weight: 800; margin-right: .4rem; }
+.sec h4 { margin-top: 0 !important; }
+.tag { display: inline-block; font-size: .68rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; padding: .12rem .5rem; border-radius: 5px; margin-right: .4rem; background: #1e3a8a; color: #fff; vertical-align: middle; }
+.tag.proc { background: #e8f5ec; }
+.rank-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: .92rem; }
+.rank-table th, .rank-table td { padding: .55rem .8rem; text-align: left; border-bottom: 1px solid #d9dfe7; }
+.rank-table th { color: #7a5c0b; font-size: .74rem; letter-spacing: 1px; text-transform: uppercase; background: #f8f9fb; }
     </style>
-    <style>
-        .doc-meta { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:.8rem; margin-bottom:2rem; }
-        .doc-meta div { background:rgba(8,12,19,.8); border:1px solid #1f2a3b; border-radius:10px; padding:.8rem 1rem; font-size:.9rem; color:#8b98a9; }
-        .doc-meta strong { display:block; color:#e3bd4f; font-size:.72rem; letter-spacing:1px; text-transform:uppercase; margin-bottom:.2rem; }
-        .toc { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:.6rem; margin-top:1rem; }
-        .toc a { display:flex; gap:.7rem; align-items:center; padding:.7rem 1rem; background:rgba(8,12,19,.8); border:1px solid #1f2a3b; border-radius:10px; color:#e6edf3; text-decoration:none; font-weight:600; font-size:.92rem; transition:border-color .18s,color .18s; }
-        .toc a:hover { border-color:#c59b27; color:#e3bd4f; }
-        .toc a span { color:#c59b27; font-weight:800; min-width:2rem; }
-        .chapter-no { display:inline-block; background:linear-gradient(135deg,#e3bd4f,#c59b27); color:#0b0e14; font-weight:800; font-size:.75rem; letter-spacing:1px; padding:.2rem .6rem; border-radius:6px; margin-right:.6rem; vertical-align:middle; }
-        .sec { margin-top:1.6rem; padding-top:1.2rem; border-top:1px dashed #1f2a3b; }
-        .sec:first-of-type { border-top:none; padding-top:0; margin-top:1rem; }
-        .sec-id { color:#c59b27; font-weight:800; margin-right:.4rem; }
-        .sec h4 { margin-top:0 !important; }
-        .tag { display:inline-block; font-size:.68rem; font-weight:800; letter-spacing:1px; text-transform:uppercase; padding:.12rem .5rem; border-radius:5px; margin-right:.4rem; background:#1e3a8a; color:#fff; vertical-align:middle; }
-        .tag.proc { background:#14532d; }
-        .rank-table { width:100%; border-collapse:collapse; margin:1rem 0; font-size:.92rem; }
-        .rank-table th, .rank-table td { padding:.55rem .8rem; text-align:left; border-bottom:1px solid #1f2a3b; }
-        .rank-table th { color:#e3bd4f; font-size:.74rem; letter-spacing:1px; text-transform:uppercase; background:#0b1322; }
-    </style>
-    <link rel="stylesheet" href="site.css">
     <script src="sasp-embed.js?v=3"></script>
-    <script src="sasp-gate.js?v=3"></script>
+    <script src="sasp-gate.js?v=4"></script>
     <script src="config.js"></script>
     <script src="sasp-edit.js?v=1"></script>
-    <link rel="stylesheet" href="gov-theme.css?v=4">
-    <script src="gov-chrome.js?v=2"></script>
 </head>
 <body>
-    
-    </div>
-
-        <header style="background: #0d1117; border-bottom: 2px solid #1e3a8a; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; color: white;">
-        <div style="display: flex; align-items: center; gap: 1.2rem;">
-            <img src="logo.png?v=2" style="max-height: 65px; filter: drop-shadow(0px 2px 4px rgba(0,0,0,0.5));">
-            <div>
-                <h1 style="font-size: 1.6rem; margin: 0; color: #ffffff; letter-spacing: 1px; font-weight: 800; text-transform: uppercase;">San Andreas State Troopers</h1>
-                <p style="font-size: 0.9rem; margin: 0.2rem 0 0 0; color: #c59b27; font-weight: 600;">Oběť — Čest — Služba | Oficiální Portál</p>
-            </div>
-        </div>
-        <div style="display: flex; align-items: center; gap: 20px; font-weight: bold;">
-            <span style="color: #e2e8f0; font-size: 0.95rem;">Tísňová linka: <strong style="color: #3b82f6; font-size: 1.1rem;">📞 911</strong></span>
-            <span style="background: #1e3a8a; color: white; padding: 0.5rem 1rem; border-radius: 4px; font-size: 0.85rem; letter-spacing: 0.5px; border: 1px solid #3b82f6;">NONSTOP OPERAČNÍ STŘEDISKO</span>
-        </div>
+    <a class="skip" href="#obsah">Přeskočit na obsah</a>
+    <header class="site-header">
+        <a class="brand" href="index.html">
+            <img src="logo.png?v=2" alt="Odznak San Andreas State Troopers">
+            <span class="brand-text">
+                <span class="brand-state">State of San Andreas · Department of Public Safety</span>
+                <span class="brand-name">San Andreas State Troopers</span>
+                <span class="brand-motto">Oběť · Čest · Služba</span>
+            </span>
+        </a>
+        <div class="hdr-user"></div>
     </header>
-
-    <nav>
-        <a href="index.html">Úvod</a>
-        <a href="o-nas.html">O nás</a>
-        <a href="media.html">Media Relations</a>
-        <a href="divize.html">Divize</a>
-        <a href="vedeni.html">Vedení</a>
-        <a href="kontakty.html">Kontakty</a>
+    <nav class="site-nav" aria-label="Hlavní navigace">
+        <div class="wrap">
+            <a href="index.html">Úvod</a>
+            <a href="o-nas.html">O nás</a>
+            <a href="divize.html">Divize</a>
+            <a href="vedeni.html">Vedení</a>
+            <a href="media.html">Media Relations</a>
+            <a href="kontakty.html">Kontakty</a>
+            <a href="formalcomplaint.html">Podat stížnost</a>
+        </div>
     </nav>
+    <div class="crumbs"><div class="wrap"><a href="index.html">Úvod</a><span aria-hidden="true">/</span><a href="interni.html">Interní systém</a><span aria-hidden="true">/</span><span aria-current="page">Předpisy a SOP</span></div></div>
+    <span id="obsah"></span>
 
     <div class="container">
         <a href="interni.html" class="btn-back">&larr; Zpět do interního systému</a>
@@ -373,7 +224,7 @@
             </div>
             <div class="sec">
                 <h4><span class="sec-id">2.2</span>Tabulka kódů</h4>
-                <h4 style="margin-top:0;">10-kódy</h4>
+                <h4 style="margin-top: 0;">10-kódy</h4>
                 <div class="code-grid">
                     <div class="code-item"><strong>10-0:</strong> Ztracen vizuál</div>
                     <div class="code-item"><strong>10-1:</strong> Změna frekvence</div>
@@ -433,7 +284,7 @@
                     <div class="code-item"><strong>10-95:</strong> Zajištění suspecta</div>
                     <div class="code-item"><strong>10-97:</strong> Na cestě XXXX</div>
                     <div class="code-item"><strong>10-98:</strong> Pokračování v patrole</div>
-                    <div class="code-item" style="border-color: #f85149;"><strong style="color: #f85149;">10-99:</strong> Panic button</div>
+                    <div class="code-item" style="border-color: #d9534f;"><strong style="color: #b42318;">10-99:</strong> Panic button</div>
                 </div>
                 <h4>Kódy (Kód) — způsob jízdy a situace</h4>
                 <div class="code-grid">
@@ -523,10 +374,10 @@
                     <li>Každý Trooper posoudí situaci samostatně na základě vlastního uvážení a vyhodnocení aktuálního rizika.</li>
                 </ul>
                 <div class="alert-box">
-                    <strong>⚠️ Osobní odpovědnost:</strong> Trooper, který se rozhodne PIT manévr provést, nese plnou služební i právní odpovědnost za případné následky (např. škoda způsobená civilistům, zničení služebního auta, nepřiměřené ohrožení na životě). Při neuváženém použití čelí vnitřnímu vyšetřování a interním trestům.
+                    <strong>Osobní odpovědnost:</strong> Trooper, který se rozhodne PIT manévr provést, nese plnou služební i právní odpovědnost za případné následky (např. škoda způsobená civilistům, zničení služebního auta, nepřiměřené ohrožení na životě). Při neuváženém použití čelí vnitřnímu vyšetřování a interním trestům.
                 </div>
                 <div class="highlight-box">
-                    <strong>🚫 Striktní zákaz:</strong> Je přísně zakázáno provádět PIT manévr na motocykly a čtyřkolky!
+                    <strong>Striktní zákaz:</strong> Je přísně zakázáno provádět PIT manévr na motocykly a čtyřkolky!
                 </div>
             </div>
         </div>
@@ -550,7 +401,7 @@
             <div class="sec">
                 <h4><span class="sec-id">5.3</span>Práva Miranda</h4>
                 <p>Před jakýmkoliv formálním výslechem nebo eskortou do cely je nutné podezřelému přečíst práva:</p>
-                <div class="highlight-box" style="border-left-color: #58a6ff; font-style: italic; font-size: 1.05rem; color: #ffffff;">
+                <div class="highlight-box" style="border-left-color: #24609f; font-style: italic; font-size: 1.05rem; color: #16202e;">
                     "Máte právo nevypovídat. Cokoli řeknete, může být a bude použito proti vám u soudu.
                     Máte právo poradit se s advokátem a mít ho přítomného během výslechu.
                     Pokud si nemůžete dovolit advokáta, bude vám před výslechem ustanoven, pokud si to budete přát.
@@ -622,7 +473,7 @@
                     <li>Pozastavení služby nebo snížení hodnosti.</li>
                     <li>Propuštění ze sboru a předání věci k trestnímu stíhání.</li>
                 </ul>
-                <p style="color:#8b98a9; font-size:.9rem;">Konkrétní míru opatření stanoví velení podle závažnosti a okolností.</p>
+                <p style="color: #5d6879; font-size: .9rem;">Konkrétní míru opatření stanoví velení podle závažnosti a okolností.</p>
             </div>
         </div>
 
@@ -673,14 +524,35 @@
 
     </div>
 
-    <footer>
-        <p>&copy; 2026 San Andreas State Troopers.</p>
+    <footer class="site-footer">
+        <div class="wrap foot-grid">
+            <div class="foot-brand">
+                <img src="logo.png?v=2" alt="">
+                <div>
+                    <small>State of San Andreas</small>
+                    <b>San Andreas State Troopers</b>
+                    <p>Státní policejní sbor pro dálnice, dopravu a venkovské oblasti státu San Andreas.</p>
+                </div>
+            </div>
+            <div>
+                <h4>O sboru</h4>
+                <ul><li><a href="o-nas.html">O nás</a></li><li><a href="historie.html">Historie</a></li><li><a href="vedeni.html">Vedení</a></li><li><a href="divize.html">Divize</a></li></ul>
+            </div>
+            <div>
+                <h4>Pro veřejnost</h4>
+                <ul><li><a href="kontakty.html">Kontakty</a></li><li><a href="formalcomplaint.html">Podání stížnosti</a></li><li><a href="media.html">Media Relations</a></li><li><a href="galerie.html">Fotogalerie</a></li></ul>
+            </div>
+            <div>
+                <h4>Pro příslušníky</h4>
+                <ul><li><a href="interni.html">Interní systém</a></li><li><a href="sop.html">Předpisy a SOP</a></li><li><a href="personelroster.html">Roster</a></li><li><a href="patrol.html">Zápis patroly</a></li></ul>
+            </div>
+        </div>
+        <div class="foot-legal">
+            <div class="wrap">
+                <span>© 2026 State of San Andreas · San Andreas State Troopers</span>
+                <span>Fiktivní sbor herního (RP) serveru, bez vazby na skutečné úřady.</span>
+            </div>
+        </div>
     </footer>
-
 </body>
 </html>
-
-
-
-
-
