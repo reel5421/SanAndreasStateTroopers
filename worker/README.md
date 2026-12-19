@@ -30,3 +30,26 @@ Stránky `oznameni.html` a `soukroma-zprava.html` volají worker (`/announce`, `
 - Bot musí být v kanálu a mít práva **Zobrazit kanál, Odesílat zprávy, Vkládat odkazy, Zmiňovat @everyone**.
 - Developer Portal → Bot → **Server Members Intent** zapnout (kvůli seznamu příslušníků).
 - Soukromé zprávy: nejvýše 20 příjemců najednou (limit Cloudflare 50 podpožadavků); doručí se jen těm, kdo mají povolené DM.
+
+## Dispatch (všichni příslušníci)
+Stránka `dispatch.html` (Interní systém → Dispatch): panic button, nová hlášení, kdo reaguje (na cestě / na místě), kdo reagoval, průběh a mapa San Andreas.
+Stav je v KV `ROSTER` pod klíčem `dispatch` (aktivní hlášení + posledních 25 ukončených). Mapa je přímo v repozitáři (`map/`), nic se nenačítá odjinud.
+
+- **WEBHOOK_DISPATCH** (Secret): webhook kanálu pro dispatch. Při panic buttonu přijde **tichý ping** (zmínka role bez zvuku/notifikace)
+  a zpráva se pak sama upravuje: kdo reaguje, kdo reagoval, lokalita, výřez mapy s místem, ukončení.
+- **DISPATCH_PING_ROLE** (volitelné): ID role pro ping. Bez něj se pinguje hlavní role SAST.
+- **DISPATCH_KEY** (volitelné, Secret, aspoň 16 znaků): klíč pro hlášení přímo z herního serveru.
+
+### Panic button ze hry (volitelné)
+`POST https://sast-auth.ajvyk1976.workers.dev/dispatch/game`, hlavička `X-Dispatch-Key: <DISPATCH_KEY>`, tělo JSON:
+```json
+{ "action": "panic", "name": "John Miller", "rank": "Sergeant", "discord": "123456789012345678",
+  "street": "Vespucci Blvd / Alta St", "x": 541.3, "y": -552.7 }
+```
+`action: "call"` vytvoří běžné hlášení (navíc `title`, `detail`, `prio` 1–3). `x`, `y` jsou herní souřadnice (GetEntityCoords).
+Příklad pro FiveM (server-side Lua):
+```lua
+PerformHttpRequest("https://sast-auth.ajvyk1976.workers.dev/dispatch/game", function() end, "POST",
+  json.encode({ action = "panic", name = name, street = street, x = coords.x, y = coords.y }),
+  { ["Content-Type"] = "application/json", ["X-Dispatch-Key"] = GetConvar("sast_dispatch_key", "") })
+```

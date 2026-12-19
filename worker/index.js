@@ -8,7 +8,8 @@
  *
  * TAJNÉ ÚDAJE se nastavují v Cloudflare (Settings → Variables and Secrets → Secret), NIKDY v kódu:
  *   CLIENT_SECRET, BOT_TOKEN, SESSION_SECRET (náhodný řetězec, např. `openssl rand -hex 32`),
- *   WEBHOOK_PATROL, WEBHOOK_BOOKING, WEBHOOK_TRAFFIC, WEBHOOK_COMPLAINT
+ *   WEBHOOK_PATROL, WEBHOOK_BOOKING, WEBHOOK_TRAFFIC, WEBHOOK_COMPLAINT, WEBHOOK_DISPATCH
+ *   volitelně DISPATCH_KEY (hlášení přímo z herního serveru), DISPATCH_PING_ROLE (ID role pro tichý ping)
  * Proměnné (nejsou tajné): ALLOWED_ORIGINS, AVATAR_URL, volitelně GUILD_ID
  *
  * 3) Oznámení a soukromé zprávy (jen Captain a výš): GET /members, POST /announce, POST /dm.
@@ -1095,11 +1096,244 @@ async function handleInteraction(request, env, ctx) {
     return out({ type: 7, data: { embeds: [appEmbed(env, app)], components: [] } });
 }
 
+/* ---------- Dispatch: panic button a hlášení (příslušníci), stav v KV `dispatch`, Discord přes WEBHOOK_DISPATCH ----------
+   GET  /dispatch                      → aktivní a nedávno ukončená hlášení
+   POST /dispatch { action, ... }      → panic | create | respond | onscene | leave | close | note | locate
+   POST /dispatch/game (X-Dispatch-Key) → panic/hlášení přímo z herního serveru (volitelné, secret DISPATCH_KEY)
+   Při každém panic buttonu jde do Discordu tichý ping (zpráva s příznakem SUPPRESS_NOTIFICATIONS) roli SAST
+   nebo roli z proměnné DISPATCH_PING_ROLE; zpráva se pak průběžně upravuje (kdo reaguje, stav, mapa). */
+const DISPATCH_KEEP_CLOSED = 25;
+const DISPATCH_MAX_ACTIVE = 20;
+const DISPATCH_MAX_LOG = 60;
+const DISPATCH_MAP_MAX = 700_000;   // bajty JPEG výřezu mapy
+const SILENT = 4096;                // Discord: SUPPRESS_NOTIFICATIONS (zpráva bez upozornění)
+const PRIORITIES = { 1: 'Priorita 1 — okamžitě', 2: 'Priorita 2 — urgentní', 3: 'Priorita 3 — běžné' };
+const dTxt = (v, max) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max) : '');
+const dLong = (v, max) => (typeof v === 'string' ? v.replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').trim().slice(0, max) : '');
+const dNum = (v) => (typeof v === 'number' && Number.isFinite(v) && Math.abs(v) < 20000 ? Math.round(v * 10) / 10 : null);
+const md = (s) => String(s || '').replace(/([\\*_~`|>#@<\[\]()])/g, '\\$1');
+
+async function loadDispatch(env) {
+    const s = await env.ROSTER.get('dispatch', 'json');
+    return s && Array.isArray(s.calls) ? s : { calls: [] };
+}
+async function saveDispatch(env, st) {
+    const active = st.calls.filter(c => c.status === 'active');
+    const closed = st.calls.filter(c => c.status !== 'active').sort((a, b) => (b.closedAt || '').localeCompare(a.closedAt || '')).slice(0, DISPATCH_KEEP_CLOSED);
+    st.calls = active.concat(closed);
+    st.rev = (st.rev || 0) + 1;
+    await env.ROSTER.put('dispatch', JSON.stringify(st));
+}
+function dispatchNo() {
+    const d = new Date();
+    const p = (n) => String(n).padStart(2, '0');
+    return `SAST-DP-${d.getUTCFullYear()}${p(d.getUTCMonth() + 1)}${p(d.getUTCDate())}-${String(Math.floor(1000 + Math.random() * 9000))}`;
+}
+const unitOf = (who) => ({ id: String(who.id || ''), u: dTxt(String(who.u || 'Neznámý'), 60), r: dTxt(String(who.r || ''), 40) });
+const unitLabel = (x) => `${md(x.u)}${x.r ? ' (' + md(x.r) + ')' : ''}${x.id && /^\d+$/.test(x.id) ? ' <@' + x.id + '>' : ''}`;
+const ts = (iso) => `<t:${Math.floor(new Date(iso).getTime() / 1000)}:t>`;
+function cleanLoc(b) {
+    const loc = b && typeof b.loc === 'object' && b.loc ? b.loc : {};
+    const out = { text: dTxt(loc.text, 120) };
+    const x = dNum(loc.x), y = dNum(loc.y);
+    if (x !== null && y !== null) { out.x = x; out.y = y; }
+    return out;
+}
+function addLog(call, who, text) {
+    call.log.push({ at: new Date().toISOString(), u: who ? dTxt(String(who.u || ''), 60) : 'Systém', text: dTxt(text, 300) });
+    if (call.log.length > DISPATCH_MAX_LOG) call.log = call.log.slice(-DISPATCH_MAX_LOG);
+}
+
+function dispatchEmbed(env, call) {
+    const logo = httpsUrl(env.AVATAR_URL) || `${SITE_URL}/logo.png`;
+    const panic = call.type === 'panic';
+    const closed = call.status !== 'active';
+    const now = call.units.filter(u => !u.left);
+    const past = call.units.filter(u => u.left);
+    const loc = [call.loc.text ? md(call.loc.text) : 'Neupřesněno'];
+    if (call.loc.x != null) loc.push(`Souřadnice: \`${call.loc.x}, ${call.loc.y}\``);
+    const fields = [
+        { name: 'O co se jedná', value: (md(call.title) + (call.detail ? '\n' + md(call.detail) : '')).slice(0, 1024) || '—' },
+        { name: 'Lokalita', value: loc.join('\n').slice(0, 1024), inline: true },
+        { name: panic ? 'Panic button stiskl' : 'Vyhlásil', value: `${unitLabel(call.by)}\n${ts(call.at)}`.slice(0, 1024), inline: true },
+        { name: `Reagují nyní (${now.length})`, value: (now.length ? now.map(u => `${u.state === 'onscene' ? 'Na místě' : 'Na cestě'} · ${unitLabel(u)}`).join('\n') : 'Zatím nikdo').slice(0, 1024) },
+    ];
+    if (past.length) fields.push({ name: `Reagovali (${past.length})`, value: past.map(u => `${unitLabel(u)} · ${ts(u.at)}–${ts(u.left)}`).join('\n').slice(0, 1024) });
+    if (!panic) fields.splice(1, 0, { name: 'Priorita', value: PRIORITIES[call.prio] || PRIORITIES[2], inline: true });
+    if (closed) fields.push({ name: 'Ukončeno', value: `${md(call.closedBy || 'Systém')} · ${ts(call.closedAt)}`.slice(0, 1024) });
+    const e = {
+        author: { name: 'SAN ANDREAS STATE TROOPERS · DISPATCH', icon_url: logo },
+        title: `${closed ? 'UKONČENO — ' : ''}${panic ? 'PANIC BUTTON — ' + call.by.u : 'HLÁŠENÍ — ' + call.title}`.slice(0, 256),
+        url: `${SITE_URL}/dispatch.html?call=${call.id}`,
+        color: closed ? 0x6b7280 : (panic ? 0xb42318 : (call.prio === 1 ? 0xd97706 : 0x1e3a8a)),
+        fields,
+        footer: { text: `${call.no} · Mapa a detail: dispatch v interním systému` },
+        timestamp: call.at,
+    };
+    if (call.map) e.image = { url: 'attachment://mapa.jpg' };
+    return e;
+}
+
+// Odeslání / úprava zprávy přes webhook; mapa jako příloha (multipart)
+async function dispatchDiscord(env, call, mapBytes) {
+    const hook = env.WEBHOOK_DISPATCH;
+    if (!hook || !WEBHOOK_RE.test(hook)) return;
+    const isNew = !call.msg;
+    const role = /^\d{5,25}$/.test(env.DISPATCH_PING_ROLE || '') ? env.DISPATCH_PING_ROLE : REQUIRED_ROLE_ID;
+    const payload = { embeds: [dispatchEmbed(env, call)] };
+    if (isNew) {
+        payload.username = 'SAST Dispatch';
+        payload.avatar_url = httpsUrl(env.AVATAR_URL) || `${SITE_URL}/logo.png`;
+        payload.flags = SILENT;
+        if (call.type === 'panic') {
+            payload.content = `<@&${role}> **PANIC BUTTON** — ${md(call.by.u)}${call.loc.text ? ' · ' + md(call.loc.text) : ''}`.slice(0, 1900);
+            payload.allowed_mentions = { roles: [role] };
+        } else {
+            payload.allowed_mentions = { parse: [] };
+        }
+    } else {
+        payload.allowed_mentions = { parse: [] };
+    }
+    if (mapBytes) payload.attachments = [{ id: 0, filename: 'mapa.jpg' }];
+    let body, headers = {};
+    if (mapBytes) {
+        body = new FormData();
+        body.append('payload_json', JSON.stringify(payload));
+        body.append('files[0]', new Blob([mapBytes], { type: 'image/jpeg' }), 'mapa.jpg');
+    } else {
+        body = JSON.stringify(payload);
+        headers['Content-Type'] = 'application/json';
+    }
+    try {
+        const u = isNew ? `${hook}?wait=true` : `${hook}/messages/${call.msg}`;
+        const r = await fetch(u, { method: isNew ? 'POST' : 'PATCH', headers, body });
+        if (isNew && r.ok) { const m = await r.json(); if (m && m.id) call.msg = String(m.id); }
+    } catch (_) { }
+}
+
+function decodeMap(v) {
+    if (typeof v !== 'string') return null;
+    const m = v.match(/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/);
+    if (!m || m[1].length > DISPATCH_MAP_MAX * 1.4) return null;
+    try {
+        const bytes = Uint8Array.from(atob(m[1]), c => c.charCodeAt(0));
+        return bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff ? bytes : null;
+    } catch (_) { return null; }
+}
+
+function newCall(who, b, panic) {
+    const at = new Date().toISOString();
+    const by = unitOf(who);
+    const call = {
+        id: crypto.randomUUID().replace(/-/g, '').slice(0, 16),
+        no: dispatchNo(), type: panic ? 'panic' : 'call', status: 'active',
+        title: panic ? (dTxt(b.title, 100) || 'Příslušník v nouzi') : dTxt(b.title, 100),
+        detail: dLong(b.detail, 600), prio: panic ? 1 : ([1, 2, 3].includes(b.prio) ? b.prio : 2),
+        loc: cleanLoc(b), by, at, units: [], log: [],
+    };
+    addLog(call, who, panic ? 'Stisknut panic button' : 'Hlášení vytvořeno');
+    return call;
+}
+
+async function dispatchAction(env, who, b, ctx, isCommand) {
+    const st = await loadDispatch(env);
+    const action = String(b.action || '');
+    const map = decodeMap(b.map);
+    let call;
+    if (action === 'panic' || action === 'create') {
+        if (action === 'create' && !dTxt(b.title, 100)) return { status: 400, body: { error: 'missing_title' } };
+        if (st.calls.filter(c => c.status === 'active').length >= DISPATCH_MAX_ACTIVE) return { status: 409, body: { error: 'too_many_active' } };
+        call = newCall(who, b, action === 'panic');
+        if (map) call.map = true;
+        st.calls.unshift(call);
+        await dispatchDiscord(env, call, map);   // čekáme kvůli ID zprávy (další úpravy)
+        await saveDispatch(env, st);
+        return { status: 200, body: { ok: true, call, rev: st.rev } };
+    }
+    call = st.calls.find(c => c.id === b.id);
+    if (!call) return { status: 404, body: { error: 'not_found' } };
+    if (call.status !== 'active') return { status: 409, body: { error: 'closed' } };
+    const uid = String(who.id || '');
+    const me = call.units.find(u => u.id === uid && !u.left);
+    const now = new Date().toISOString();
+    let sendMap = null;
+    if (action === 'respond' || action === 'onscene') {
+        const state = action === 'onscene' ? 'onscene' : 'enroute';
+        if (me) { if (me.state === state) return { status: 200, body: { ok: true, call, rev: st.rev } }; me.state = state; }
+        else {
+            const back = call.units.filter(u => u.id === uid && u.left).pop();   // znovu se připojil
+            if (back) { delete back.left; back.state = state; }
+            else call.units.push(Object.assign(unitOf(who), { state, at: now }));
+        }
+        addLog(call, who, state === 'onscene' ? 'Na místě' : 'Reaguje, na cestě');
+    } else if (action === 'leave') {
+        if (!me) return { status: 200, body: { ok: true, call, rev: st.rev } };
+        me.left = now;
+        addLog(call, who, 'Odpojil se od hlášení');
+    } else if (action === 'note') {
+        const t = dTxt(b.text, 300);
+        if (!t) return { status: 400, body: { error: 'empty' } };
+        addLog(call, who, t);
+        // jen záznam do průběhu, zpráva v Discordu se neupravuje
+        await saveDispatch(env, st);
+        return { status: 200, body: { ok: true, call, rev: st.rev } };
+    } else if (action === 'locate') {
+        if (!(me || (uid && call.by.id === uid) || isCommand)) return { status: 403, body: { error: 'forbidden' } };
+        call.loc = cleanLoc(b);
+        if (map) { call.map = true; sendMap = map; }
+        addLog(call, who, 'Lokalita upřesněna' + (call.loc.text ? ': ' + call.loc.text : ''));
+    } else if (action === 'close') {
+        if (!(me || (uid && call.by.id === uid) || isCommand)) return { status: 403, body: { error: 'forbidden' } };
+        call.status = 'closed'; call.closedAt = now; call.closedBy = dTxt(String(who.u || ''), 60);
+        call.units.forEach(u => { if (!u.left) u.left = now; });
+        addLog(call, who, 'Hlášení ukončeno' + (dTxt(b.text, 200) ? ': ' + dTxt(b.text, 200) : ''));
+    } else {
+        return { status: 400, body: { error: 'bad_action' } };
+    }
+    await saveDispatch(env, st);
+    const upd = dispatchDiscord(env, call, sendMap);
+    if (ctx && ctx.waitUntil) ctx.waitUntil(upd); else await upd;
+    return { status: 200, body: { ok: true, call, rev: st.rev } };
+}
+
+async function handleDispatch(request, url, env, ctx) {
+    // Herní server (FiveM apod.): bez prohlížeče, ověření sdíleným klíčem
+    if (url.pathname === '/dispatch/game') {
+        if (request.method !== 'POST') return new Response(null, { status: 405 });
+        const key = request.headers.get('X-Dispatch-Key') || '';
+        if (!env.DISPATCH_KEY || env.DISPATCH_KEY.length < 16 || key !== env.DISPATCH_KEY) return new Response('Forbidden', { status: 403 });
+        if (!env.ROSTER) return new Response('no_storage', { status: 500 });
+        let b; try { b = JSON.parse(await request.text()); } catch (_) { return new Response('bad_json', { status: 400 }); }
+        const who = { id: /^\d{5,25}$/.test(String(b.discord || '')) ? String(b.discord) : '', u: dTxt(b.name, 60) || 'Neznámý příslušník', r: dTxt(b.rank, 40) };
+        const loc = { text: dTxt(b.street, 120), x: dNum(b.x), y: dNum(b.y) };
+        const res = await dispatchAction(env, who, { action: b.action === 'call' ? 'create' : 'panic', title: b.title, detail: b.detail, prio: b.prio, loc }, ctx, false);
+        return new Response(JSON.stringify(res.body), { status: res.status, headers: { 'Content-Type': 'application/json' } });
+    }
+    const g = await gate(request, env);
+    if (g.res) return g.res;
+    const { origin, who } = g;
+    if (request.method === 'GET') {
+        const st = await loadDispatch(env);
+        return json(200, origin, { calls: st.calls, rev: st.rev || 0, me: String(who.id || ''), command: who.c === 1 });
+    }
+    if (request.method !== 'POST') return reply(405, origin);
+    const raw = await request.text();
+    if (raw.length > DISPATCH_MAP_MAX * 1.4 + 10_000) return json(413, origin, { error: 'too_large' });
+    let b; try { b = JSON.parse(raw); } catch (_) { return json(400, origin, { error: 'bad_json' }); }
+    if (env.RATE_LIMITER && (b.action === 'create' || b.action === 'note')) {
+        const { success } = await env.RATE_LIMITER.limit({ key: String(who.id) + ':dispatch' });
+        if (!success) return json(429, origin, { error: 'rate_limited' });
+    }
+    const res = await dispatchAction(env, who, b || {}, ctx, who.c === 1);
+    return json(res.status, origin, res.body);
+}
+
 export default {
     async fetch(request, env, ctx) {
         const url = new URL(request.url);
         if (url.pathname === '/interactions') return handleInteraction(request, env, ctx);
         if (url.pathname.startsWith('/submit/')) return handleSubmit(request, url, env);
+        if (url.pathname === '/dispatch' || url.pathname === '/dispatch/game') return handleDispatch(request, url, env, ctx);
         if (url.pathname === '/roster') return handleRoster(request, env);
         if (url.pathname === '/leaders') return handleLeaders(request, url, env);
         if (url.pathname === '/claims' || url.pathname === '/claims/decide') return handleClaims(request, url, env);
