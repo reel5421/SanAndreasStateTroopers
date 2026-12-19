@@ -1,6 +1,6 @@
 /* SASP — oficiální vzhled formulářů (patrol, booking, trafficincident, formalcomplaint) */
 :root {
-    --navy: #0a1f3c; --navy-2: #1f4d36; --gold: #c59b27; --gold-2: #e3bd4f;
+    --navy: #0f3324; --navy-2: #1f4d36; --gold: #b8963a; --gold-2: #e3bd4f;
     --paper: #f6f4ee; --paper-line: #c9c3b0; --ink: #172033; --ink-muted: #5b6577;
 }
 
@@ -31,12 +31,12 @@
 .lh-agency { text-align: center; }
 .lh-state { font-size: .72rem; letter-spacing: 3px; text-transform: uppercase; color: var(--gold-2); font-weight: 700; }
 .lh-name { font-family: Georgia, 'Times New Roman', serif; font-size: 1.7rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; line-height: 1.15; margin: .2rem 0; }
-.lh-motto { font-size: .78rem; letter-spacing: 1.5px; color: #b9c4db; text-transform: uppercase; }
-.lh-meta { text-align: right; font-size: .72rem; color: #b9c4db; line-height: 1.7; border-left: 1px solid rgba(255,255,255,.18); padding-left: 1.2rem; }
+.lh-motto { font-size: .78rem; letter-spacing: 1.5px; color: #c9d3c4; text-transform: uppercase; }
+.lh-meta { text-align: right; font-size: .72rem; color: #c9d3c4; line-height: 1.7; border-left: 1px solid rgba(255,255,255,.18); padding-left: 1.2rem; }
 .lh-meta strong { display: block; color: #fff; font-size: .95rem; letter-spacing: 1px; }
-.lh-title { background: #0e1830; border-top: 1px solid rgba(255,255,255,.12); padding: 1rem 2rem; text-align: center; }
+.lh-title { background: #0a2619; border-top: 1px solid rgba(255,255,255,.12); padding: 1rem 2rem; text-align: center; }
 .lh-title h2 { font-family: Georgia, 'Times New Roman', serif; font-size: 1.5rem; letter-spacing: 1.5px; text-transform: uppercase; color: #fff; }
-.lh-title p { color: #b9c4db; font-size: .85rem; margin-top: .25rem; }
+.lh-title p { color: #c9d3c4; font-size: .85rem; margin-top: .25rem; }
 .lh-official { background: var(--gold); color: #0f3324; text-align: center; font-size: .68rem; font-weight: 800; letter-spacing: 2.5px; text-transform: uppercase; padding: .3rem; }
 
 /* ---------- Sekce ---------- */
@@ -157,7 +157,7 @@ input[type="date"], input[type="time"] { color-scheme: light; }
 .patrol-clock { background: var(--navy); color: #fff; border: 2px solid var(--gold); border-radius: 4px; padding: 1.2rem 1.4rem; text-align: center; }
 .pc-state { font-size: .72rem; font-weight: 800; letter-spacing: 2.5px; text-transform: uppercase; color: var(--gold-2); }
 .pc-time { font-family: 'Courier New', monospace; font-size: 3.2rem; font-weight: 700; letter-spacing: 4px; line-height: 1.15; margin: .3rem 0; }
-.pc-meta { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; font-size: .82rem; color: #b9c4db; }
+.pc-meta { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; font-size: .82rem; color: #c9d3c4; }
 .pc-meta b { color: #fff; font-weight: 700; }
 .patrol-clock.running { border-color: #2e9e57; }
 .patrol-clock.running .pc-state { color: #6fdc96; }

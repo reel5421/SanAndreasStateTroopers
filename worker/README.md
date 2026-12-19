@@ -11,7 +11,7 @@ Jeden Cloudflare Worker dělá dvě věci:
 1. Cloudflare → Workers → `sast-auth` → Edit code → vlož `worker/index.js` → Deploy.
 2. Settings → Variables and Secrets → přidej jako **Secret**:
    `CLIENT_SECRET`, `BOT_TOKEN`, `SESSION_SECRET` (náhodný řetězec, `openssl rand -hex 32`),
-   `WEBHOOK_PATROL`, `WEBHOOK_BOOKING`, `WEBHOOK_TRAFFIC`, `WEBHOOK_COMPLAINT`.
+   `WEBHOOK_PATROL`, `WEBHOOK_BOOKING`, `WEBHOOK_TRAFFIC`, `WEBHOOK_COMPLAINT`, `WEBHOOK_RECRUIT` (náborové přihlášky).
 3. Proměnné z `wrangler.toml` (`ALLOWED_ORIGINS`, `AVATAR_URL`) přidej jako obyčejné Variables (nebo nasaď přes `npx wrangler deploy`).
 4. **Po úniku v chatu/kódu resetuj**: Client Secret (Developer Portal → OAuth2 → Reset Secret), Bot Token (Bot → Reset Token) a staré webhooky smaž a vytvoř nové.
 

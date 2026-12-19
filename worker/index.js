@@ -8,7 +8,7 @@
  *
  * TAJNÉ ÚDAJE se nastavují v Cloudflare (Settings → Variables and Secrets → Secret), NIKDY v kódu:
  *   CLIENT_SECRET, BOT_TOKEN, SESSION_SECRET (náhodný řetězec, např. `openssl rand -hex 32`),
- *   WEBHOOK_PATROL, WEBHOOK_BOOKING, WEBHOOK_TRAFFIC, WEBHOOK_COMPLAINT
+ *   WEBHOOK_PATROL, WEBHOOK_BOOKING, WEBHOOK_TRAFFIC, WEBHOOK_COMPLAINT, WEBHOOK_RECRUIT (náborové přihlášky)
  * Proměnné (nejsou tajné): ALLOWED_ORIGINS, volitelně GUILD_ID (AVATAR_URL se už nepoužívá, logo je LOGO_URL)
  *
  * 3) Oznámení a soukromé zprávy (jen Captain a výš): GET /members, POST /announce, POST /dm.
@@ -35,6 +35,22 @@ const SITE_URL = "https://lssd.site";   // adresa webu LSSD
 // aby Discord nepoužil starou uloženou kopii loga.
 const LOGO_URL = "https://raw.githubusercontent.com/reel5421/SanAndreasStateTroopers/main/lssd-logo.png";
 const newLogo = (u) => /\/logo\.png(\?.*)?$/.test(u) ? LOGO_URL : u;   // staré odkazy na logo -> LSSD hvězda
+/* ---------- Jednotný vzhled všech zpráv na Discord ---------- */
+const AGENCY = "LOS SANTOS COUNTY SHERIFF'S DEPARTMENT";
+const C = { GOLD: 0xB8963A, GREEN: 0x2F7D52, RED: 0xB42318, SLATE: 0x5B6B61 };
+const OLD_COLORS = new Set([0x1E3A8A, 0x0A1F3C, 0xC59B27]);
+// Doplní hlavičku s logem, náhled, patičku a barvu. Volá se na každou zprávu, i na ty z formulářů.
+function brand(e, footerText) {
+    e.author = { name: AGENCY, icon_url: LOGO_URL };
+    e.thumbnail = { url: LOGO_URL };
+    if (!Number.isInteger(e.color) || OLD_COLORS.has(e.color)) e.color = C.GOLD;
+    const base = footerText || (e.footer && e.footer.text) || 'Pouze pro služební použití';
+    e.footer = { text: String(base).slice(0, 2000), icon_url: LOGO_URL };
+    if (!e.timestamp) e.timestamp = new Date().toISOString();
+    return e;
+}
+const docNo = (code) => 'LSSD-' + code + '-' + Math.floor(100000 + Math.random() * 900000);
+
 const TOKEN_TTL_SECONDS = 12 * 60 * 60;
 
 const FORMS = {
@@ -42,6 +58,8 @@ const FORMS = {
     booking:   { secret: 'WEBHOOK_BOOKING',   username: 'LSSD Booking System',   auth: true },
     traffic:   { secret: 'WEBHOOK_TRAFFIC',   username: 'LSSD Traffic Records',  auth: true },
     complaint: { secret: 'WEBHOOK_COMPLAINT', username: 'LSSD Internal Affairs', auth: false },
+    // náborová přihláška: stačí přihlášení přes Discord (uchazeč ještě není příslušník), 1 přihláška za 24 h
+    recruit:   { secret: 'WEBHOOK_RECRUIT',   username: 'LSSD Recruitment',      auth: 'login', cooldown: 24 * 3600 },
 };
 
 // Hodnosti Captain a výš smí posílat oznámení a soukromé zprávy
@@ -226,7 +244,11 @@ async function handleSubmit(request, url, env) {
         const header = request.headers.get('Authorization') || '';
         who = await verifyToken(header.replace(/^Bearer\s+/i, ''), env.SESSION_SECRET);
         if (!who) return reply(401, origin, 'Unauthorized');
-        if (who.a !== 1) return reply(403, origin, 'Forbidden');
+        if (form.auth !== 'login' && who.a !== 1) return reply(403, origin, 'Forbidden');
+    }
+    if (form.cooldown && who && env.ROSTER) {
+        const last = await env.ROSTER.get(`cooldown:${m[1]}:${who.id}`);
+        if (last) return reply(429, origin, 'already_sent');
     }
 
     if (env.RATE_LIMITER) {
@@ -247,12 +269,15 @@ async function handleSubmit(request, url, env) {
     const embed = cleanEmbed(body.embeds[0]);
     if (!embed) return reply(400, origin, 'Bad embed');
 
-    // Ověřený odesílatel se zapíše do patičky. Z formuláře ho podvrhnout nejde.
+    // Ověřený odesílatel se zapíše do zprávy. Z formuláře ho podvrhnout nejde.
+    let footer = (embed.footer && embed.footer.text) || 'Pouze pro služební použití';
     if (who) {
-        const sender = `Odeslal: ${String(who.u).slice(0, 60)} (${String(who.r).slice(0, 40)})`;
-        embed.footer = { text: ((embed.footer && embed.footer.text) ? embed.footer.text + '  •  ' : '') + sender, icon_url: embed.footer && embed.footer.icon_url };
-        if (!embed.footer.icon_url) delete embed.footer.icon_url;
+        if (form.auth === 'login') {
+            embed.fields.splice(0, 0, { name: 'Discord účet', value: `<@${String(who.id).replace(/\D/g, '')}>  ·  ${String(who.u).slice(0, 60)}`, inline: false });
+            embed.fields = embed.fields.slice(0, 25);
+        } else footer += `  ·  Odeslal: ${String(who.u).slice(0, 60)} (${String(who.r).slice(0, 40)})`;
     }
+    brand(embed, footer);
 
     const payload = { username: form.username, allowed_mentions: { parse: [] }, embeds: [embed] };
     payload.avatar_url = LOGO_URL;
@@ -261,6 +286,7 @@ async function handleSubmit(request, url, env) {
     try {
         res = await fetch(target, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
     } catch (_) { return reply(502, origin, 'Upstream error'); }
+    if (res.ok && form.cooldown && who && env.ROSTER) await env.ROSTER.put(`cooldown:${m[1]}:${who.id}`, '1', { expirationTtl: form.cooldown });
     return res.ok ? reply(204, origin) : reply(502, origin, 'Upstream error');
 }
 
@@ -269,22 +295,17 @@ const json = (status, origin, obj) => new Response(JSON.stringify(obj), { status
 const botHeaders = (env) => ({ Authorization: `Bot ${env.BOT_TOKEN}`, 'Content-Type': 'application/json' });
 
 function officialEmbed(kind, text, who, env) {
-    const logo = LOGO_URL;
     const dm = kind === 'dm';
-    const no = (dm ? 'LSSD-PZ-' : 'LSSD-OZN-') + Math.floor(100000 + Math.random() * 900000);
-    return {
-        author: { name: 'LOS SANTOS COUNTY SHERIFF\'S DEPARTMENT', icon_url: logo },
-        title: dm ? 'SOUKROMÁ ZPRÁVA' : 'OZNÁMENÍ',
-        description: '**Sheriff\'s Department**\n\n' + text,
-        color: 0x1e3a8a,
-        thumbnail: { url: logo },
+    const no = docNo(dm ? 'PZ' : 'OZN');
+    return brand({
+        title: dm ? 'Soukromá zpráva' : 'Oznámení',
+        description: text,
+        color: C.GOLD,
         fields: [
-            { name: 'Odesílatel', value: `${String(who.u).slice(0, 60)} (${String(who.r).slice(0, 40)})`, inline: true },
-            { name: 'Číslo dokumentu', value: no, inline: true },
+            { name: 'Odesílatel', value: `${String(who.u).slice(0, 60)}\n${String(who.r).slice(0, 40)}`, inline: true },
+            { name: 'Číslo dokumentu', value: '`' + no + '`', inline: true },
         ],
-        footer: { text: 'Oficiální sdělení  •  Pouze pro služební použití', icon_url: logo },
-        timestamp: new Date().toISOString(),
-    };
+    }, dm ? 'Soukromé služební sdělení  ·  Neposílejte dál' : 'Oficiální oznámení  ·  Sheriff\'s Department');
 }
 
 async function listOfficers(env) {
@@ -525,7 +546,6 @@ function isManager(div, who) {
 }
 const minRank = (div) => div.claimMin || CLAIMABLE[div.code] || '';
 function claimEmbed(env, rq) {
-    const logo = LOGO_URL;
     const d = rq.div || {};
     const fields = [
         { name: 'Divize', value: `${d.icon ? d.icon + ' ' : ''}${d.name}${d.code ? ' (' + d.code + ')' : ''}`.slice(0, 1024), inline: true },
@@ -533,18 +553,17 @@ function claimEmbed(env, rq) {
     ];
     if (rq.type === 'create' && d.desc) fields.push({ name: 'Popis divize', value: d.desc.slice(0, 1024) });
     rq.answers.forEach(x => fields.push({ name: x.q.slice(0, 256), value: (x.a || '—').slice(0, 1024) }));
-    if (rq.status && rq.status !== 'pending') fields.splice(23, 0, { name: rq.status === 'approved' ? '✅ Schváleno' : '❌ Zamítnuto', value: `${rq.decidedBy}${rq.note ? ' — ' + rq.note : ''}`.slice(0, 1024) });
-    return {
-        author: { name: 'LOS SANTOS COUNTY SHERIFF\'S DEPARTMENT', icon_url: logo },
-        title: rq.type === 'create' ? 'ŽÁDOST O ZALOŽENÍ DIVIZE' : 'ŽÁDOST O ZABRÁNÍ DIVIZE',
-        description: rq.status === 'pending' ? 'Čeká na schválení vedením sboru.' : '',
-        color: rq.status === 'approved' ? 0x16a34a : rq.status === 'rejected' ? 0xdc2626 : 0xc59b27, thumbnail: { url: logo }, fields: fields.slice(0, 25),
-        footer: { text: 'Žádost ' + rq.rid }, timestamp: rq.at,
-    };
+    if (rq.status && rq.status !== 'pending') fields.splice(23, 0, { name: rq.status === 'approved' ? 'Schváleno' : 'Zamítnuto', value: `${rq.decidedBy}${rq.note ? ' — ' + rq.note : ''}`.slice(0, 1024) });
+    return brand({
+        title: rq.type === 'create' ? 'Žádost o založení divize' : 'Žádost o převzetí divize',
+        description: rq.status === 'pending' ? 'Stav: **čeká na schválení vedením úřadu**' : `Stav: **${rq.status === 'approved' ? 'schváleno' : 'zamítnuto'}**`,
+        color: rq.status === 'approved' ? C.GREEN : rq.status === 'rejected' ? C.RED : C.GOLD, fields: fields.slice(0, 25),
+        timestamp: rq.at,
+    }, 'Divize  ·  Žádost ' + rq.rid);
 }
 const claimButtons = (rq) => [{ type: 1, components: [
-    { type: 2, style: 3, label: '✅ Schválit', custom_id: 'claim:y:' + rq.rid },
-    { type: 2, style: 4, label: '❌ Zamítnout', custom_id: 'claim:n:' + rq.rid },
+    { type: 2, style: 3, label: 'Schválit', custom_id: 'claim:y:' + rq.rid },
+    { type: 2, style: 4, label: 'Zamítnout', custom_id: 'claim:n:' + rq.rid },
 ] }];
 async function notifyRequest(env, rq) {
     const ch = await hookChannel(env.WEBHOOK_CLAIMS);
@@ -554,7 +573,7 @@ async function notifyRequest(env, rq) {
     // bot do kanálu nemůže psát: pošle se přes webhook s odkazy na web
     const link = `${SITE_URL}/internaldivision.html`;
     const embed = claimEmbed(env, rq);
-    embed.description += ` [✅ Schválit](${link}#schvalit-${rq.rid}) · [❌ Zamítnout](${link}#zamitnout-${rq.rid})`;
+    embed.description += `\n[Schválit](${link}#schvalit-${rq.rid})  ·  [Zamítnout](${link}#zamitnout-${rq.rid})`;
     const payload = { username: 'LSSD Divize', allowed_mentions: { parse: [] }, embeds: [embed] };
     payload.avatar_url = LOGO_URL;
     return postHook(env.WEBHOOK_CLAIMS, payload);
@@ -562,13 +581,13 @@ async function notifyRequest(env, rq) {
 async function notifyDecision(env, rq, editMessage) {
     const ok = rq.status === 'approved';
     const d = rq.div || {};
-    const embed = {
-        title: ok ? (rq.type === 'create' ? '✅ DIVIZE ZALOŽENA' : '✅ DIVIZE SCHVÁLENA') : '❌ ŽÁDOST O DIVIZI ZAMÍTNUTA',
-        description: `${rq.user.name} (${rq.user.rank}) — ${d.icon ? d.icon + ' ' : ''}${d.name}${d.code ? ' (' + d.code + ')' : ''}`.slice(0, 2000),
-        color: ok ? 0x16a34a : 0xdc2626,
+    const embed = brand({
+        title: ok ? (rq.type === 'create' ? 'Divize založena' : 'Převzetí divize schváleno') : 'Žádost o divizi zamítnuta',
+        description: `${rq.user.name} (${rq.user.rank})  ·  ${d.icon ? d.icon + ' ' : ''}${d.name}${d.code ? ' (' + d.code + ')' : ''}`.slice(0, 2000),
+        color: ok ? C.GREEN : C.RED,
         fields: rq.note ? [{ name: 'Poznámka vedení', value: rq.note.slice(0, 1024) }] : [],
-        footer: { text: `Rozhodl: ${rq.decidedBy}`.slice(0, 2000) }, timestamp: rq.decidedAt,
-    };
+        timestamp: rq.decidedAt,
+    }, `Divize  ·  Rozhodl: ${rq.decidedBy}`);
     const payload = { username: 'LSSD Divize', allowed_mentions: { parse: [] }, embeds: [embed] };
     payload.avatar_url = LOGO_URL;
     if (rq.msg) {
@@ -909,7 +928,7 @@ async function handleRecruit(request, url, env) {
             // bot do kanálu nemůže psát: pošle se přes webhook s odkazy na web
             const link = `${SITE_URL}/internaldivision.html`;
             const embed = appEmbed(env, app);
-            embed.description = `${embed.description} [✅ Přijmout](${link}#prijmout-${app.aid}) · [❌ Zamítnout](${link}#odmitnout-${app.aid})`;
+            embed.description = `${embed.description}\n[Přijmout](${link}#prijmout-${app.aid})  ·  [Zamítnout](${link}#odmitnout-${app.aid})`;
             const payload = { username: `LSSD Nábor — ${div.code || div.name}`.slice(0, 80), allowed_mentions: { parse: [] }, embeds: [embed] };
             payload.avatar_url = LOGO_URL;
             if (!(await postHook(hooks[id], payload))) return json(502, origin, { error: 'upstream' });
@@ -958,21 +977,19 @@ async function sendDM(env, userId, msg) {
     } catch (_) { return false; }
 }
 function appEmbed(env, app) {
-    const logo = LOGO_URL;
     const done = app.status !== 'pending';
     const fields = app.answers.map(x => ({ name: x.q.slice(0, 256), value: (x.a || '—').slice(0, 1024) })).slice(0, 24);
-    if (done) fields.push({ name: app.status === 'approved' ? '✅ Přijato' : '❌ Zamítnuto', value: `${app.decidedBy}${app.note ? ' — ' + app.note : ''}`.slice(0, 1024) });
-    return {
-        author: { name: 'LOS SANTOS COUNTY SHERIFF\'S DEPARTMENT', icon_url: logo },
-        title: `PŘIHLÁŠKA DO DIVIZE — ${app.div.name}`.slice(0, 256),
-        description: app.user.id ? `Discord: <@${app.user.id}>` : '',
-        color: done ? (app.status === 'approved' ? 0x16a34a : 0xdc2626) : 0x1e3a8a, thumbnail: { url: logo }, fields,
-        footer: { text: `Uchazeč: ${app.user.name} (${app.user.rank}) · ${app.aid}` }, timestamp: app.at,
-    };
+    if (done) fields.push({ name: app.status === 'approved' ? 'Přijato' : 'Zamítnuto', value: `${app.decidedBy}${app.note ? ' — ' + app.note : ''}`.slice(0, 1024) });
+    return brand({
+        title: `Přihláška do divize  ·  ${app.div.name}`.slice(0, 256),
+        description: `**Uchazeč** ${app.user.name} (${app.user.rank})${app.user.id ? '  ·  <@' + app.user.id + '>' : ''}`,
+        color: done ? (app.status === 'approved' ? C.GREEN : C.RED) : C.GOLD, fields,
+        timestamp: app.at,
+    }, `Nábor do divize  ·  ${app.aid}`);
 }
 const appButtons = (app) => [{ type: 1, components: [
-    { type: 2, style: 3, label: '✅ Přijmout', custom_id: 'app:y:' + app.aid },
-    { type: 2, style: 4, label: '❌ Zamítnout', custom_id: 'app:n:' + app.aid },
+    { type: 2, style: 3, label: 'Přijmout', custom_id: 'app:y:' + app.aid },
+    { type: 2, style: 4, label: 'Zamítnout', custom_id: 'app:n:' + app.aid },
 ] }];
 function decideApp(app, approve, by, note) {
     app.status = approve ? 'approved' : 'rejected';
@@ -988,13 +1005,13 @@ async function finishApp(env, app, div, editMessage) {
     const fields = [];
     if (app.note) fields.push({ name: 'Poznámka', value: app.note.slice(0, 1024) });
     if (ok && inv) fields.push({ name: 'Discord divize', value: inv });
-    const embed = {
-        title: (ok ? `✅ PŘIHLÁŠKA PŘIJATA — ${name}` : `❌ PŘIHLÁŠKA ZAMÍTNUTA — ${name}`).slice(0, 256),
+    const embed = brand({
+        title: (ok ? `Přihláška přijata  ·  ${name}` : `Přihláška zamítnuta  ·  ${name}`).slice(0, 256),
         description: ok ? (inv ? 'Byl jsi přijat do divize. Připoj se na její Discord přes pozvánku níže.' : 'Byl jsi přijat do divize. Další informace ti pošle velitel divize.')
             : 'Tvoje přihláška do divize byla zamítnuta.',
-        color: ok ? 0x16a34a : 0xdc2626, fields,
-        footer: { text: `Rozhodl: ${app.decidedBy}`.slice(0, 2000) }, timestamp: app.decidedAt,
-    };
+        color: ok ? C.GREEN : C.RED, fields,
+        timestamp: app.decidedAt,
+    }, `Nábor do divize  ·  Rozhodl: ${app.decidedBy}`);
     const dm = { embeds: [embed] };
     if (ok && inv) dm.components = [{ type: 1, components: [{ type: 2, style: 5, label: 'Připojit se na Discord divize', url: inv }] }];
     const dmOk = await sendDM(env, app.user.id, dm);

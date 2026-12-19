@@ -34,7 +34,9 @@
         check401: function (res) { if (res && res.status === 401) SASP.logout(); },
 
         logo: LOGO,
-        NAVY: 0x1E3A8A,
+        NAVY: 0xB8963A,   // dřívější modrá, dnes zlatá LSSD
+        GOLD: 0xB8963A,
+        GREEN: 0x2F7D52,
         RED: 0xB42318,
 
         // Číslo záznamu, např. LSSD-BK-20261203-4821
@@ -58,20 +60,16 @@
                    " " + p2(d.getHours()) + ":" + p2(d.getMinutes());
         },
 
-        // Sestaví oficiální embed: hlavička, číslo záznamu, sekce, patička
+        // Sestaví oficiální embed (worker ho ještě sjednotí: hlavička s logem, barva, patička)
         embed: function (o) {
             var e = {
-                author: { name: "COUNTY OF LOS SANTOS  •  LOS SANTOS COUNTY SHERIFF'S DEPARTMENT", icon_url: LOGO },
+                author: { name: "LOS SANTOS COUNTY SHERIFF'S DEPARTMENT", icon_url: LOGO },
                 title: o.title,
-                description:
-                    "**Číslo záznamu:** `" + o.no + "`\n" +
-                    "**Formulář:** " + o.form + "\n" +
-                    "**Vyhotoveno:** " + SASP.stamp() + "\n" +
-                    "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
-                color: o.color || SASP.NAVY,
+                description: "**Formulář**  " + o.form + "\n**Číslo záznamu**  `" + o.no + "`",
+                color: o.color || SASP.GOLD,
                 thumbnail: { url: LOGO },
                 fields: o.fields,
-                footer: { text: "LSSD  •  Pouze pro služební použití — Official Use Only  •  " + o.no, icon_url: LOGO },
+                footer: { text: "Pouze pro služební použití  ·  " + o.no, icon_url: LOGO },
                 timestamp: new Date().toISOString()
             };
             if (o.image) e.image = { url: o.image };
