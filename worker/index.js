@@ -49,6 +49,20 @@ function brand(e, footerText) {
     if (!e.timestamp) e.timestamp = new Date().toISOString();
     return e;
 }
+// Sjednocení textů ze starších formulářů: "SEKCE A — ZADRŽENÁ OSOBA" -> "Zadržená osoba", delší texty jako citace
+const isCaps = (t) => /[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]/.test(t) && t === t.toUpperCase();
+const sentence = (t) => { t = String(t).trim(); if (!isCaps(t)) return t; const l = t.toLocaleLowerCase('cs'); return l.charAt(0).toLocaleUpperCase('cs') + l.slice(1); };
+function tidy(e) {
+    if (e.title) e.title = sentence(e.title).slice(0, 256);
+    if (e.description) e.description = e.description.split('\n').filter(l => !/^[━─\-=_]{6,}$/.test(l.trim()) && !/^\*\*Vyhotoveno:?\*\*/.test(l.trim()))
+        .map(l => l.replace(/^\*\*(Formulář|Číslo záznamu):\*\*\s*/, '**$1**  ')).join('\n').trim();
+    (e.fields || []).forEach(f => {
+        if (f.name !== '\u200b') f.name = sentence(f.name.replace(/^SEKCE\s+[A-Z]\s*[—–-]\s*/i, '')).slice(0, 256);
+        if (!f.inline && f.value && f.value !== '—' && !f.value.includes('**') && !f.value.startsWith('>'))
+            f.value = f.value.split('\n').map(l => '> ' + l).join('\n').slice(0, 1024);
+    });
+    return e;
+}
 const docNo = (code) => 'LSSD-' + code + '-' + Math.floor(100000 + Math.random() * 900000);
 
 const TOKEN_TTL_SECONDS = 12 * 60 * 60;
@@ -269,6 +283,7 @@ async function handleSubmit(request, url, env) {
     const embed = cleanEmbed(body.embeds[0]);
     if (!embed) return reply(400, origin, 'Bad embed');
 
+    tidy(embed);
     // Ověřený odesílatel se zapíše do zprávy. Z formuláře ho podvrhnout nejde.
     let footer = (embed.footer && embed.footer.text) || 'Pouze pro služební použití';
     if (who) {
@@ -297,15 +312,17 @@ const botHeaders = (env) => ({ Authorization: `Bot ${env.BOT_TOKEN}`, 'Content-T
 function officialEmbed(kind, text, who, env) {
     const dm = kind === 'dm';
     const no = docNo(dm ? 'PZ' : 'OZN');
+    const now = Math.floor(Date.now() / 1000);
     return brand({
-        title: dm ? 'Soukromá zpráva' : 'Oznámení',
+        title: dm ? 'Služební sdělení' : 'Oznámení',
         description: text,
         color: C.GOLD,
         fields: [
-            { name: 'Odesílatel', value: `${String(who.u).slice(0, 60)}\n${String(who.r).slice(0, 40)}`, inline: true },
+            { name: 'Od', value: `${String(who.r).slice(0, 40)} ${String(who.u).slice(0, 60)}`.trim(), inline: true },
+            { name: 'Datum', value: `<t:${now}:f>`, inline: true },
             { name: 'Číslo dokumentu', value: '`' + no + '`', inline: true },
         ],
-    }, dm ? 'Soukromé služební sdělení  ·  Neposílejte dál' : 'Oficiální oznámení  ·  Sheriff\'s Department');
+    }, dm ? 'Důvěrné  ·  Určeno pouze adresátovi' : 'Oficiální oznámení  ·  Los Santos County Sheriff\'s Department');
 }
 
 async function listOfficers(env) {
@@ -1007,8 +1024,8 @@ async function finishApp(env, app, div, editMessage) {
     if (ok && inv) fields.push({ name: 'Discord divize', value: inv });
     const embed = brand({
         title: (ok ? `Přihláška přijata  ·  ${name}` : `Přihláška zamítnuta  ·  ${name}`).slice(0, 256),
-        description: ok ? (inv ? 'Byl jsi přijat do divize. Připoj se na její Discord přes pozvánku níže.' : 'Byl jsi přijat do divize. Další informace ti pošle velitel divize.')
-            : 'Tvoje přihláška do divize byla zamítnuta.',
+        description: ok ? (inv ? 'Vaše přihláška do divize byla přijata. Připojte se prosím na Discord divize přes pozvánku níže.' : 'Vaše přihláška do divize byla přijata. Další pokyny vám pošle velitel divize.')
+            : 'Vaše přihláška do divize byla zamítnuta. Děkujeme za projevený zájem.',
         color: ok ? C.GREEN : C.RED, fields,
         timestamp: app.decidedAt,
     }, `Nábor do divize  ·  Rozhodl: ${app.decidedBy}`);
