@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SAST — Roster & Evidence</title>
-    <link rel="icon" type="image/png" href="logo.png?v=2">
-    <link rel="apple-touch-icon" href="logo.png?v=2">
+    <title>LSSD — Roster & Evidence</title>
+    <link rel="icon" type="image/png" href="logo.png?v=3">
+    <link rel="apple-touch-icon" href="logo.png?v=3">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
-    <link rel="stylesheet" href="sast.css?v=1">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600&display=swap">
+    <link rel="stylesheet" href="sast.css?v=2">
     <style>
 .search-box {
             margin-bottom: 1.5rem;
@@ -21,21 +21,21 @@
             max-width: 300px;
             padding: 0.7rem 1rem;
             background-color: #ffffff;
-            border: 1px solid #d9dfe7;
+            border: 1px solid #dedbd0;
             border-radius: 6px;
             color: #16202e;
             font-size: 0.95rem;
         }
 .search-box input:focus {
             outline: none;
-            border-color: #b38b1d;
+            border-color: #a8842c;
         }
 .container { max-width: 1640px; }
 #rosterTable { min-width: 1350px; }
 #rosterTable th { white-space: nowrap; }
 .table-container {
             background-color: #ffffff;
-            border: 1px solid #d9dfe7;
+            border: 1px solid #dedbd0;
             border-radius: 4px;
             overflow-x: auto;
         }
@@ -47,7 +47,7 @@ table {
         }
 th, td {
             padding: 0.9rem 1rem;
-            border-bottom: 1px solid #d9dfe7;
+            border-bottom: 1px solid #dedbd0;
         }
 th {
             background-color: #ffffff;
@@ -58,12 +58,12 @@ th {
             letter-spacing: 1px;
         }
 tr:hover {
-            background-color: #eef1f5;
+            background-color: #efede6;
         }
 .badge-shift {
-            background-color: #eef1f5;
-            color: #1d4f91;
-            border: 1px solid #d9dfe7;
+            background-color: #efede6;
+            color: #2b6447;
+            border: 1px solid #dedbd0;
             padding: 0.2rem 0.5rem;
             border-radius: 4px;
             font-weight: bold;
@@ -73,10 +73,10 @@ tr:hover {
 .insig-box { display: inline-flex; align-items: center; justify-content: center; width: 46px; min-height: 24px; flex: none; }
 .insig.gold { color: #7a5c0b; fill: #7a5c0b; filter: drop-shadow(0 1px 1px rgba(16, 24, 40, 0.12)); }
 .insig.silver { color: #cfd6e2; fill: #cfd6e2; filter: drop-shadow(0 1px 1px rgba(16, 24, 40, 0.12)); }
-.insig.steel { color: #1d4f91; fill: #1d4f91; filter: drop-shadow(0 1px 1px rgba(16, 24, 40, 0.12)); }
+.insig.steel { color: #2b6447; fill: #2b6447; filter: drop-shadow(0 1px 1px rgba(16, 24, 40, 0.12)); }
 .insig.probation { color: #5d6879; fill: none; stroke: #8b98a9; stroke-width: 1.4; }
 .section-header {
-            background-color: #f8f9fb !important;
+            background-color: #faf9f5 !important;
             color: #7a5c0b;
             font-weight: bold;
             text-align: center;
@@ -87,9 +87,9 @@ tr:hover {
 #rosterTable { width: 100%; }
 .toolbar { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
 .toolbar .left, .toolbar .right { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
-.rbtn { font: inherit; font-weight: 700; font-size: .85rem; cursor: pointer; border-radius: 6px; padding: .5rem .9rem; border: 1px solid #24609f; background: #1e3a8a; color: #fff; }
+.rbtn { font: inherit; font-weight: 700; font-size: .85rem; cursor: pointer; border-radius: 6px; padding: .5rem .9rem; border: 1px solid #2b6447; background: #1f4d36; color: #fff; }
 .rbtn:hover { filter: brightness(1.15); }
-.rbtn.ghost { background: #fff; color: #1e3a8a; border-color: #94a3b8; }
+.rbtn.ghost { background: #fff; color: #1f4d36; border-color: #94a3b8; }
 .rbtn.danger { background: #fff; color: #b42318; border-color: #b91c1c; }
 .rbtn.ok { background: #166534; border-color: #22c55e; }
 .rbtn.sm { padding: .15rem .45rem; font-size: .75rem; }
@@ -102,25 +102,31 @@ tr:hover {
 #rosterTable td.cert input { width: 16px; height: 16px; accent-color: #c59b27; }
 .chk { color: #166534; font-weight: 800; }
 .shift-pill { display: inline-block; min-width: 120px; text-align: center; padding: .15rem .7rem; border-radius: 999px; font-weight: 700; font-size: .78rem; color: #16202e; background: #e6eaf0; white-space: nowrap; }
-.editing td input[type=text], .editing td select, .sec-title-input { width: 100%; min-width: 70px; background: #ffffff; color: #16202e; border: 1px solid #d9dfe7; border-radius: 4px; padding: .3rem .4rem; font: inherit; font-size: .82rem; }
+.editing td input[type=text], .editing td select, .sec-title-input { width: 100%; min-width: 70px; background: #ffffff; color: #16202e; border: 1px solid #dedbd0; border-radius: 4px; padding: .3rem .4rem; font: inherit; font-size: .82rem; }
 .sec-title-input { max-width: 360px; text-align: center; font-weight: 700; color: #7a5c0b; }
 .row-tools { white-space: nowrap; }
 .empty-note { text-align: center; color: #5d6879; padding: 1.2rem; }
-#importBox { display: none; margin-bottom: 1rem; background: #ffffff; border: 1px solid #d9dfe7; border-radius: 4px; padding: 1rem; }
-#importBox textarea { width: 100%; min-height: 140px; background: #ffffff; color: #16202e; border: 1px solid #d9dfe7; border-radius: 6px; padding: .6rem; font-family: monospace; font-size: .8rem; }
+#importBox { display: none; margin-bottom: 1rem; background: #ffffff; border: 1px solid #dedbd0; border-radius: 4px; padding: 1rem; }
+#importBox textarea { width: 100%; min-height: 140px; background: #ffffff; color: #16202e; border: 1px solid #dedbd0; border-radius: 6px; padding: .6rem; font-family: monospace; font-size: .8rem; }
     </style>
     <script src="sasp-embed.js?v=3"></script>
     <script src="sasp-gate.js?v=4"></script>
 </head>
 <body>
     <a class="skip" href="#obsah">Přeskočit na obsah</a>
+    <div class="topbar">
+        <div class="wrap">
+            <span>County of Los Santos · Oficiální portál šerifského úřadu</span>
+            <span class="tb-links"><a href="kariera.html">Nábor je otevřen</a><a href="formalcomplaint.html">Podat stížnost</a><span>Tísňová linka 911</span></span>
+        </div>
+    </div>
     <header class="site-header">
         <a class="brand" href="index.html">
-            <img src="logo.png?v=2" alt="Odznak San Andreas State Troopers">
+            <img src="logo.png?v=3" alt="Hvězda Los Santos County Sheriff">
             <span class="brand-text">
-                <span class="brand-state">State of San Andreas · Department of Public Safety</span>
-                <span class="brand-name">San Andreas State Troopers</span>
-                <span class="brand-motto">Oběť · Čest · Služba</span>
+                <span class="brand-state">County of Los Santos</span>
+                <span class="brand-name">Los Santos County Sheriff's Department</span>
+                <span class="brand-motto">A Tradition of Service</span>
             </span>
         </a>
         <div class="hdr-user"></div>
@@ -129,11 +135,13 @@ tr:hover {
         <div class="wrap">
             <a href="index.html">Úvod</a>
             <a href="o-nas.html">O nás</a>
-            <a href="divize.html">Divize</a>
             <a href="vedeni.html">Vedení</a>
-            <a href="media.html">Media Relations</a>
+            <a href="stanice.html">Stanice</a>
+            <a href="divize.html">Divize</a>
+            <a href="informace.html">Pro veřejnost</a>
+            <a href="media.html">Novinky</a>
+            <a href="kariera.html">Kariéra</a>
             <a href="kontakty.html">Kontakty</a>
-            <a href="formalcomplaint.html">Podat stížnost</a>
         </div>
     </nav>
     <div class="crumbs"><div class="wrap"><a href="index.html">Úvod</a><span aria-hidden="true">/</span><a href="interni.html">Interní systém</a><span aria-hidden="true">/</span><span aria-current="page">Personální roster</span></div></div>
@@ -160,7 +168,7 @@ tr:hover {
 
         <div class="page-title">
             <h2>Roster Sboru — Evidence Příslušníků</h2>
-            <p>Přehled příslušníků San Andreas State Troopers: hodnosti, volací znaky, odznaky, směny a certifikace.</p>
+            <p>Přehled příslušníků Los Santos County Sheriff's Department: hodnosti, volací znaky, odznaky, směny a certifikace.</p>
         </div>
 
         <div id="msg" class="msg"></div>
@@ -202,20 +210,20 @@ tr:hover {
     <footer class="site-footer">
         <div class="wrap foot-grid">
             <div class="foot-brand">
-                <img src="logo.png?v=2" alt="">
+                <img src="logo.png?v=3" alt="">
                 <div>
-                    <small>State of San Andreas</small>
-                    <b>San Andreas State Troopers</b>
-                    <p>Státní policejní sbor pro dálnice, dopravu a venkovské oblasti státu San Andreas.</p>
+                    <small>County of Los Santos</small>
+                    <b>Los Santos County Sheriff's Department</b>
+                    <p>A Tradition of Service. Šerifský úřad okresu Los Santos: hlídková služba, vazba, soudní služba a pomoc veřejnosti.</p>
                 </div>
             </div>
             <div>
-                <h4>O sboru</h4>
-                <ul><li><a href="o-nas.html">O nás</a></li><li><a href="historie.html">Historie</a></li><li><a href="vedeni.html">Vedení</a></li><li><a href="divize.html">Divize</a></li></ul>
+                <h4>Úřad šerifa</h4>
+                <ul><li><a href="o-nas.html">O nás</a></li><li><a href="o-nas.html#poslani">Poslání a hodnoty</a></li><li><a href="vedeni.html">Vedení</a></li><li><a href="stanice.html">Stanice</a></li><li><a href="divize.html">Divize</a></li><li><a href="historie.html">Historie</a></li></ul>
             </div>
             <div>
                 <h4>Pro veřejnost</h4>
-                <ul><li><a href="kontakty.html">Kontakty</a></li><li><a href="formalcomplaint.html">Podání stížnosti</a></li><li><a href="media.html">Media Relations</a></li><li><a href="galerie.html">Fotogalerie</a></li></ul>
+                <ul><li><a href="informace.html">Služby a informace</a></li><li><a href="kontakty.html">Kontakty</a></li><li><a href="formalcomplaint.html">Podání stížnosti</a></li><li><a href="media.html">Novinky</a></li><li><a href="galerie.html">Fotogalerie</a></li><li><a href="kariera.html">Kariéra</a></li></ul>
             </div>
             <div>
                 <h4>Pro příslušníky</h4>
@@ -224,8 +232,8 @@ tr:hover {
         </div>
         <div class="foot-legal">
             <div class="wrap">
-                <span>© 2026 State of San Andreas · San Andreas State Troopers</span>
-                <span>Fiktivní sbor herního (RP) serveru, bez vazby na skutečné úřady.</span>
+                <span>© 2026 County of Los Santos · Los Santos County Sheriff's Department</span>
+                <span>Fiktivní šerifský úřad herního (RP) serveru, bez vazby na skutečné úřady.</span>
             </div>
         </div>
     </footer>
@@ -248,7 +256,9 @@ tr:hover {
             "deputy commissioner": "ins-deputy", "staff commissioner": "ins-colonel", "colonel": "ins-colonel", "col.": "ins-colonel",
             "lieutenant colonel": "ins-ltcol", "lt. colonel": "ins-ltcol", "lt colonel": "ins-ltcol", "lt. col.": "ins-ltcol", "ltcol": "ins-ltcol", "commander": "ins-ltcol",
             "area commander": "ins-ltcol", "captain": "ins-captain", "lieutenant": "ins-lieutenant", "sergeant": "ins-sgt",
-            "senior state trooper": "ins-senior", "state trooper": "ins-t3", "trooper iii": "ins-t2"
+            "senior state trooper": "ins-senior", "state trooper": "ins-t3", "trooper iii": "ins-t2",
+            "sheriff": "ins-commissioner", "undersheriff": "ins-deputy", "assistant sheriff": "ins-assistant", "asst. sheriff": "ins-assistant",
+            "division chief": "ins-colonel", "chief": "ins-colonel", "bonus deputy": "ins-senior", "senior deputy": "ins-senior", "deputy ii": "ins-t3", "deputy i": "ins-t2"
         };
 
         var roster = null, saved = null, canEdit = false, editing = false;
@@ -271,7 +281,7 @@ tr:hover {
             var id = INSIG[key];
             if (id) {
                 var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-                svg.setAttribute("class", "insig " + (/(trooper)/.test(key) ? "steel" : "gold"));
+                svg.setAttribute("class", "insig " + (/(trooper)|^(senior |bonus )?deputy( [iv]+)?$/.test(key) ? "steel" : "gold"));
                 svg.setAttribute("width", "24"); svg.setAttribute("height", "24");
                 var use = document.createElementNS("http://www.w3.org/2000/svg", "use");
                 use.setAttribute("href", "#" + id); svg.appendChild(use); box.appendChild(svg);

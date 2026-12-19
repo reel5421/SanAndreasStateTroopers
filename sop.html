@@ -3,25 +3,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SAST — Standard Operating Procedure (SOP)</title>
-    <link rel="icon" type="image/png" href="logo.png?v=2">
-    <link rel="apple-touch-icon" href="logo.png?v=2">
+    <title>LSSD — Standard Operating Procedure (SOP)</title>
+    <link rel="icon" type="image/png" href="logo.png?v=3">
+    <link rel="apple-touch-icon" href="logo.png?v=3">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
-    <link rel="stylesheet" href="sast.css?v=1">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600&display=swap">
+    <link rel="stylesheet" href="sast.css?v=2">
     <style>
 .sop-card {
             background-color: #ffffff;
-            border: 1px solid #d9dfe7;
+            border: 1px solid #dedbd0;
             border-radius: 4px;
             padding: 2rem;
             margin-bottom: 2rem;
         }
 .sop-card h3 {
-            color: #1d4f91;
+            color: #2b6447;
             font-size: 1.4rem;
-            border-bottom: 1px solid #d9dfe7;
+            border-bottom: 1px solid #dedbd0;
             padding-bottom: 0.6rem;
             margin-bottom: 1.2rem;
         }
@@ -41,7 +41,7 @@
         }
 .highlight-box {
             background-color: #ffffff;
-            border-left: 4px solid #b38b1d;
+            border-left: 4px solid #a8842c;
             padding: 1rem;
             border-radius: 4px;
             margin: 1rem 0;
@@ -62,8 +62,8 @@
             margin-top: 1rem;
         }
 .code-item {
-            background-color: #f3f5f8;
-            border: 1px solid #d9dfe7;
+            background-color: #f5f4ef;
+            border: 1px solid #dedbd0;
             padding: 0.8rem 1rem;
             border-radius: 6px;
         }
@@ -71,51 +71,57 @@
             color: #7a5c0b;
         }
 .law-item {
-            background-color: #f3f5f8;
-            border: 1px solid #d9dfe7;
+            background-color: #f5f4ef;
+            border: 1px solid #dedbd0;
             padding: 0.8rem 1rem;
             border-radius: 6px;
             margin-bottom: 0.8rem;
         }
 .law-item strong {
-            color: #1d4f91;
+            color: #2b6447;
         }
 .law-price {
             color: #166534;
             font-weight: bold;
         }
 .doc-meta { display: grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap: .8rem; margin-bottom: 2rem; }
-.doc-meta div { background: #f8f9fb; border: 1px solid #d9dfe7; border-radius: 4px; padding: .8rem 1rem; font-size: .9rem; color: #5d6879; }
+.doc-meta div { background: #faf9f5; border: 1px solid #dedbd0; border-radius: 4px; padding: .8rem 1rem; font-size: .9rem; color: #5d6879; }
 .doc-meta strong { display: block; color: #7a5c0b; font-size: .72rem; letter-spacing: 1px; text-transform: uppercase; margin-bottom: .2rem; }
 .toc { display: grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap: .6rem; margin-top: 1rem; }
-.toc a { display: flex; gap: .7rem; align-items: center; padding: .7rem 1rem; background: #f8f9fb; border: 1px solid #d9dfe7; border-radius: 4px; color: #16202e; text-decoration: none; font-weight: 600; font-size: .92rem; transition: border-color .18s,color .18s; }
-.toc a:hover { border-color: #b38b1d; color: #7a5c0b; }
+.toc a { display: flex; gap: .7rem; align-items: center; padding: .7rem 1rem; background: #faf9f5; border: 1px solid #dedbd0; border-radius: 4px; color: #16202e; text-decoration: none; font-weight: 600; font-size: .92rem; transition: border-color .18s,color .18s; }
+.toc a:hover { border-color: #a8842c; color: #7a5c0b; }
 .toc a span { color: #7a5c0b; font-weight: 800; min-width: 2rem; }
-.chapter-no { display: inline-block; background: linear-gradient(135deg,#b38b1d,#b38b1d); color: #0b0e14; font-weight: 800; font-size: .75rem; letter-spacing: 1px; padding: .2rem .6rem; border-radius: 6px; margin-right: .6rem; vertical-align: middle; }
-.sec { margin-top: 1.6rem; padding-top: 1.2rem; border-top: 1px dashed #d9dfe7; }
+.chapter-no { display: inline-block; background: linear-gradient(135deg,#a8842c,#a8842c); color: #0b0e14; font-weight: 800; font-size: .75rem; letter-spacing: 1px; padding: .2rem .6rem; border-radius: 6px; margin-right: .6rem; vertical-align: middle; }
+.sec { margin-top: 1.6rem; padding-top: 1.2rem; border-top: 1px dashed #dedbd0; }
 .sec:first-of-type { border-top: none; padding-top: 0; margin-top: 1rem; }
 .sec-id { color: #7a5c0b; font-weight: 800; margin-right: .4rem; }
 .sec h4 { margin-top: 0 !important; }
-.tag { display: inline-block; font-size: .68rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; padding: .12rem .5rem; border-radius: 5px; margin-right: .4rem; background: #1e3a8a; color: #fff; vertical-align: middle; }
+.tag { display: inline-block; font-size: .68rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; padding: .12rem .5rem; border-radius: 5px; margin-right: .4rem; background: #1f4d36; color: #fff; vertical-align: middle; }
 .tag.proc { background: #e8f5ec; }
 .rank-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: .92rem; }
-.rank-table th, .rank-table td { padding: .55rem .8rem; text-align: left; border-bottom: 1px solid #d9dfe7; }
-.rank-table th { color: #7a5c0b; font-size: .74rem; letter-spacing: 1px; text-transform: uppercase; background: #f8f9fb; }
+.rank-table th, .rank-table td { padding: .55rem .8rem; text-align: left; border-bottom: 1px solid #dedbd0; }
+.rank-table th { color: #7a5c0b; font-size: .74rem; letter-spacing: 1px; text-transform: uppercase; background: #faf9f5; }
     </style>
     <script src="sasp-embed.js?v=3"></script>
     <script src="sasp-gate.js?v=4"></script>
     <script src="config.js"></script>
-    <script src="sasp-edit.js?v=1"></script>
+    <script src="sasp-edit.js?v=2"></script>
 </head>
 <body>
     <a class="skip" href="#obsah">Přeskočit na obsah</a>
+    <div class="topbar">
+        <div class="wrap">
+            <span>County of Los Santos · Oficiální portál šerifského úřadu</span>
+            <span class="tb-links"><a href="kariera.html">Nábor je otevřen</a><a href="formalcomplaint.html">Podat stížnost</a><span>Tísňová linka 911</span></span>
+        </div>
+    </div>
     <header class="site-header">
         <a class="brand" href="index.html">
-            <img src="logo.png?v=2" alt="Odznak San Andreas State Troopers">
+            <img src="logo.png?v=3" alt="Hvězda Los Santos County Sheriff">
             <span class="brand-text">
-                <span class="brand-state">State of San Andreas · Department of Public Safety</span>
-                <span class="brand-name">San Andreas State Troopers</span>
-                <span class="brand-motto">Oběť · Čest · Služba</span>
+                <span class="brand-state">County of Los Santos</span>
+                <span class="brand-name">Los Santos County Sheriff's Department</span>
+                <span class="brand-motto">A Tradition of Service</span>
             </span>
         </a>
         <div class="hdr-user"></div>
@@ -124,11 +130,13 @@
         <div class="wrap">
             <a href="index.html">Úvod</a>
             <a href="o-nas.html">O nás</a>
-            <a href="divize.html">Divize</a>
             <a href="vedeni.html">Vedení</a>
-            <a href="media.html">Media Relations</a>
+            <a href="stanice.html">Stanice</a>
+            <a href="divize.html">Divize</a>
+            <a href="informace.html">Pro veřejnost</a>
+            <a href="media.html">Novinky</a>
+            <a href="kariera.html">Kariéra</a>
             <a href="kontakty.html">Kontakty</a>
-            <a href="formalcomplaint.html">Podat stížnost</a>
         </div>
     </nav>
     <div class="crumbs"><div class="wrap"><a href="index.html">Úvod</a><span aria-hidden="true">/</span><a href="interni.html">Interní systém</a><span aria-hidden="true">/</span><span aria-current="page">Předpisy a SOP</span></div></div>
@@ -138,20 +146,20 @@
         <a href="interni.html" class="btn-back">&larr; Zpět do interního systému</a>
 
         <div class="page-title">
-            <h2>SAST Policy Manual (SPM)</h2>
-            <p>Standard Operating Procedure — závazný soubor politik a postupů pro všechny příslušníky San Andreas State Troopers.</p>
+            <h2>LSSD Policy Manual (SPM)</h2>
+            <p>Standard Operating Procedure — závazný soubor politik a postupů pro všechny příslušníky Los Santos County Sheriff's Department.</p>
         </div>
 
         <div class="doc-meta">
             <div><strong>Dokument</strong>SPM 100.1 — Standard Operating Procedure</div>
-            <div><strong>Platí pro</strong>Všechny hodnosti, Commissioner až Probationary Trooper</div>
+            <div><strong>Platí pro</strong>Všechny hodnosti, Sheriff až Deputy Trainee</div>
             <div><strong>Odpovědné oddělení (OPI)</strong>Administration and Standards Bureau</div>
             <div><strong>Revize</strong>Prosinec 2026</div>
         </div>
 
         <div class="sop-card">
             <h3>Předmluva</h3>
-            <p>San Andreas State Troopers (SAST) je státní složka, jejíž odpovědnost zahrnuje dohled nad dálnicemi a silničním provozem i obecné vymáhání práva na celém území státu. Tento manuál dává příslušníkům v terénu jednotné politiky a postupy, aby bylo vymáhání práva <strong>spravedlivé, nestranné a jednotné</strong>.</p>
+            <p>Los Santos County Sheriff's Department (LSSD) je šerifský úřad okresu Los Santos. Odpovídá za hlídkovou službu na území okresu mimo městskou policii, za okresní vazbu a soudní službu a za obecné vymáhání práva v celém okrese. Tento manuál dává příslušníkům v terénu jednotné politiky a postupy, aby bylo vymáhání práva <strong>spravedlivé, nestranné a jednotné</strong>.</p>
             <p>Základním měřítkem každého zásahu je <strong>odborný úsudek</strong> a respekt k ústavním a zákonným právům každého člověka. Žádný předpis nedokáže popsat všechny situace. Kde manuál mlčí, jedná příslušník tak, aby obstál před nadřízeným, vnitřním šetřením i veřejností.</p>
             <p><em>Pojmy:</em> <strong>Politika</strong> říká, co je příslušník povinen dodržet. <strong>Postup</strong> říká, jak to provést. <strong>Supervisor</strong> je příslušník v hodnosti Sergeant a výše, který je právě ve službě.</p>
 
@@ -159,7 +167,7 @@
             <div class="toc">
                 <a href="#k1"><span>1</span> Hlídková služba a obecné zásady</a>
                 <a href="#k2"><span>2</span> Radiokomunikace a 10-kódy</a>
-                <a href="#k3"><span>3</span> Dopravní kontrola (Highway Enforcement)</a>
+                <a href="#k3"><span>3</span> Dopravní kontrola (Traffic Enforcement)</a>
                 <a href="#k4"><span>4</span> Pronásledování a PIT manévr</a>
                 <a href="#k5"><span>5</span> Zatýkání a práva Miranda</a>
                 <a href="#k6"><span>6</span> Použití síly (Use of Force)</a>
@@ -173,7 +181,7 @@
             <h3><span class="chapter-no">KAPITOLA 1</span>Hlídková služba a obecné zásady</h3>
             <div class="sec">
                 <h4><span class="sec-id">1.1</span>Účel a působnost</h4>
-                <p><span class="tag">Politika</span>Příslušníci SAST zajišťují bezpečnost občanů, vymáhání práva a plynulý a bezpečný silniční provoz. Manuál platí pro všechny příslušníky bez ohledu na hodnost nebo divizi (Patrol Division, SWAT, Traffic Enforcement Bureau a další).</p>
+                <p><span class="tag">Politika</span>Příslušníci LSSD zajišťují bezpečnost občanů, vymáhání práva a plynulý a bezpečný silniční provoz. Manuál platí pro všechny příslušníky bez ohledu na hodnost nebo divizi (Patrol Division, SWAT, Traffic Enforcement Bureau a další).</p>
             </div>
             <div class="sec">
                 <h4><span class="sec-id">1.2</span>Základní kodex</h4>
@@ -191,7 +199,7 @@
             <div class="sec">
                 <h4><span class="sec-id">1.4</span>Nástup a ukončení služby</h4>
                 <ol>
-                    <li>Po nástupu nahlaste na rádiu <strong>10-8</strong> a svůj volací znak (State-X).</li>
+                    <li>Po nástupu nahlaste na rádiu <strong>10-8</strong> a svůj volací znak (např. 1-Adam-12).</li>
                     <li>Zkontrolujte přidělené služební vozidlo (majáky, rádio, výbava) a nahlaste případné závady Supervisorovi.</li>
                     <li>Po skončení služby nahlaste <strong>10-7</strong>, odevzdejte hlášení a vozidlo vraťte na určené místo.</li>
                 </ol>
@@ -202,10 +210,11 @@
                 <table class="rank-table">
                     <thead><tr><th>Skupina</th><th>Hodnosti</th></tr></thead>
                     <tbody>
-                        <tr><td>Command Staff</td><td>Commissioner, Deputy Commissioner, Assistant Commissioner, Colonel, Lieutenant Colonel, Captain, Lieutenant</td></tr>
-                        <tr><td>Supervisoři</td><td>Staff Sergeant, Master Sergeant, Sergeant</td></tr>
-                        <tr><td>Troopeři</td><td>Senior Trooper, Trooper 3rd Class, Trooper 2nd Class, Trooper 1st Class</td></tr>
-                        <tr><td>Nováčci</td><td>Probationary Trooper</td></tr>
+                        <tr><td>Executive Staff</td><td>Sheriff, Undersheriff, Assistant Sheriff, Division Chief</td></tr>
+                        <tr><td>Command Staff</td><td>Commander, Captain, Lieutenant</td></tr>
+                        <tr><td>Supervisoři</td><td>Sergeant</td></tr>
+                        <tr><td>Deputies</td><td>Bonus Deputy, Senior Deputy, Deputy II, Deputy I</td></tr>
+                        <tr><td>Nováčci</td><td>Deputy Trainee</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -313,10 +322,10 @@
         </div>
 
         <div class="sop-card" id="k3">
-            <h3><span class="chapter-no">KAPITOLA 3</span>Dopravní kontrola (Highway Enforcement)</h3>
+            <h3><span class="chapter-no">KAPITOLA 3</span>Dopravní kontrola (Traffic Enforcement)</h3>
             <div class="sec">
                 <h4><span class="sec-id">3.1</span>Politika</h4>
-                <p><span class="tag">Politika</span>Dopravní kontrola se provádí z důvodu zjištěného nebo důvodně podezřelého porušení předpisů. Cílem je bezpečné zastavení, spravedlivé řešení a ochrana všech zúčastněných. Dohled nad provozem na dálnicích je hlavním posláním SAST.</p>
+                <p><span class="tag">Politika</span>Dopravní kontrola se provádí z důvodu zjištěného nebo důvodně podezřelého porušení předpisů. Cílem je bezpečné zastavení, spravedlivé řešení a ochrana všech zúčastněných. Dohled nad provozem na dálnicích je hlavním posláním LSSD.</p>
             </div>
             <div class="sec">
                 <h4><span class="sec-id">3.2</span>Standardní dopravní kontrola (10-11)</h4>
@@ -371,10 +380,10 @@
                 <h4><span class="sec-id">4.4</span>PIT manévr — pravidla a odpovědnost</h4>
                 <ul>
                     <li>O provedení PIT manévru není nutné předem žádat velení ani Supervisora na rádiu.</li>
-                    <li>Každý Trooper posoudí situaci samostatně na základě vlastního uvážení a vyhodnocení aktuálního rizika.</li>
+                    <li>Každý deputy posoudí situaci samostatně na základě vlastního uvážení a vyhodnocení aktuálního rizika.</li>
                 </ul>
                 <div class="alert-box">
-                    <strong>Osobní odpovědnost:</strong> Trooper, který se rozhodne PIT manévr provést, nese plnou služební i právní odpovědnost za případné následky (např. škoda způsobená civilistům, zničení služebního auta, nepřiměřené ohrožení na životě). Při neuváženém použití čelí vnitřnímu vyšetřování a interním trestům.
+                    <strong>Osobní odpovědnost:</strong> Deputy, který se rozhodne PIT manévr provést, nese plnou služební i právní odpovědnost za případné následky (např. škoda způsobená civilistům, zničení služebního auta, nepřiměřené ohrožení na životě). Při neuváženém použití čelí vnitřnímu vyšetřování a interním trestům.
                 </div>
                 <div class="highlight-box">
                     <strong>Striktní zákaz:</strong> Je přísně zakázáno provádět PIT manévr na motocykly a čtyřkolky!
@@ -401,7 +410,7 @@
             <div class="sec">
                 <h4><span class="sec-id">5.3</span>Práva Miranda</h4>
                 <p>Před jakýmkoliv formálním výslechem nebo eskortou do cely je nutné podezřelému přečíst práva:</p>
-                <div class="highlight-box" style="border-left-color: #24609f; font-style: italic; font-size: 1.05rem; color: #16202e;">
+                <div class="highlight-box" style="border-left-color: #2b6447; font-style: italic; font-size: 1.05rem; color: #16202e;">
                     "Máte právo nevypovídat. Cokoli řeknete, může být a bude použito proti vám u soudu.
                     Máte právo poradit se s advokátem a mít ho přítomného během výslechu.
                     Pokud si nemůžete dovolit advokáta, bude vám před výslechem ustanoven, pokud si to budete přát.
@@ -418,7 +427,7 @@
             <h3><span class="chapter-no">KAPITOLA 6</span>Použití síly (Use of Force)</h3>
             <div class="sec">
                 <h4><span class="sec-id">6.1</span>Politika</h4>
-                <p><span class="tag">Politika</span>Příslušníci SAST používají sílu jen v takové míře, která je <strong>nezbytná a přiměřená</strong> odporu, kterému čelí. Jakmile odpor ustane, ustává i použití síly.</p>
+                <p><span class="tag">Politika</span>Příslušníci LSSD používají sílu jen v takové míře, která je <strong>nezbytná a přiměřená</strong> odporu, kterému čelí. Jakmile odpor ustane, ustává i použití síly.</p>
             </div>
             <div class="sec">
                 <h4><span class="sec-id">6.2</span>Stupně použití síly</h4>
@@ -479,7 +488,7 @@
 
         <div class="sop-card" id="p1">
             <h3><span class="chapter-no">PŘÍLOHA A</span>Výňatek z Trestního a Dopravního Zákoníku (California Model)</h3>
-            <p style="margin-bottom: 1rem;">Pro potřeby hlídkové služby používá SAST paragrafy vycházející z kalifornské legislativy (Penal Code = PC, Vehicle Code = VC).</p>
+            <p style="margin-bottom: 1rem;">Pro potřeby hlídkové služby používá LSSD paragrafy vycházející z kalifornské legislativy (Penal Code = PC, Vehicle Code = VC).</p>
 
             <h4>A. Dopravní přestupky (Vehicle Code – VC)</h4>
             <div class="law-item">
@@ -527,20 +536,20 @@
     <footer class="site-footer">
         <div class="wrap foot-grid">
             <div class="foot-brand">
-                <img src="logo.png?v=2" alt="">
+                <img src="logo.png?v=3" alt="">
                 <div>
-                    <small>State of San Andreas</small>
-                    <b>San Andreas State Troopers</b>
-                    <p>Státní policejní sbor pro dálnice, dopravu a venkovské oblasti státu San Andreas.</p>
+                    <small>County of Los Santos</small>
+                    <b>Los Santos County Sheriff's Department</b>
+                    <p>A Tradition of Service. Šerifský úřad okresu Los Santos: hlídková služba, vazba, soudní služba a pomoc veřejnosti.</p>
                 </div>
             </div>
             <div>
-                <h4>O sboru</h4>
-                <ul><li><a href="o-nas.html">O nás</a></li><li><a href="historie.html">Historie</a></li><li><a href="vedeni.html">Vedení</a></li><li><a href="divize.html">Divize</a></li></ul>
+                <h4>Úřad šerifa</h4>
+                <ul><li><a href="o-nas.html">O nás</a></li><li><a href="o-nas.html#poslani">Poslání a hodnoty</a></li><li><a href="vedeni.html">Vedení</a></li><li><a href="stanice.html">Stanice</a></li><li><a href="divize.html">Divize</a></li><li><a href="historie.html">Historie</a></li></ul>
             </div>
             <div>
                 <h4>Pro veřejnost</h4>
-                <ul><li><a href="kontakty.html">Kontakty</a></li><li><a href="formalcomplaint.html">Podání stížnosti</a></li><li><a href="media.html">Media Relations</a></li><li><a href="galerie.html">Fotogalerie</a></li></ul>
+                <ul><li><a href="informace.html">Služby a informace</a></li><li><a href="kontakty.html">Kontakty</a></li><li><a href="formalcomplaint.html">Podání stížnosti</a></li><li><a href="media.html">Novinky</a></li><li><a href="galerie.html">Fotogalerie</a></li><li><a href="kariera.html">Kariéra</a></li></ul>
             </div>
             <div>
                 <h4>Pro příslušníky</h4>
@@ -549,8 +558,8 @@
         </div>
         <div class="foot-legal">
             <div class="wrap">
-                <span>© 2026 State of San Andreas · San Andreas State Troopers</span>
-                <span>Fiktivní sbor herního (RP) serveru, bez vazby na skutečné úřady.</span>
+                <span>© 2026 County of Los Santos · Los Santos County Sheriff's Department</span>
+                <span>Fiktivní šerifský úřad herního (RP) serveru, bez vazby na skutečné úřady.</span>
             </div>
         </div>
     </footer>

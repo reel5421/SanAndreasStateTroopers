@@ -42,7 +42,7 @@ const FORMS = {
 };
 
 // Hodnosti Captain a výš smí posílat oznámení a soukromé zprávy
-const COMMAND_RE = /\b(captain|commander|commissioner)\b/i;   // Captain, Area Commander, Commander, Staff/Asst./Deputy Commissioner, Commissioner
+const COMMAND_RE = /\b(captain|commander|commissioner|chief|undersheriff)\b|\bassistant sheriff\b|^\W*sheriff\W*$/i;   // Captain, Area Commander, Commander, Staff/Asst./Deputy Commissioner, Commissioner
 // Role, které nejsou hodnost (nepočítají se do hodnosti na webu)
 const IGNORE_RE = /^$|trooper on duty|local trooper|high command|a-team|government officials/i;
 const MAX_DM_RECIPIENTS = 20;   // limit Cloudflare: 50 podpožadavků na jedno volání (1 + 2 na příjemce)
@@ -126,7 +126,7 @@ async function handleLogin(url, env) {
     let rank = 'Civilista';
     let isCommand = false;
     if (isOfficer) {
-        rank = 'Příslušník SAST';
+        rank = 'Příslušník LSSD';
         try {
             const rolesRes = await fetch(`https://discord.com/api/guilds/${GUILD_ID}/roles`, {
                 headers: { Authorization: `Bot ${env.BOT_TOKEN}` },
@@ -270,9 +270,9 @@ function officialEmbed(kind, text, who, env) {
     const dm = kind === 'dm';
     const no = (dm ? 'SAST-PZ-' : 'SAST-OZN-') + Math.floor(100000 + Math.random() * 900000);
     return {
-        author: { name: 'SAN ANDREAS STATE TROOPERS', icon_url: logo },
+        author: { name: 'LOS SANTOS COUNTY SHERIFF\'S DEPARTMENT', icon_url: logo },
         title: dm ? 'SOUKROMÁ ZPRÁVA' : 'OZNÁMENÍ',
-        description: '**State Troopers**\n\n' + text,
+        description: '**Sheriff\'s Department**\n\n' + text,
         color: 0x1e3a8a,
         thumbnail: { url: logo },
         fields: [
@@ -527,7 +527,7 @@ function claimEmbed(env, rq) {
     rq.answers.forEach(x => fields.push({ name: x.q.slice(0, 256), value: (x.a || '—').slice(0, 1024) }));
     if (rq.status && rq.status !== 'pending') fields.splice(23, 0, { name: rq.status === 'approved' ? '✅ Schváleno' : '❌ Zamítnuto', value: `${rq.decidedBy}${rq.note ? ' — ' + rq.note : ''}`.slice(0, 1024) });
     return {
-        author: { name: 'SAN ANDREAS STATE TROOPERS', icon_url: logo },
+        author: { name: 'LOS SANTOS COUNTY SHERIFF\'S DEPARTMENT', icon_url: logo },
         title: rq.type === 'create' ? 'ŽÁDOST O ZALOŽENÍ DIVIZE' : 'ŽÁDOST O ZABRÁNÍ DIVIZE',
         description: rq.status === 'pending' ? 'Čeká na schválení vedením sboru.' : '',
         color: rq.status === 'approved' ? 0x16a34a : rq.status === 'rejected' ? 0xdc2626 : 0xc59b27, thumbnail: { url: logo }, fields: fields.slice(0, 25),
@@ -955,7 +955,7 @@ function appEmbed(env, app) {
     const fields = app.answers.map(x => ({ name: x.q.slice(0, 256), value: (x.a || '—').slice(0, 1024) })).slice(0, 24);
     if (done) fields.push({ name: app.status === 'approved' ? '✅ Přijato' : '❌ Zamítnuto', value: `${app.decidedBy}${app.note ? ' — ' + app.note : ''}`.slice(0, 1024) });
     return {
-        author: { name: 'SAN ANDREAS STATE TROOPERS', icon_url: logo },
+        author: { name: 'LOS SANTOS COUNTY SHERIFF\'S DEPARTMENT', icon_url: logo },
         title: `PŘIHLÁŠKA DO DIVIZE — ${app.div.name}`.slice(0, 256),
         description: app.user.id ? `Discord: <@${app.user.id}>` : '',
         color: done ? (app.status === 'approved' ? 0x16a34a : 0xdc2626) : 0x1e3a8a, thumbnail: { url: logo }, fields,

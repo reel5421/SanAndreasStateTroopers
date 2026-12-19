@@ -3,76 +3,34 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SAST — O nás</title>
-    <link rel="icon" type="image/png" href="logo.png?v=2">
-    <link rel="apple-touch-icon" href="logo.png?v=2">
+    <title>LSSD — O nás</title>
+    <meta name="description" content="Poslání, krédo, hodnoty a organizace Los Santos County Sheriff's Department.">
+    <link rel="icon" type="image/png" href="logo.png?v=3">
+    <link rel="apple-touch-icon" href="logo.png?v=3">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
-    <link rel="stylesheet" href="sast.css?v=1">
-    <style>
-.division-card {
-            background-color: #ffffff;
-            border: 1px solid #d9dfe7;
-            border-left: 5px solid #24609f;
-            border-radius: 4px;
-            padding: 1.5rem;
-            margin-bottom: 1.5rem;
-            transition: transform 0.2s, border-color 0.2s;
-        }
-.division-card:hover {
-            transform: translateY(-2px);
-            border-left-color: #24609f;
-        }
-.division-card h3 {
-            color: #1d4f91;
-            margin-bottom: 0.5rem;
-            font-size: 1.4rem;
-        }
-.division-card p {
-            color: #5d6879;
-        }
-.about-hero { display: grid; grid-template-columns: auto 1fr; gap: 2rem; align-items: center; margin-bottom: 2rem; }
-.about-hero img { width: 150px; height: auto; filter: drop-shadow(0 10px 22px rgba(16, 24, 40, 0.12)); }
-.about-hero h2 { font-size: 2rem; color: #16202e; text-transform: uppercase; letter-spacing: 2px; }
-.about-hero .tagline { color: #7a5c0b; letter-spacing: 3px; text-transform: uppercase; font-size: .8rem; font-weight: 700; margin-top: .4rem; }
-.about-hero p { color: #5d6879; margin-top: .8rem; line-height: 1.7; }
-.about-section { margin-bottom: 1.6rem; }
-.about-section h3 { display: flex; align-items: center; gap: .6rem; }
-.about-section h3 .num { color: #7a5c0b; font-weight: 800; font-size: .85rem; letter-spacing: 1px; }
-.about-section p { line-height: 1.75; margin-top: .7rem; }
-.commit-list { list-style: none; margin-top: 1rem; display: grid; gap: .6rem; }
-.commit-list li { background: #f8f9fb; border: 1px solid #d9dfe7; border-left: 4px solid #b38b1d; border-radius: 4px; padding: .8rem 1rem; color: #16202e; line-height: 1.55; }
-.commit-list li strong { color: #16202e; }
-.grid-cards { display: grid; grid-template-columns: repeat(auto-fit,minmax(230px,1fr)); gap: .9rem; margin-top: 1rem; }
-.mini-card { background: #f8f9fb; border: 1px solid #d9dfe7; border-radius: 4px; padding: 1rem 1.1rem; }
-.mini-card h4 { color: #7a5c0b; font-size: .9rem; letter-spacing: 1px; text-transform: uppercase; margin-bottom: .4rem; }
-.mini-card p { color: #5d6879; font-size: .9rem; line-height: 1.55; margin: 0; }
-.facts { display: grid; grid-template-columns: repeat(auto-fit,minmax(150px,1fr)); gap: .9rem; margin-top: 1rem; }
-.fact { text-align: center; padding: 1rem; border: 1px solid #d9dfe7; border-radius: 4px; background: #f8f9fb; }
-.fact b { display: block; font-size: 1.7rem; color: #7a5c0b; font-family: Georgia,serif; }
-.fact span { color: #5d6879; font-size: .78rem; letter-spacing: 1px; text-transform: uppercase; }
-.about-links { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.2rem; }
-.about-links a { padding: .65rem 1.3rem; border: 1px solid rgba(197,155,39,.55); border-radius: 4px; color: #7a5c0b; text-decoration: none; font-weight: 700; font-size: .88rem; background: rgba(179, 139, 29, 0.08); transition: background .18s,color .18s; }
-.about-links a:hover { background: #b38b1d; color: #0b0e14; }
-@media (max-width:640px) {
-.about-hero { grid-template-columns: 1fr; text-align: center; justify-items: center; }
-}
-    </style>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600&display=swap">
+    <link rel="stylesheet" href="sast.css?v=2">
     <script src="sasp-embed.js?v=3"></script>
     <script src="sasp-gate.js?v=4"></script>
     <script src="config.js"></script>
-    <script src="sasp-edit.js?v=1"></script>
+    <script src="sasp-edit.js?v=2"></script>
 </head>
 <body>
     <a class="skip" href="#obsah">Přeskočit na obsah</a>
+    <div class="topbar">
+        <div class="wrap">
+            <span>County of Los Santos · Oficiální portál šerifského úřadu</span>
+            <span class="tb-links"><a href="kariera.html">Nábor je otevřen</a><a href="formalcomplaint.html">Podat stížnost</a><span>Tísňová linka 911</span></span>
+        </div>
+    </div>
     <header class="site-header">
         <a class="brand" href="index.html">
-            <img src="logo.png?v=2" alt="Odznak San Andreas State Troopers">
+            <img src="logo.png?v=3" alt="Hvězda Los Santos County Sheriff">
             <span class="brand-text">
-                <span class="brand-state">State of San Andreas · Department of Public Safety</span>
-                <span class="brand-name">San Andreas State Troopers</span>
-                <span class="brand-motto">Oběť · Čest · Služba</span>
+                <span class="brand-state">County of Los Santos</span>
+                <span class="brand-name">Los Santos County Sheriff's Department</span>
+                <span class="brand-motto">A Tradition of Service</span>
             </span>
         </a>
         <div class="hdr-user"></div>
@@ -81,122 +39,137 @@
         <div class="wrap">
             <a href="index.html">Úvod</a>
             <a href="o-nas.html" aria-current="page">O nás</a>
-            <a href="divize.html">Divize</a>
             <a href="vedeni.html">Vedení</a>
-            <a href="media.html">Media Relations</a>
+            <a href="stanice.html">Stanice</a>
+            <a href="divize.html">Divize</a>
+            <a href="informace.html">Pro veřejnost</a>
+            <a href="media.html">Novinky</a>
+            <a href="kariera.html">Kariéra</a>
             <a href="kontakty.html">Kontakty</a>
-            <a href="formalcomplaint.html">Podat stížnost</a>
         </div>
     </nav>
-    <div class="crumbs"><div class="wrap"><a href="index.html">Úvod</a><span aria-hidden="true">/</span><span aria-current="page">O nás</span></div></div>
     <span id="obsah"></span>
 
-    <div class="container">
-        <a href="index.html" class="btn-back">&larr; Zpět na hlavní stránku</a>
+    <section class="page-banner">
+        <div class="wrap">
+            <div class="eyebrow">O nás</div>
+            <h1>Los Santos County Sheriff's Department</h1>
+            <p>Šerifský úřad okresu Los Santos. Poslání, krédo, hodnoty a organizace úřadu.</p>
+        </div>
+    </section>
+    <div class="crumbs"><div class="wrap"><a href="index.html">Úvod</a><span aria-hidden="true">/</span><span aria-current="page">O nás</span></div></div>
+    <div class="subnav"><div class="wrap"><a href="#kdo-jsme">Kdo jsme</a><a href="#poslani">Poslání</a><a href="#kredo">Krédo</a><a href="#hodnoty">Základní hodnoty</a><a href="#hvezda">Hvězda šerifa</a><a href="#organizace">Organizace</a><a href="#pamatka">Na paměť padlým</a></div></div>
 
-        <div class="about-hero">
-            <img src="logo.png?v=2" alt="Odznak San Andreas State Troopers">
-            <div>
-                <h2>San Andreas State Troopers</h2>
-                <div class="tagline">Bezpečnost &bull; Služba &bull; Ochrana</div>
-                <p>Vítejte na stránce o sboru San Andreas State Troopers (SAST). Jsme státní sbor State Troopers, který dohlíží na dálnice a silniční provoz, vymáhá právo na celém území státu San Andreas a pomáhá občanům i ostatním složkám v každé situaci, kdy to potřebují.</p>
+    <div class="main-container">
+        <section class="lsec" id="kdo-jsme">
+            <div class="section-label">Kdo jsme</div>
+            <h2>Šerifský úřad okresu Los Santos</h2>
+            <div class="prose">
+                <p class="lead">Los Santos County Sheriff's Department (LSSD) je hlavní policejní orgán okresu Los Santos. V čele stojí volený šerif, který odpovídá obyvatelům celého okresu.</p>
+                <p>Zajišťujeme hlídkovou službu na území okresu, které nespadá pod městskou policii, provozujeme okresní vazbu, chráníme soudy a doručujeme soudní písemnosti. Pomáháme také ostatním složkám, kdykoli to situace vyžaduje.</p>
+                <p>Naši deputies slouží na stanicích po celém okrese, od pobřeží přes poušť Grand Senora až po Paleto Bay. Tam, kde je potřeba více, nasazujeme specializované divize.</p>
             </div>
-        </div>
-
-        <div class="division-card about-section">
-            <h3><span class="num">01</span> Účel sboru</h3>
-            <p>SAST vznikl proto, aby na území celého státu zajišťoval jednotné vymáhání práva a bezpečnost silničního provozu. Naším hlavním cílem je <strong>bezpečný, plynulý a efektivní pohyb lidí a zboží</strong> po státních silnicích a dálnicích, snižování počtu nehod a ochrana životů a majetku. Naši příslušníci působí tam, kde je potřeba: na dálnicích, ve městech i na venkově, na vodě i ve vzduchu.</p>
-            <p>Vývoj sboru od prvních regionálních hlídek v roce 1878 až po dnešek najdete na stránce <a href="historie.html" style="color: #7a5c0b;">Historie sboru</a>.</p>
-        </div>
-
-        <div class="division-card about-section">
-            <h3><span class="num">02</span> Naše poslání</h3>
-            <p><strong>Poskytovat nejvyšší úroveň bezpečnosti, služby a ochrany všem obyvatelům a návštěvníkům státu San Andreas.</strong></p>
-            <ul class="commit-list">
-                <li><strong>Chránit životy a majetek</strong> a snižovat počet úmrtí, zranění a kriminality.</li>
-                <li><strong>Poskytovat kvalitní službu</strong> veřejnosti a být oporou ostatním bezpečnostním složkám.</li>
-                <li><strong>Budovat důvěru veřejnosti</strong> poctivým jednáním, otevřeností a spoluprací s komunitou.</li>
-                <li><strong>Investovat do lidí</strong>: výcvik, profesní růst a péče o příslušníky sboru.</li>
-                <li><strong>Předvídat nové hrozby</strong> a včas reagovat na měnící se potřeby vymáhání práva.</li>
-            </ul>
-        </div>
-
-        <div class="division-card about-section">
-            <h3><span class="num">03</span> Základní hodnoty</h3>
-            <p>Hodnoty určují, jak jednáme s veřejností i mezi sebou. Platí pro každého příslušníka od Probationary Trooper po Commissionera.</p>
-            <div class="grid-cards">
-                <div class="mini-card"><h4>Respekt</h4><p>Ke každému člověku přistupujeme důstojně, bez ohledu na původ, postavení nebo situaci, ve které se ocitl.</p></div>
-                <div class="mini-card"><h4>Čestnost</h4><p>Jednáme pravdivě a otevřeně. Chyby přiznáváme a napravujeme.</p></div>
-                <div class="mini-card"><h4>Spravedlnost</h4><p>Zákon vymáháme nestranně a stejně pro všechny.</p></div>
-                <div class="mini-card"><h4>Odpovědnost</h4><p>Za své rozhodnutí a jednání neseme plnou odpovědnost, ve službě i mimo ni.</p></div>
-                <div class="mini-card"><h4>Profesionalita</h4><p>Jednáme klidně, odborně a v souladu s předpisy a služební přísahou.</p></div>
-                <div class="mini-card"><h4>Služba</h4><p>Naším posláním je pomáhat. Bezpečí druhých stavíme před pohodlí vlastní.</p></div>
+            <div class="facts-row">
+                <div><b>24/7</b><span>Nepřetržitá služba</span></div>
+                <div><b>3</b><span>Stanice šerifa</span></div>
+                <div><b>4</b><span>Úrovně velení</span></div>
+                <div><b>1</b><span>Okres, jedna služba</span></div>
             </div>
-        </div>
+        </section>
 
-        <div class="division-card about-section">
-            <h3><span class="num">04</span> Význam odznaku</h3>
-            <p>Odznak SAST je symbolem veřejné služby a důvěry, kterou nám občané svěřili. Nosí ho každý příslušník od chvíle, kdy složí přísahu. Hvězda představuje ochranu a vedení, státní pečeť uprostřed spojení sboru s územím, kterému slouží, a nápis San Andreas State Troopers zavazuje nositele k poctivému výkonu služby. Odznak se nikdy nezapůjčuje a nenosí se na veřejnosti mimo službu.</p>
-        </div>
-
-        <div class="division-card about-section">
-            <h3><span class="num">05</span> Co děláme</h3>
-            <div class="grid-cards">
-                <div class="mini-card"><h4>Hlídková služba</h4><p>Nepřetržitá přítomnost v terénu, reakce na tísňová volání a prevence kriminality.</p></div>
-                <div class="mini-card"><h4>Dopravní bezpečnost</h4><p>Dohled nad dálnicemi, vymáhání dopravních předpisů a řešení nehod.</p></div>
-                <div class="mini-card"><h4>Zásahové jednotky</h4><p>SWAT a Counter Terrorist Task Force pro vysoce rizikové situace.</p></div>
-                <div class="mini-card"><h4>Boj proti zločinu</h4><p>Gang Task Force a Contraband and Narcotics Bureau proti gangům a drogám.</p></div>
-                <div class="mini-card"><h4>Letecká a námořní podpora</h4><p>Air Support a Marine Unit pro sledování, pátrání a záchranu ze vzduchu i z vody.</p></div>
-                <div class="mini-card"><h4>Vnitřní integrita</h4><p>Internal Affairs a Administration and Standards Bureau dohlížejí na standardy sboru.</p></div>
+        <section class="lsec" id="poslani">
+            <div class="section-label">Poslání</div>
+            <h2>Naše poslání a vize</h2>
+            <div class="statement">
+                <h3>Poslání</h3>
+                <p>Spolupracovat s komunitou a poskytovat aktivní ochranu veřejnosti, předcházet trestné činnosti, a tím zvyšovat bezpečnost a kvalitu života obyvatel okresu Los Santos.</p>
             </div>
-        </div>
-
-        <div class="division-card about-section">
-            <h3><span class="num">06</span> Organizace sboru</h3>
-            <p>Nejvyšší vedení sboru tvoří <strong>High Command</strong> (Commissioner, Deputy Commissioner, Assistant Commissioner a Staff Commissioner). Pod ním stojí <strong>Command Staff</strong> (Commander, Area Commander, Captain a Lieutenant). Službu v terénu vede <strong>Supervisor</strong> v hodnosti Sergeant a základ sboru tvoří <strong>Troopeři</strong> od Senior State Trooper po Trooper Trainee.</p>
-            <div class="facts">
-                <div class="fact"><b>1878</b><span>Rok založení</span></div>
-                <div class="fact"><b>4</b><span>Úrovně velení</span></div>
-                <div class="fact"><b>16</b><span>Hodností</span></div>
-                <div class="fact"><b>24/7</b><span>Nepřetržitá služba</span></div>
+            <div class="statement">
+                <h3>Vize</h3>
+                <p>Být důvěryhodným šerifským úřadem, který jedná spravedlivě, otevřeně a s respektem ke každému člověku.</p>
             </div>
-            <div class="about-links">
-                <a href="vedeni.html">Vedení sboru</a>
-                <a href="divize.html">Divize a složky</a>
-                <a href="historie.html">Historie sboru</a>
+        </section>
+
+        <section class="lsec" id="kredo">
+            <div class="section-label">Krédo</div>
+            <h2>Krédo deputyho</h2>
+            <div class="creed">
+                <h3>Naše krédo</h3>
+                <p>Jsem deputy šerifa okresu Los Santos. Svou službou se zavazuji chránit životy a majetek, pomáhat těm, kdo pomoc potřebují, a vymáhat zákon nestranně a s respektem k důstojnosti každého člověka.</p>
+                <p>Budu jednat čestně ve službě i mimo ni, postavím se proti každé nespravedlnosti a nikdy nezneužiji důvěru, kterou mi veřejnost svěřila. Jsem hrdý na to, že nosím hvězdu šerifa.</p>
             </div>
-        </div>
+        </section>
 
-        <div class="division-card about-section">
-            <h3><span class="num">07</span> Na paměť padlým</h3>
-            <p>Připomínáme příslušníky, kteří při výkonu služby obětovali to nejcennější. Jejich odvaha a oddanost nám zůstávají závazkem. Čest jejich památce.</p>
-        </div>
+        <section class="lsec" id="hodnoty">
+            <div class="section-label">Základní hodnoty</div>
+            <h2>Hodnoty, které nás vedou</h2>
+            <p class="lead">Jako příslušník Los Santos County Sheriff's Department se zavazuji čestně vykonávat svou službu s těmito hodnotami.</p>
+            <div class="values">
+                <div><b>Respekt</b><p>K důstojnosti všech lidí, bez ohledu na původ, postavení nebo situaci, ve které se ocitli.</p></div>
+                <div><b>Integrita</b><p>Jednat správně a bojovat proti křivdě. Chyby přiznáváme a napravujeme.</p></div>
+                <div><b>Moudrost</b><p>Uplatňovat zdravý rozum a spravedlnost ve všem, co děláme.</p></div>
+                <div><b>Odvaha</b><p>Postavit se rasismu, sexismu, předsudkům a nesnášenlivosti ve všech podobách.</p></div>
+            </div>
+        </section>
 
-        <div class="division-card about-section">
-            <h3><span class="num">08</span> Máte stížnost nebo dotaz?</h3>
-            <p>Váš názor nám pomáhá se zlepšovat. Pokud se chcete na něco zeptat nebo nahlásit nevhodné jednání příslušníka, využijte formulář.</p>
-            <div class="about-links"><a href="formalcomplaint.html">Podat stížnost</a></div>
-        </div>
+        <section class="lsec" id="hvezda">
+            <div class="section-label">Symbol</div>
+            <h2>Hvězda šerifa</h2>
+            <div class="split">
+                <div class="portrait"><img src="logo.png?v=3" alt="Hvězda Los Santos County Sheriff"><span>Sheriff · Los Santos County</span></div>
+                <div class="prose">
+                    <p>Šesticípá zlatá hvězda je odznakem šerifských úřadů už od dob Divokého západu. Každý z cípů připomíná jednu z povinností deputyho a modrý kruh s nápisem <strong>Sheriff · Los Santos County</strong> spojuje nositele s okresem, kterému slouží.</p>
+                    <p>Hvězdu dostává deputy po složení přísahy. Nezapůjčuje se, nenosí se mimo službu na veřejnosti a jejím zneužitím nositel porušuje přísahu i předpisy úřadu.</p>
+                </div>
+            </div>
+        </section>
 
+        <section class="lsec" id="organizace">
+            <div class="section-label">Organizace</div>
+            <h2>Struktura úřadu</h2>
+            <table class="list-table">
+                <thead><tr><th>Úroveň</th><th>Hodnosti</th><th>Úloha</th></tr></thead>
+                <tbody>
+                    <tr><td><b>Executive Staff</b></td><td>Sheriff, Undersheriff, Assistant Sheriff, Division Chief</td><td>Řízení celého úřadu, strategie a spolupráce s okresem.</td></tr>
+                    <tr><td><b>Command Staff</b></td><td>Commander, Captain, Lieutenant</td><td>Velení stanicím, divizím a směnám.</td></tr>
+                    <tr><td><b>Supervisoři</b></td><td>Sergeant</td><td>Vedení hlídek v terénu a dohled nad výkonem služby.</td></tr>
+                    <tr><td><b>Deputies</b></td><td>Bonus Deputy, Senior Deputy, Deputy II, Deputy I, Deputy Trainee</td><td>Hlídková služba, vazba, soudy a pomoc veřejnosti.</td></tr>
+                </tbody>
+            </table>
+            <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:22px">
+                <a class="btn btn-outline" href="vedeni.html">Vedení úřadu</a>
+                <a class="btn btn-outline" href="stanice.html">Stanice šerifa</a>
+                <a class="btn btn-outline" href="divize.html">Divize</a>
+                <a class="btn btn-outline" href="historie.html">Historie</a>
+            </div>
+        </section>
+
+        <section class="lsec" id="pamatka">
+            <div class="section-label">Čest jejich památce</div>
+            <h2>Na paměť padlým</h2>
+            <div class="prose">
+                <p>Připomínáme si deputies, kteří při výkonu služby obětovali to nejcennější. Jejich odvaha a oddanost zůstávají závazkem pro každého, kdo dnes nosí hvězdu šerifa.</p>
+            </div>
+        </section>
     </div>
 
     <footer class="site-footer">
         <div class="wrap foot-grid">
             <div class="foot-brand">
-                <img src="logo.png?v=2" alt="">
+                <img src="logo.png?v=3" alt="">
                 <div>
-                    <small>State of San Andreas</small>
-                    <b>San Andreas State Troopers</b>
-                    <p>Státní policejní sbor pro dálnice, dopravu a venkovské oblasti státu San Andreas.</p>
+                    <small>County of Los Santos</small>
+                    <b>Los Santos County Sheriff's Department</b>
+                    <p>A Tradition of Service. Šerifský úřad okresu Los Santos: hlídková služba, vazba, soudní služba a pomoc veřejnosti.</p>
                 </div>
             </div>
             <div>
-                <h4>O sboru</h4>
-                <ul><li><a href="o-nas.html">O nás</a></li><li><a href="historie.html">Historie</a></li><li><a href="vedeni.html">Vedení</a></li><li><a href="divize.html">Divize</a></li></ul>
+                <h4>Úřad šerifa</h4>
+                <ul><li><a href="o-nas.html">O nás</a></li><li><a href="o-nas.html#poslani">Poslání a hodnoty</a></li><li><a href="vedeni.html">Vedení</a></li><li><a href="stanice.html">Stanice</a></li><li><a href="divize.html">Divize</a></li><li><a href="historie.html">Historie</a></li></ul>
             </div>
             <div>
                 <h4>Pro veřejnost</h4>
-                <ul><li><a href="kontakty.html">Kontakty</a></li><li><a href="formalcomplaint.html">Podání stížnosti</a></li><li><a href="media.html">Media Relations</a></li><li><a href="galerie.html">Fotogalerie</a></li></ul>
+                <ul><li><a href="informace.html">Služby a informace</a></li><li><a href="kontakty.html">Kontakty</a></li><li><a href="formalcomplaint.html">Podání stížnosti</a></li><li><a href="media.html">Novinky</a></li><li><a href="galerie.html">Fotogalerie</a></li><li><a href="kariera.html">Kariéra</a></li></ul>
             </div>
             <div>
                 <h4>Pro příslušníky</h4>
@@ -205,8 +178,8 @@
         </div>
         <div class="foot-legal">
             <div class="wrap">
-                <span>© 2026 State of San Andreas · San Andreas State Troopers</span>
-                <span>Fiktivní sbor herního (RP) serveru, bez vazby na skutečné úřady.</span>
+                <span>© 2026 County of Los Santos · Los Santos County Sheriff's Department</span>
+                <span>Fiktivní šerifský úřad herního (RP) serveru, bez vazby na skutečné úřady.</span>
             </div>
         </div>
     </footer>
