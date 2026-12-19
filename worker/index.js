@@ -9,7 +9,7 @@
  * TAJNÉ ÚDAJE se nastavují v Cloudflare (Settings → Variables and Secrets → Secret), NIKDY v kódu:
  *   CLIENT_SECRET, BOT_TOKEN, SESSION_SECRET (náhodný řetězec, např. `openssl rand -hex 32`),
  *   WEBHOOK_PATROL, WEBHOOK_BOOKING, WEBHOOK_TRAFFIC, WEBHOOK_COMPLAINT
- * Proměnné (nejsou tajné): ALLOWED_ORIGINS, AVATAR_URL, volitelně GUILD_ID
+ * Proměnné (nejsou tajné): ALLOWED_ORIGINS, volitelně GUILD_ID (AVATAR_URL se už nepoužívá, logo je LOGO_URL)
  *
  * 3) Oznámení a soukromé zprávy (jen Captain a výš): GET /members, POST /announce, POST /dm.
  * 4) Roster (GET /roster pro příslušníky, POST /roster jen Captain a výš) — KV binding ROSTER.
@@ -31,6 +31,10 @@ async function resolveGuild(env) {
 }
 const WORKER_URL = "https://sast-auth.ajvyk1976.workers.dev";
 const SITE_URL = "https://lssd.site";   // adresa webu LSSD
+// LSSD hvězda pro Discord (avatar webhooku, ikony a náhled ve zprávách). Nový název souboru,
+// aby Discord nepoužil starou uloženou kopii loga.
+const LOGO_URL = "https://raw.githubusercontent.com/reel5421/SanAndreasStateTroopers/main/lssd-logo.png";
+const newLogo = (u) => /\/logo\.png(\?.*)?$/.test(u) ? LOGO_URL : u;   // staré odkazy na logo -> LSSD hvězda
 const TOKEN_TTL_SECONDS = 12 * 60 * 60;
 
 const FORMS = {
@@ -170,13 +174,13 @@ function cleanEmbed(e) {
     if (typeof e.timestamp === 'string' && !Number.isNaN(Date.parse(e.timestamp))) out.timestamp = new Date(e.timestamp).toISOString();
     if (e.author && str(e.author.name, 256)) {
         out.author = { name: str(e.author.name, 256) };
-        if (httpsUrl(e.author.icon_url)) out.author.icon_url = e.author.icon_url;
+        if (httpsUrl(e.author.icon_url)) out.author.icon_url = newLogo(e.author.icon_url);
     }
     if (e.footer && str(e.footer.text, 1800)) {
         out.footer = { text: str(e.footer.text, 1800) };
-        if (httpsUrl(e.footer.icon_url)) out.footer.icon_url = e.footer.icon_url;
+        if (httpsUrl(e.footer.icon_url)) out.footer.icon_url = newLogo(e.footer.icon_url);
     }
-    if (e.thumbnail && httpsUrl(e.thumbnail.url)) out.thumbnail = { url: e.thumbnail.url };
+    if (e.thumbnail && httpsUrl(e.thumbnail.url)) out.thumbnail = { url: newLogo(e.thumbnail.url) };
     if (e.image && httpsUrl(e.image.url)) out.image = { url: e.image.url };
     if (Array.isArray(e.fields)) {
         out.fields = e.fields.slice(0, 25)
@@ -251,7 +255,7 @@ async function handleSubmit(request, url, env) {
     }
 
     const payload = { username: form.username, allowed_mentions: { parse: [] }, embeds: [embed] };
-    if (httpsUrl(env.AVATAR_URL)) payload.avatar_url = env.AVATAR_URL;
+    payload.avatar_url = LOGO_URL;
 
     let res;
     try {
@@ -265,7 +269,7 @@ const json = (status, origin, obj) => new Response(JSON.stringify(obj), { status
 const botHeaders = (env) => ({ Authorization: `Bot ${env.BOT_TOKEN}`, 'Content-Type': 'application/json' });
 
 function officialEmbed(kind, text, who, env) {
-    const logo = httpsUrl(env.AVATAR_URL) || `${SITE_URL}/logo.png`;
+    const logo = LOGO_URL;
     const dm = kind === 'dm';
     const no = (dm ? 'LSSD-PZ-' : 'LSSD-OZN-') + Math.floor(100000 + Math.random() * 900000);
     return {
@@ -521,7 +525,7 @@ function isManager(div, who) {
 }
 const minRank = (div) => div.claimMin || CLAIMABLE[div.code] || '';
 function claimEmbed(env, rq) {
-    const logo = httpsUrl(env.AVATAR_URL) || `${SITE_URL}/logo.png`;
+    const logo = LOGO_URL;
     const d = rq.div || {};
     const fields = [
         { name: 'Divize', value: `${d.icon ? d.icon + ' ' : ''}${d.name}${d.code ? ' (' + d.code + ')' : ''}`.slice(0, 1024), inline: true },
@@ -552,7 +556,7 @@ async function notifyRequest(env, rq) {
     const embed = claimEmbed(env, rq);
     embed.description += ` [✅ Schválit](${link}#schvalit-${rq.rid}) · [❌ Zamítnout](${link}#zamitnout-${rq.rid})`;
     const payload = { username: 'LSSD Divize', allowed_mentions: { parse: [] }, embeds: [embed] };
-    if (httpsUrl(env.AVATAR_URL)) payload.avatar_url = env.AVATAR_URL;
+    payload.avatar_url = LOGO_URL;
     return postHook(env.WEBHOOK_CLAIMS, payload);
 }
 async function notifyDecision(env, rq, editMessage) {
@@ -566,7 +570,7 @@ async function notifyDecision(env, rq, editMessage) {
         footer: { text: `Rozhodl: ${rq.decidedBy}`.slice(0, 2000) }, timestamp: rq.decidedAt,
     };
     const payload = { username: 'LSSD Divize', allowed_mentions: { parse: [] }, embeds: [embed] };
-    if (httpsUrl(env.AVATAR_URL)) payload.avatar_url = env.AVATAR_URL;
+    payload.avatar_url = LOGO_URL;
     if (rq.msg) {
         if (editMessage) { try { await fetch(`https://discord.com/api/channels/${rq.msg.ch}/messages/${rq.msg.id}`, { method: 'PATCH', headers: botHeaders(env), body: JSON.stringify({ embeds: [claimEmbed(env, rq)], components: [] }) }); } catch (_) { } }
     } else await postHook(env.WEBHOOK_CLAIMS, payload);
@@ -907,7 +911,7 @@ async function handleRecruit(request, url, env) {
             const embed = appEmbed(env, app);
             embed.description = `${embed.description} [✅ Přijmout](${link}#prijmout-${app.aid}) · [❌ Zamítnout](${link}#odmitnout-${app.aid})`;
             const payload = { username: `LSSD Nábor — ${div.code || div.name}`.slice(0, 80), allowed_mentions: { parse: [] }, embeds: [embed] };
-            if (httpsUrl(env.AVATAR_URL)) payload.avatar_url = env.AVATAR_URL;
+            payload.avatar_url = LOGO_URL;
             if (!(await postHook(hooks[id], payload))) return json(502, origin, { error: 'upstream' });
         }
         const cutoff = Date.now() - 30 * 864e5;
@@ -954,7 +958,7 @@ async function sendDM(env, userId, msg) {
     } catch (_) { return false; }
 }
 function appEmbed(env, app) {
-    const logo = httpsUrl(env.AVATAR_URL) || `${SITE_URL}/logo.png`;
+    const logo = LOGO_URL;
     const done = app.status !== 'pending';
     const fields = app.answers.map(x => ({ name: x.q.slice(0, 256), value: (x.a || '—').slice(0, 1024) })).slice(0, 24);
     if (done) fields.push({ name: app.status === 'approved' ? '✅ Přijato' : '❌ Zamítnuto', value: `${app.decidedBy}${app.note ? ' — ' + app.note : ''}`.slice(0, 1024) });
