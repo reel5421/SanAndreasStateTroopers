@@ -683,7 +683,7 @@ async function handleClaims(request, url, env) {
 /* ---------- Upravitelný obsah webu (Vedení, Vozový park) — čtení: viz CONTENT, zápis: Captain a výš ---------- */
 const CONTENT = { vedeni: { public: true }, fleet: { public: false }, media: { public: true }, divisions: { public: true } };
 // Celé stránky upravitelné editorem sasp-edit.js (Captain a výš). Klient obsah před zobrazením znovu čistí.
-const PAGE_KEYS = ['index', 'o-nas', 'historie', 'galerie', 'kontakty', 'sop'];
+const PAGE_KEYS = ['index', 'o-nas', 'historie', 'galerie', 'kontakty', 'sop', 'stanice', 'informace', 'kariera'];
 for (const p of PAGE_KEYS) CONTENT['page-' + p] = { public: true };
 const MAX_PAGE_HTML = 250_000;
 // Obranná vrstva: odstraní skripty, vložené rámce, obsluhy událostí a javascript:/data: adresy

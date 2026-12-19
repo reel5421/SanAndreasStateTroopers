@@ -3,11 +3,11 @@
    Uloženo ve Workeru (/content/page-<stránka>), čtení veřejné, zápis jen Captain a výš.
    Uložený obsah se před vložením do stránky VŽDY čistí (povolené značky a atributy) — žádné skripty. */
 (function () {
-    var PAGES = ["index", "o-nas", "historie", "galerie", "kontakty", "sop"];
+    var PAGES = ["index", "o-nas", "historie", "galerie", "kontakty", "sop", "stanice", "informace", "kariera"];
     var name = (location.pathname.split("/").pop() || "index.html").replace(/\.html$/, "") || "index";
     if (PAGES.indexOf(name) < 0 || !window.SASP_API || !window.SASP) return;
     var KEY = "page-" + name;
-    var LSSD_SINCE = "2026-12-19T21:00:00.000Z", REBUILT = ["index", "o-nas", "historie"];
+    var LSSD_SINCE = "2026-12-19T21:00:00.000Z", FULL_SINCE = "2026-12-19T21:55:00.000Z", REBUILT = ["index", "o-nas", "historie"];
     function rebrand(h) {
         return String(h).replace(/San Andreas State Troopers/g, "Los Santos County Sheriff's Department")
             .replace(/SAN ANDREAS STATE TROOPERS/g, "LOS SANTOS COUNTY SHERIFF'S DEPARTMENT")
@@ -76,12 +76,28 @@
     }
 
     /* ---------- hlavní logika ---------- */
-    var BLOCK_SEL = ".leader-card,.card,.timeline-item,.sop-card,.section-group,.soon-box,li,tr,blockquote,figure";
+    var BLOCK_SEL = ".leader-card,.card,.timeline-item,.sop-card,.section-group,.soon-box,.tile,.station,.statement,.creed,.notice,.values > div,.steps > div,.facts-row > div,.home-strip .wrap > div,li,tr,blockquote,figure,.lsec,.home-block";
 
     function start() {
-        var region = document.querySelector(".container, .main-container");
-        if (!region) return;
-        var original = region.innerHTML, saved = null, editing = false, block = null, meta = null, bar = null;
+        var full = document.querySelector("main[data-editable]"), legacy = document.querySelector(".container, .main-container");
+        if (!full && !legacy) return;
+        fetch(API, { headers: SASP.authHeaders() })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (d) { if (d) setup(d); })
+            .catch(function () { /* bez Workeru zůstává původní obsah */ });
+
+        function setup(d) {
+        var saved = d.data && d.data.html ? d.data.html : null, meta = d.meta || null;
+        // Přechod SAST -> LSSD: staré uložené verze přestavěných stránek se ignorují, u ostatních se přejmenuje sbor
+        if (saved && REBUILT.indexOf(name) >= 0 && !(meta && meta.at && meta.at >= LSSD_SINCE)) saved = null;
+        if (saved) saved = rebrand(saved);
+        // Verze uložené před úpravou celé stránky patří jen do vnitřního kontejneru
+        var region = full || legacy, original = region.innerHTML;
+        if (saved && full && legacy && full !== legacy && !(meta && meta.at && meta.at >= FULL_SINCE)) {
+            legacy.innerHTML = ""; legacy.appendChild(sanitize(saved));
+            saved = fragHTML(sanitize(full.innerHTML));     // další uložení už obsahuje celou stránku
+        }
+        var editing = false, block = null, bar = null;
 
         function apply(html) { if (html) { region.innerHTML = ""; region.appendChild(sanitize(html)); } else region.innerHTML = original; }
 
@@ -204,18 +220,9 @@
         region.addEventListener("click", function (e) { if (editing && e.target.closest("a")) e.preventDefault(); }, true);
         window.addEventListener("beforeunload", function (e) { if (editing) { e.preventDefault(); e.returnValue = ""; } });
 
-        fetch(API, { headers: SASP.authHeaders() })
-            .then(function (r) { return r.ok ? r.json() : null; })
-            .then(function (d) {
-                if (!d) return;
-                saved = d.data && d.data.html ? d.data.html : null; meta = d.meta || null;
-                // Přechod SAST -> LSSD: staré uložené verze přestavěných stránek se ignorují, u ostatních se přejmenuje sbor
-                if (saved && REBUILT.indexOf(name) >= 0 && !(meta && meta.at && meta.at >= LSSD_SINCE)) saved = null;
-                if (saved) saved = rebrand(saved);
-                if (saved) apply(saved);
-                if (d.canEdit) { var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st); render(); }
-            })
-            .catch(function () { /* bez Workeru zůstává původní obsah */ });
+        if (saved) apply(saved);
+        if (d.canEdit) { var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st); render(); }
+        }
     }
 
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
