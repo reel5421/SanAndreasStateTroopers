@@ -30,7 +30,7 @@ async function resolveGuild(env) {
     return GUILD_ID;
 }
 const WORKER_URL = "https://sast-auth.ajvyk1976.workers.dev";
-const SITE_URL = "http://sasp.fun";   // adresa webu (po zprovoznění HTTPS změň na https://sasp.fun)
+const SITE_URL = "https://lssd.site";   // adresa webu LSSD
 const TOKEN_TTL_SECONDS = 12 * 60 * 60;
 
 const FORMS = {
