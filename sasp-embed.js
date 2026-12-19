@@ -1,4 +1,4 @@
-/* SAST — společné pomocné funkce pro oficiální Discord zprávy z formulářů */
+/* LSSD — společné pomocné funkce pro oficiální Discord zprávy z formulářů */
 (function () {
     var LOGO = "https://raw.githubusercontent.com/reel5421/SanAndreasStateTroopers/main/logo.png";
     var p2 = function (n) { return String(n).padStart(2, '0'); };
@@ -37,11 +37,11 @@
         NAVY: 0x1E3A8A,
         RED: 0xB42318,
 
-        // Číslo záznamu, např. SAST-BK-20261203-4821
+        // Číslo záznamu, např. LSSD-BK-20261203-4821
         docNo: function (code) {
             var d = new Date();
             var rnd = Math.floor(Math.random() * 9000) + 1000;
-            return "SAST-" + code + "-" + d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + "-" + rnd;
+            return "LSSD-" + code + "-" + d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + "-" + rnd;
         },
 
         // Ořez textu na limit Discordu (pole max. 1024 znaků) a náhrada prázdných hodnot
@@ -61,7 +61,7 @@
         // Sestaví oficiální embed: hlavička, číslo záznamu, sekce, patička
         embed: function (o) {
             var e = {
-                author: { name: "STATE OF SAN ANDREAS  •  SAN ANDREAS STATE TROOPERS", icon_url: LOGO },
+                author: { name: "COUNTY OF LOS SANTOS  •  LOS SANTOS COUNTY SHERIFF'S DEPARTMENT", icon_url: LOGO },
                 title: o.title,
                 description:
                     "**Číslo záznamu:** `" + o.no + "`\n" +
@@ -71,7 +71,7 @@
                 color: o.color || SASP.NAVY,
                 thumbnail: { url: LOGO },
                 fields: o.fields,
-                footer: { text: "SAST  •  Pouze pro služební použití — Official Use Only  •  " + o.no, icon_url: LOGO },
+                footer: { text: "LSSD  •  Pouze pro služební použití — Official Use Only  •  " + o.no, icon_url: LOGO },
                 timestamp: new Date().toISOString()
             };
             if (o.image) e.image = { url: o.image };

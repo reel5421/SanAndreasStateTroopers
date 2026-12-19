@@ -1,4 +1,4 @@
-/* SAST — univerzální úprava obsahu stránky (Captain a výš).
+/* LSSD — univerzální úprava obsahu stránky (Captain a výš).
    Upravuje hlavní obsah stránky (.container / .main-container) přímo v prohlížeči.
    Uloženo ve Workeru (/content/page-<stránka>), čtení veřejné, zápis jen Captain a výš.
    Uložený obsah se před vložením do stránky VŽDY čistí (povolené značky a atributy) — žádné skripty. */
@@ -7,6 +7,13 @@
     var name = (location.pathname.split("/").pop() || "index.html").replace(/\.html$/, "") || "index";
     if (PAGES.indexOf(name) < 0 || !window.SASP_API || !window.SASP) return;
     var KEY = "page-" + name;
+    var LSSD_SINCE = "2026-12-19T21:00:00.000Z", REBUILT = ["index", "o-nas", "historie"];
+    function rebrand(h) {
+        return String(h).replace(/San Andreas State Troopers/g, "Los Santos County Sheriff's Department")
+            .replace(/SAN ANDREAS STATE TROOPERS/g, "LOS SANTOS COUNTY SHERIFF'S DEPARTMENT")
+            .replace(/State Troopers/g, "Sheriff's Department").replace(/\bSAST\b/g, "LSSD")
+            .replace(/@sast\.gov/g, "@lssd.gov").replace(/logo\.png\?v=2/g, "logo.png?v=3");
+    }
     var API = window.SASP_API + "/content/" + KEY;
 
     /* ---------- čištění HTML (allowlist) ---------- */
@@ -50,7 +57,7 @@
     var css =
         ".sx-bar{position:fixed;right:18px;bottom:18px;z-index:9000;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end;max-width:min(760px,94vw);background:#0d1117;border:1px solid #c59b27;border-radius:10px;padding:8px 10px;box-shadow:0 10px 30px rgba(0,0,0,.45);font:600 .85rem system-ui,sans-serif}" +
         ".sx-bar button{font:inherit;cursor:pointer;border-radius:6px;padding:6px 11px;border:1px solid #334155;background:#1e293b;color:#e2e8f0}" +
-        ".sx-bar button:hover{border-color:#c59b27}.sx-bar .sx-main{background:#1e3a8a;border-color:#3b82f6;color:#fff}" +
+        ".sx-bar button:hover{border-color:#c59b27}.sx-bar .sx-main{background:#1f4d36;border-color:#3b82f6;color:#fff}" +
         ".sx-bar .sx-save{background:#15803d;border-color:#22c55e;color:#fff}.sx-bar .sx-del{color:#fca5a5;border-color:#7f1d1d}" +
         ".sx-bar .sx-meta{color:#94a3b8;font-weight:500;font-size:.75rem;margin-right:4px}.sx-bar .sx-sep{width:1px;height:22px;background:#334155}" +
         ".sx-editing{outline:2px dashed #c59b27;outline-offset:8px}.sx-editing:focus{outline-color:#3b82f6}" +
@@ -202,6 +209,9 @@
             .then(function (d) {
                 if (!d) return;
                 saved = d.data && d.data.html ? d.data.html : null; meta = d.meta || null;
+                // Přechod SAST -> LSSD: staré uložené verze přestavěných stránek se ignorují, u ostatních se přejmenuje sbor
+                if (saved && REBUILT.indexOf(name) >= 0 && !(meta && meta.at && meta.at >= LSSD_SINCE)) saved = null;
+                if (saved) saved = rebrand(saved);
                 if (saved) apply(saved);
                 if (d.canEdit) { var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st); render(); }
             })

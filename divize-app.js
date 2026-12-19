@@ -1,4 +1,4 @@
-/* Divize SAST — seznam divizí z workeru, zabrání a založení divize přes dotazník se schválením vedením sboru,
+/* Divize LSSD — seznam divizí z workeru, zabrání a založení divize přes dotazník se schválením vedením sboru,
    správa divize jejím velitelem (stav, popis, velení, nábor) a přihlášky do divizí na webhook.
    Použití: <div id="divApp" data-mode="internal|public"> obsahující výchozí .division-card karty. */
 (function () {

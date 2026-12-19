@@ -1,6 +1,6 @@
 /* SASP — oficiální vzhled formulářů (patrol, booking, trafficincident, formalcomplaint) */
 :root {
-    --navy: #0a1f3c; --navy-2: #1e3a8a; --gold: #c59b27; --gold-2: #e3bd4f;
+    --navy: #0a1f3c; --navy-2: #1f4d36; --gold: #c59b27; --gold-2: #e3bd4f;
     --paper: #f6f4ee; --paper-line: #c9c3b0; --ink: #172033; --ink-muted: #5b6577;
 }
 
@@ -37,7 +37,7 @@
 .lh-title { background: #0e1830; border-top: 1px solid rgba(255,255,255,.12); padding: 1rem 2rem; text-align: center; }
 .lh-title h2 { font-family: Georgia, 'Times New Roman', serif; font-size: 1.5rem; letter-spacing: 1.5px; text-transform: uppercase; color: #fff; }
 .lh-title p { color: #b9c4db; font-size: .85rem; margin-top: .25rem; }
-.lh-official { background: var(--gold); color: #14213d; text-align: center; font-size: .68rem; font-weight: 800; letter-spacing: 2.5px; text-transform: uppercase; padding: .3rem; }
+.lh-official { background: var(--gold); color: #0f3324; text-align: center; font-size: .68rem; font-weight: 800; letter-spacing: 2.5px; text-transform: uppercase; padding: .3rem; }
 
 /* ---------- Sekce ---------- */
 .section-heading {
@@ -132,7 +132,7 @@ input[type="date"], input[type="time"] { color-scheme: light; }
     cursor: pointer;
     transition: background .18s, color .18s, transform .12s;
 }
-.submit-btn:hover, .btn-submit:hover { background: var(--gold) !important; color: #14213d !important; }
+.submit-btn:hover, .btn-submit:hover { background: var(--gold) !important; color: #0f3324 !important; }
 .submit-btn:active, .btn-submit:active { transform: translateY(1px); }
 .submit-btn:disabled, .btn-submit:disabled { opacity: .55; cursor: not-allowed; }
 
@@ -172,7 +172,7 @@ input[type="date"], input[type="time"] { color-scheme: light; }
 .btn-start:hover:not(:disabled) { background: #2e9e57; }
 .btn-start:disabled { opacity: .45; cursor: not-allowed; }
 .btn-add { background: var(--navy); color: #fff; border: 2px solid var(--gold); white-space: nowrap; }
-.btn-add:hover:not(:disabled) { background: var(--gold); color: #14213d; }
+.btn-add:hover:not(:disabled) { background: var(--gold); color: #0f3324; }
 .btn-add:disabled { opacity: .45; cursor: not-allowed; }
 .btn-end { width: 100%; margin-top: 1.4rem; background: #8a1c12 !important; color: #fff !important; border: 2px solid #b42318 !important; }
 .btn-end:hover:not(:disabled) { background: #b42318 !important; color: #fff !important; }

@@ -3,108 +3,34 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SAST — Historie Sboru</title>
-    <link rel="icon" type="image/png" href="logo.png?v=2">
-    <link rel="apple-touch-icon" href="logo.png?v=2">
+    <title>LSSD — Historie</title>
+    <meta name="description" content="Historie Los Santos County Sheriff's Department.">
+    <link rel="icon" type="image/png" href="logo.png?v=3">
+    <link rel="apple-touch-icon" href="logo.png?v=3">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
-    <link rel="stylesheet" href="sast.css?v=1">
-    <style>
-.timeline {
-            position: relative;
-            max-width: 800px;
-            margin: 0 auto;
-        }
-.timeline::after {
-            content: '';
-            position: absolute;
-            width: 3px;
-            background-color: #eef1f5;
-            top: 0;
-            bottom: 0;
-            left: 50%;
-            margin-left: -1.5px;
-        }
-.timeline-item {
-            padding: 10px 40px;
-            position: relative;
-            background-color: inherit;
-            width: 50%;
-        }
-.timeline-item::after {
-            content: '';
-            position: absolute;
-            width: 16px;
-            height: 16px;
-            right: -8px;
-            background-color: #f3f5f8;
-            border: 3px solid #b38b1d;
-            top: 20px;
-            border-radius: 50%;
-            z-index: 1;
-        }
-.left {
-            left: 0;
-        }
-.right {
-            left: 50%;
-        }
-.right::after {
-            left: -8px;
-        }
-.timeline-content {
-            padding: 1.5rem;
-            background-color: #ffffff;
-            position: relative;
-            border-radius: 4px;
-            border: 1px solid #d9dfe7;
-            transition: border-color 0.2s;
-        }
-.timeline-content:hover {
-            border-color: #d9dfe7;
-        }
-.timeline-content h3 {
-            color: #7a5c0b;
-            font-size: 1.3rem;
-            margin-bottom: 0.5rem;
-        }
-.timeline-content p {
-            font-size: 0.92rem;
-            color: #5d6879;
-            line-height: 1.5;
-        }
-@media (max-width: 768px) {
-.timeline::after {
-                left: 31px;
-            }
-.timeline-item {
-                width: 100%;
-                padding-left: 70px;
-                padding-right: 25px;
-            }
-.timeline-item::after {
-                left: 23px;
-            }
-.right {
-                left: 0%;
-            }
-}
-    </style>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600&display=swap">
+    <link rel="stylesheet" href="sast.css?v=2">
     <script src="sasp-embed.js?v=3"></script>
     <script src="sasp-gate.js?v=4"></script>
     <script src="config.js"></script>
-    <script src="sasp-edit.js?v=1"></script>
+    <script src="sasp-edit.js?v=2"></script>
 </head>
 <body>
     <a class="skip" href="#obsah">Přeskočit na obsah</a>
+    <div class="topbar">
+        <div class="wrap">
+            <span>County of Los Santos · Oficiální portál šerifského úřadu</span>
+            <span class="tb-links"><a href="kariera.html">Nábor je otevřen</a><a href="formalcomplaint.html">Podat stížnost</a><span>Tísňová linka 911</span></span>
+        </div>
+    </div>
     <header class="site-header">
         <a class="brand" href="index.html">
-            <img src="logo.png?v=2" alt="Odznak San Andreas State Troopers">
+            <img src="logo.png?v=3" alt="Hvězda Los Santos County Sheriff">
             <span class="brand-text">
-                <span class="brand-state">State of San Andreas · Department of Public Safety</span>
-                <span class="brand-name">San Andreas State Troopers</span>
-                <span class="brand-motto">Oběť · Čest · Služba</span>
+                <span class="brand-state">County of Los Santos</span>
+                <span class="brand-name">Los Santos County Sheriff's Department</span>
+                <span class="brand-motto">A Tradition of Service</span>
             </span>
         </a>
         <div class="hdr-user"></div>
@@ -113,118 +39,61 @@
         <div class="wrap">
             <a href="index.html">Úvod</a>
             <a href="o-nas.html" aria-current="page">O nás</a>
-            <a href="divize.html">Divize</a>
             <a href="vedeni.html">Vedení</a>
-            <a href="media.html">Media Relations</a>
+            <a href="stanice.html">Stanice</a>
+            <a href="divize.html">Divize</a>
+            <a href="informace.html">Pro veřejnost</a>
+            <a href="media.html">Novinky</a>
+            <a href="kariera.html">Kariéra</a>
             <a href="kontakty.html">Kontakty</a>
-            <a href="formalcomplaint.html">Podat stížnost</a>
         </div>
     </nav>
-    <div class="crumbs"><div class="wrap"><a href="index.html">Úvod</a><span aria-hidden="true">/</span><a href="o-nas.html">O nás</a><span aria-hidden="true">/</span><span aria-current="page">Historie</span></div></div>
     <span id="obsah"></span>
 
+    <section class="page-banner">
+        <div class="wrap">
+            <div class="eyebrow">O nás</div>
+            <h1>Historie úřadu</h1>
+            <p>Od prvního šerifa okresu Los Santos po moderní šerifský úřad.</p>
+        </div>
+    </section>
+    <div class="crumbs"><div class="wrap"><a href="index.html">Úvod</a><span aria-hidden="true">/</span><a href="o-nas.html">O nás</a><span aria-hidden="true">/</span><span aria-current="page">Historie</span></div></div>
+
     <div class="main-container">
-
-        <div class="page-title">
-            <h2>Historie Sboru</h2>
-            <p>Vývoj a významné milníky San Andreas State Troopers od 19. století po současnost.</p>
-        </div>
-
-        <div class="timeline">
-            
-            <!-- 1878 -->
-            <div class="timeline-item left">
-                <div class="timeline-content">
-                    <h3>1878</h3>
-                    <p>Založení prvních regionálních bezpečnostních sborů a State Troopers hlídek v klíčových oblastech státu San Andreas kvůli rostoucí kriminalitě na obchodních stezkách.</p>
-                </div>
-            </div>
-
-            <!-- 1881 -->
-            <div class="timeline-item right">
-                <div class="timeline-content">
-                    <h3>1881</h3>
-                    <p>Formální rozšíření pravomocí venkovských hlídek a vytvoření prvního jednotného jurisdikčního systému pro ochranu dvousměrných dopravních spojnic.</p>
-                </div>
-            </div>
-
-            <!-- 1897 -->
-            <div class="timeline-item left">
-                <div class="timeline-content">
-                    <h3>1897</h3>
-                    <p>Modernizace sboru s nástupem prvních rychlých dopravních prostředků. Zavedení pravidelných koňských a posléze i prvních motorizovaných hlídek.</p>
-                </div>
-            </div>
-
-            <!-- 1929 -->
-            <div class="timeline-item right">
-                <div class="timeline-content">
-                    <h3>1929</h3>
-                    <p>Zásadní restrukturalizace během hospodářské krize. Vznik specializované státní Traffic Enforcement pro dohled nad prudce rostoucím automobilovým provozem.</p>
-                </div>
-            </div>
-
-            <!-- 1974 -->
-            <div class="timeline-item left">
-                <div class="timeline-content">
-                    <h3>1974</h3>
-                    <p>Technologický skok a sjednocení operativních složek. Zavedení celostátní rádiové sítě a zakládání specializovaných divizí pro rychlou reakci.</p>
-                </div>
-            </div>
-
-            <!-- 1997 -->
-            <div class="timeline-item right">
-                <div class="timeline-content">
-                    <h3>1997</h3>
-                    <p>Velká reorganizace a oficiální přejmenování na **San Andreas State Troopers (SAST)**. Sjednocení Highway Patrol a státních vyšetřovatelů pod jedno velitelství.</p>
-                </div>
-            </div>
-
-            <!-- 2012 -->
-            <div class="timeline-item left">
-                <div class="timeline-content">
-                    <h3>2012</h3>
-                    <p>Přechod na moderní vozový park, nasazení pokročilých taktických výbav a zahájení úzké digitalizace spisů a záznamů o podezřelých osobách.</p>
-                </div>
-            </div>
-
-            <!-- 2019 -->
-            <div class="timeline-item right">
-                <div class="timeline-content">
-                    <h3>2019</h3>
-                    <p>Rozšíření letecké podpory (Air Support) a taktických jednotek SWAT. Zavedení přísnějších protokolů pro vnitřní záležitosti a transparentnost sboru.</p>
-                </div>
-            </div>
-
-            <!-- 2026 -->
-            <div class="timeline-item left">
-                <div class="timeline-content">
-                    <h3>2026</h3>
-                    <p>Plná digitalizace portálu SAST, spuštění automatických online booking systémů, zabezpečených interních databází a formulářů pro veřejnost.</p>
-                </div>
-            </div>
-
-        </div>
-
+        <section class="lsec">
+            <div class="section-label">Tradice služby</div>
+            <h2>A Tradition of Service</h2>
+            <p class="lead" style="margin-bottom:28px">Šerifský úřad okresu Los Santos slouží obyvatelům okresu po více než sto sedmdesát let. Tohle jsou nejdůležitější milníky.</p>
+            <ol class="timeline">
+                <li><b>1850</b><h3>Vznik okresu a první šerif</h3><p>Se vznikem okresu Los Santos je zvolen první šerif. S hrstkou deputies chrání rozptýlené osady, ranče a obchodní stezky.</p></li>
+                <li><b>1889</b><h3>Okresní vězení</h3><p>Úřad otevírá první okresní vězení a přebírá odpovědnost za vazbu a eskorty obviněných k soudu.</p></li>
+                <li><b>1925</b><h3>Motorizované hlídky</h3><p>Koně nahrazují první služební automobily. Vznikají stálé stanice šerifa v odlehlých částech okresu.</p></li>
+                <li><b>1952</b><h3>Rádiové spojení</h3><p>Zavedení rádiové sítě propojuje stanice s ústřednou a výrazně zkracuje dobu příjezdu k událostem.</p></li>
+                <li><b>1971</b><h3>Specializované jednotky</h3><p>Vznikají první specializované jednotky, mezi nimi taktická jednotka pro vysoce rizikové zásahy a letecká podpora.</p></li>
+                <li><b>1998</b><h3>Soudní služba</h3><p>Pod úřad přechází ochrana všech soudů v okrese a doručování soudních písemností.</p></li>
+                <li><b>2015</b><h3>Moderní vybavení</h3><p>Nový vozový park, kamery na uniformách a elektronická evidence hlášení.</p></li>
+                <li><b>2026</b><h3>Nový portál LSSD</h3><p>Spuštění nového portálu Los Santos County Sheriff's Department s online formuláři pro veřejnost a interním systémem pro příslušníky.</p></li>
+            </ol>
+        </section>
     </div>
 
     <footer class="site-footer">
         <div class="wrap foot-grid">
             <div class="foot-brand">
-                <img src="logo.png?v=2" alt="">
+                <img src="logo.png?v=3" alt="">
                 <div>
-                    <small>State of San Andreas</small>
-                    <b>San Andreas State Troopers</b>
-                    <p>Státní policejní sbor pro dálnice, dopravu a venkovské oblasti státu San Andreas.</p>
+                    <small>County of Los Santos</small>
+                    <b>Los Santos County Sheriff's Department</b>
+                    <p>A Tradition of Service. Šerifský úřad okresu Los Santos: hlídková služba, vazba, soudní služba a pomoc veřejnosti.</p>
                 </div>
             </div>
             <div>
-                <h4>O sboru</h4>
-                <ul><li><a href="o-nas.html">O nás</a></li><li><a href="historie.html">Historie</a></li><li><a href="vedeni.html">Vedení</a></li><li><a href="divize.html">Divize</a></li></ul>
+                <h4>Úřad šerifa</h4>
+                <ul><li><a href="o-nas.html">O nás</a></li><li><a href="o-nas.html#poslani">Poslání a hodnoty</a></li><li><a href="vedeni.html">Vedení</a></li><li><a href="stanice.html">Stanice</a></li><li><a href="divize.html">Divize</a></li><li><a href="historie.html">Historie</a></li></ul>
             </div>
             <div>
                 <h4>Pro veřejnost</h4>
-                <ul><li><a href="kontakty.html">Kontakty</a></li><li><a href="formalcomplaint.html">Podání stížnosti</a></li><li><a href="media.html">Media Relations</a></li><li><a href="galerie.html">Fotogalerie</a></li></ul>
+                <ul><li><a href="informace.html">Služby a informace</a></li><li><a href="kontakty.html">Kontakty</a></li><li><a href="formalcomplaint.html">Podání stížnosti</a></li><li><a href="media.html">Novinky</a></li><li><a href="galerie.html">Fotogalerie</a></li><li><a href="kariera.html">Kariéra</a></li></ul>
             </div>
             <div>
                 <h4>Pro příslušníky</h4>
@@ -233,8 +102,8 @@
         </div>
         <div class="foot-legal">
             <div class="wrap">
-                <span>© 2026 State of San Andreas · San Andreas State Troopers</span>
-                <span>Fiktivní sbor herního (RP) serveru, bez vazby na skutečné úřady.</span>
+                <span>© 2026 County of Los Santos · Los Santos County Sheriff's Department</span>
+                <span>Fiktivní šerifský úřad herního (RP) serveru, bez vazby na skutečné úřady.</span>
             </div>
         </div>
     </footer>

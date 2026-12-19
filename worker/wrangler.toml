@@ -3,7 +3,7 @@ main = "index.js"
 compatibility_date = "2026-12-07"
 
 # ALLOWED_ORIGINS a AVATAR_URL jsou v Cloudflare uložené jako Secrets (ne Variables):
-#   ALLOWED_ORIGINS = "http://sasp.fun:8080,http://sasp.fun,https://sasp.fun,http://www.sasp.fun:8080,http://www.sasp.fun,https://www.sasp.fun"
+#   ALLOWED_ORIGINS = "https://lssd.site,http://lssd.site,https://www.lssd.site,http://www.lssd.site,http://sasp.fun:8080,http://sasp.fun,https://sasp.fun,http://www.sasp.fun:8080,http://www.sasp.fun,https://www.sasp.fun,http://46.13.78.11:5048"
 #   AVATAR_URL      = "https://raw.githubusercontent.com/reel5421/SanAndreasStateTroopers/main/logo.png"
 #   npx wrangler secret put ALLOWED_ORIGINS
 
@@ -27,5 +27,3 @@ simple = { limit = 5, period = 60 }
 #   npx wrangler secret put WEBHOOK_BOOKING
 #   npx wrangler secret put WEBHOOK_TRAFFIC
 #   npx wrangler secret put WEBHOOK_COMPLAINT
-#   npx wrangler secret put WEBHOOK_DISPATCH
-#   npx wrangler secret put DISPATCH_KEY        (volitelné, pro hlášení z herního serveru)
