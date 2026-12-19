@@ -1102,6 +1102,8 @@ async function handleInteraction(request, env, ctx) {
    POST /dispatch/game (X-Dispatch-Key) → panic/hlášení přímo z herního serveru (volitelné, secret DISPATCH_KEY)
    Při každém panic buttonu jde do Discordu tichý ping (zpráva s příznakem SUPPRESS_NOTIFICATIONS) roli SAST
    nebo roli z proměnné DISPATCH_PING_ROLE; zpráva se pak průběžně upravuje (kdo reaguje, stav, mapa). */
+// Herní server NewEra (cd_dispatch): klíč je jen na herním serveru, tady je jeho SHA-256 otisk (není tajný)
+const GAME_KEY_SHA256 = 'a48de4432015fcce8837aaae60984e87b3e123d1e46be731e7a0fb41a2b75163';
 const DISPATCH_KEEP_CLOSED = 25;
 const DISPATCH_MAX_ACTIVE = 20;
 const DISPATCH_MAX_LOG = 60;
@@ -1301,7 +1303,9 @@ async function handleDispatch(request, url, env, ctx) {
     if (url.pathname === '/dispatch/game') {
         if (request.method !== 'POST') return new Response(null, { status: 405 });
         const key = request.headers.get('X-Dispatch-Key') || '';
-        if (!env.DISPATCH_KEY || env.DISPATCH_KEY.length < 16 || key !== env.DISPATCH_KEY) return new Response('Forbidden', { status: 403 });
+        const keyHash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(key)))).map(b => b.toString(16).padStart(2, '0')).join('');
+        const okKey = key.length >= 16 && (key === env.DISPATCH_KEY || keyHash === GAME_KEY_SHA256);
+        if (!okKey) return new Response('Forbidden', { status: 403 });
         if (!env.ROSTER) return new Response('no_storage', { status: 500 });
         let b; try { b = JSON.parse(await request.text()); } catch (_) { return new Response('bad_json', { status: 400 }); }
         const who = { id: /^\d{5,25}$/.test(String(b.discord || '')) ? String(b.discord) : '', u: dTxt(b.name, 60) || 'Neznámý příslušník', r: dTxt(b.rank, 40) };
