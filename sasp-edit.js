@@ -7,7 +7,7 @@
     var name = (location.pathname.split("/").pop() || "index.html").replace(/\.html$/, "") || "index";
     if (PAGES.indexOf(name) < 0 || !window.SASP_API || !window.SASP) return;
     var KEY = "page-" + name;
-    var LSSD_SINCE = "2026-12-19T21:00:00.000Z", FULL_SINCE = "2026-12-19T21:55:00.000Z", REBUILT = ["index", "o-nas", "historie"];
+    var LSSD_SINCE = "2026-12-19T21:00:00.000Z", REBUILT = ["index", "o-nas", "historie"];
     function rebrand(h) {
         return String(h).replace(/San Andreas State Troopers/g, "Los Santos County Sheriff's Department")
             .replace(/SAN ANDREAS STATE TROOPERS/g, "LOS SANTOS COUNTY SHERIFF'S DEPARTMENT")
@@ -91,9 +91,9 @@
         // Přechod SAST -> LSSD: staré uložené verze přestavěných stránek se ignorují, u ostatních se přejmenuje sbor
         if (saved && REBUILT.indexOf(name) >= 0 && !(meta && meta.at && meta.at >= LSSD_SINCE)) saved = null;
         if (saved) saved = rebrand(saved);
-        // Verze uložené před úpravou celé stránky patří jen do vnitřního kontejneru
+        // Starší uložené verze (jen vnitřek kontejneru, bez samotného .container/.main-container) patří do kontejneru
         var region = full || legacy, original = region.innerHTML;
-        if (saved && full && legacy && full !== legacy && !(meta && meta.at && meta.at >= FULL_SINCE)) {
+        if (saved && full && legacy && full !== legacy && !/class="[^"]*\b(main-)?container\b/.test(saved)) {
             legacy.innerHTML = ""; legacy.appendChild(sanitize(saved));
             saved = fragHTML(sanitize(full.innerHTML));     // další uložení už obsahuje celou stránku
         }
