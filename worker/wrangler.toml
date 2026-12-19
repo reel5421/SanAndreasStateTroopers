@@ -27,5 +27,3 @@ simple = { limit = 5, period = 60 }
 #   npx wrangler secret put WEBHOOK_BOOKING
 #   npx wrangler secret put WEBHOOK_TRAFFIC
 #   npx wrangler secret put WEBHOOK_COMPLAINT
-#   npx wrangler secret put WEBHOOK_DISPATCH
-#   npx wrangler secret put DISPATCH_KEY        (volitelné, pro hlášení z herního serveru)
