@@ -171,6 +171,16 @@ p { color: inherit; }
 .home-hero .btn-outline { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .45); }
 .home-hero .btn-outline:hover { background: rgba(255, 255, 255, .1); border-color: #fff; color: #fff; }
 
+/* video na pozadí banneru úvodní stránky (vkládá hero-video.js) */
+.home-hero .hero-video { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; background: var(--navy-950); container-type: size; }
+.home-hero .hero-video iframe { position: absolute; top: 50%; left: 50%; width: max(100cqw, 177.78cqh); height: max(100cqh, 56.25cqw); transform: translate(-50%, -50%); border: 0; }
+.home-hero.has-video { min-height: 520px; display: flex; align-items: center; }
+.home-hero.has-video .hero-video::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8, 25, 15, .92) 0%, rgba(8, 25, 15, .72) 45%, rgba(8, 25, 15, .35) 100%); }
+.home-hero.has-video::after { display: none; }
+.home-hero.has-video .wrap { z-index: 2; }
+.hire-bar { display: block; background: var(--gold); color: #10200f; text-align: center; padding: 12px 24px; font-size: .86rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; text-decoration: underline; text-underline-offset: 3px; }
+.hire-bar:hover { background: #cdae58; color: #10200f; }
+
 .home-strip { background: var(--surface); border-bottom: 1px solid var(--line); }
 .home-strip .wrap { display: grid; grid-template-columns: repeat(3, 1fr); }
 .home-strip div > div { padding: 22px 24px 22px 0; }

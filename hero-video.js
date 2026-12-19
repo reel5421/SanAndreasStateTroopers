@@ -1,0 +1,27 @@
+/* Úvodní stránka: video na pozadí hlavního banneru (oficiální přehrávač YouTube, bez zvuku, ve smyčce).
+   Vkládá se skriptem, aby ho editor stránky neodstranil a aby uložený obsah zůstal čistý. */
+(function () {
+    var ID = "lus7m5aRwMk";
+    var SRC = "https://www.youtube-nocookie.com/embed/" + ID + "?autoplay=1&mute=1&loop=1&playlist=" + ID +
+        "&controls=0&disablekb=1&fs=0&iv_load_policy=3&modestbranding=1&playsinline=1&rel=0";
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    function ensure() {
+        var hero = document.querySelector(".home-hero");
+        if (!hero || hero.querySelector(".hero-video")) return;
+        var box = document.createElement("div");
+        box.className = "hero-video"; box.setAttribute("aria-hidden", "true");
+        var f = document.createElement("iframe");
+        f.src = SRC; f.title = "Video na pozadí"; f.tabIndex = -1;
+        f.allow = "autoplay; encrypted-media"; f.referrerPolicy = "strict-origin-when-cross-origin";
+        box.appendChild(f);
+        hero.insertBefore(box, hero.firstChild);
+        hero.classList.add("has-video");
+    }
+    function start() {
+        ensure();
+        var main = document.querySelector("main[data-editable]") || document.body;
+        new MutationObserver(ensure).observe(main, { childList: true });
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
