@@ -1,6 +1,6 @@
 /* LSSD — společné pomocné funkce pro oficiální Discord zprávy z formulářů */
 (function () {
-    var LOGO = "https://raw.githubusercontent.com/reel5421/SanAndreasStateTroopers/main/logo.png";
+    var LOGO = "https://raw.githubusercontent.com/reel5421/SanAndreasStateTroopers/main/lssd-logo.png";
     var p2 = function (n) { return String(n).padStart(2, '0'); };
 
     window.SASP = {
