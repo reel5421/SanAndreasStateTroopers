@@ -7,7 +7,9 @@
 
     function ensure() {
         var hero = document.querySelector(".home-hero");
-        if (!hero || hero.querySelector(".hero-video")) return;
+        if (!hero || hero.querySelector(".hero-video iframe")) return;
+        // editor při ukládání/načítání vyhodí iframe, ale prázdný obal by zůstal -> odstranit a vložit znovu
+        Array.prototype.forEach.call(hero.querySelectorAll(".hero-video"), function (x) { x.remove(); });
         var box = document.createElement("div");
         box.className = "hero-video"; box.setAttribute("aria-hidden", "true");
         var f = document.createElement("iframe");
@@ -20,7 +22,7 @@
     function start() {
         ensure();
         var main = document.querySelector("main[data-editable]") || document.body;
-        new MutationObserver(ensure).observe(main, { childList: true });
+        new MutationObserver(ensure).observe(main, { childList: true, subtree: true });
     }
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
