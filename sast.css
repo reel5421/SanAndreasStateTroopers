@@ -13,6 +13,8 @@
     --gold: #b8963a;
     --gold-ink: #7d6220;
     --tan: #d8c9a3;
+    --olive: #2b3821;
+    --sky: #00aeef;
     --bg: #f5f4ef;
     --surface: #ffffff;
     --surface-2: #faf9f5;
@@ -50,29 +52,21 @@ button, input, select, textarea { font-family: inherit; }
 .skip { position: absolute; left: -9999px; top: 0; z-index: 100; background: var(--navy-900); color: #fff; padding: 10px 16px; }
 .skip:focus { left: 12px; top: 12px; }
 
-/* ---------- Horní lišta ---------- */
-.topbar { background: var(--navy-950); color: #b9c4bc; font-size: .78rem; }
-.topbar .wrap { display: flex; justify-content: space-between; align-items: center; gap: 8px 24px; flex-wrap: wrap; padding-top: 7px; padding-bottom: 7px; letter-spacing: .02em; }
-.topbar .tb-links { display: flex; gap: 20px; align-items: center; }
-.topbar a { color: var(--tan); text-decoration: none; font-weight: 600; }
-.topbar a:hover { color: #fff; text-decoration: underline; }
-.topbar .tb-links > span { color: #fff; font-weight: 700; }
-
-/* ---------- Hlavička ---------- */
+/* ---------- Hlavička: jeden tmavý pruh jako lasd.org (logo vlevo, menu vpravo) ---------- */
 .site-header {
-    display: flex; align-items: center; justify-content: space-between; gap: 24px;
-    padding: 20px var(--pad);
-    background: var(--navy-900);
-    border-bottom: 1px solid rgba(216, 201, 163, .25);
+    position: sticky; top: 0; z-index: 50;
+    display: flex; align-items: center; gap: 28px;
+    min-height: 88px; padding: 0 var(--pad);
+    background: var(--olive);
 }
-.brand { display: flex; align-items: center; gap: 18px; text-decoration: none; color: inherit; min-width: 0; }
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: #fff; flex: none; }
 .brand img { width: 66px; height: auto; flex: none; }
-.brand-text { display: flex; flex-direction: column; min-width: 0; }
-.brand-state { font-size: .72rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--tan); }
-.brand-name { font: 600 1.6rem/1.15 var(--serif); color: #fff; margin: 3px 0; }
-.brand-motto { font: italic 400 .92rem var(--serif); color: #c9d2cb; }
-.brand:hover .brand-name { color: #f4ecd6; }
-.hdr-user { display: flex; align-items: center; justify-content: flex-end; }
+.brand-text { display: flex; flex-direction: column; line-height: 1; }
+.brand-county { font: italic 400 1.15rem/1.1 var(--serif); color: #fff; }
+.brand-name { font: 800 1.45rem/1.1 var(--sans); color: #fff; letter-spacing: .01em; margin-top: 2px; }
+.brand:hover .brand-name, .brand:hover .brand-county { color: #f4ecd6; }
+.hdr-user { display: flex; align-items: center; justify-content: flex-end; flex: none; padding-left: 20px; border-left: 1px solid rgba(255, 255, 255, .18); }
+.hdr-user:empty { display: none; }
 
 /* profil přihlášeného (vkládá sasp-gate.js) */
 .sasp-user { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; font-size: .88rem; }
@@ -86,17 +80,25 @@ button, input, select, textarea { font-family: inherit; }
 .sasp-user .out { background: transparent; color: #dfe5e0; border: 1px solid rgba(255, 255, 255, .3); }
 .sasp-user .out:hover { border-color: #fff; color: #fff; }
 
-/* ---------- Menu ---------- */
-.site-nav { background: var(--navy-800); position: sticky; top: 0; z-index: 40; border-bottom: 3px solid var(--gold); }
-.site-nav .wrap { display: flex; flex-wrap: wrap; }
-.site-nav a {
-    position: relative; display: block; padding: 14px 16px;
-    color: #e6ebe7; text-decoration: none; font-size: .86rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+/* ---------- Menu (v hlavičce, rozbalovací podmenu) ---------- */
+.site-nav { margin-left: auto; }
+.site-nav > ul { display: flex; list-style: none; gap: 4px; }
+.site-nav li { position: relative; }
+.site-nav > ul > li > a {
+    display: flex; align-items: center; gap: 6px; padding: 32px 12px;
+    color: #fff; text-decoration: underline; text-underline-offset: 4px; white-space: nowrap;
+    font-size: .88rem; font-weight: 700; letter-spacing: .02em; text-transform: uppercase;
 }
-.site-nav a:first-child { margin-left: -16px; }
-.site-nav a:hover { color: #fff; background: var(--navy-700); }
-.site-nav a[aria-current="page"] { color: #fff; background: var(--navy-900); }
-.site-nav a[aria-current="page"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 3px; background: var(--tan); }
+.site-nav .has-sub > a::after { content: ""; width: 6px; height: 6px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); }
+.site-nav > ul > li > a:hover, .site-nav > ul > li:focus-within > a { color: var(--tan); }
+.site-nav a[aria-current="page"] { color: var(--tan); }
+.site-nav ul ul {
+    display: none; position: absolute; top: 100%; left: 0; min-width: 240px;
+    list-style: none; background: #fff; border-top: 3px solid var(--olive); box-shadow: 0 10px 24px rgba(0, 0, 0, .18); padding: 6px 0;
+}
+.site-nav li:hover > ul, .site-nav li:focus-within > ul { display: block; }
+.site-nav ul ul a { display: block; padding: 10px 18px; color: var(--ink); text-decoration: none; font-size: .92rem; font-weight: 500; }
+.site-nav ul ul a:hover { background: var(--surface-2); color: var(--navy-900); text-decoration: underline; }
 
 .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 24px; width: 100%; }
 
@@ -174,12 +176,12 @@ p { color: inherit; }
 /* video na pozadí banneru úvodní stránky (vkládá hero-video.js) */
 .home-hero .hero-video { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; background: var(--navy-950); container-type: size; }
 .home-hero .hero-video iframe { position: absolute; top: 50%; left: 50%; width: max(100cqw, 177.78cqh); height: max(100cqh, 56.25cqw); transform: translate(-50%, -50%); border: 0; }
-.home-hero.has-video { min-height: 520px; display: flex; align-items: center; }
-.home-hero.has-video .hero-video::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8, 25, 15, .92) 0%, rgba(8, 25, 15, .72) 45%, rgba(8, 25, 15, .35) 100%); }
+.home-hero { min-height: 510px; }
+.home-hero.has-video { display: block; }
 .home-hero.has-video::after { display: none; }
 .home-hero.has-video .wrap { z-index: 2; }
-.hire-bar { display: block; background: var(--gold); color: #10200f; text-align: center; padding: 12px 24px; font-size: .86rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; text-decoration: underline; text-underline-offset: 3px; }
-.hire-bar:hover { background: #cdae58; color: #10200f; }
+.hire-bar { display: block; background: var(--sky); color: #fff; text-align: center; padding: 20px 24px; font-size: .95rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; text-decoration: underline; text-underline-offset: 3px; }
+.hire-bar:hover { background: #0096d1; color: #fff; }
 
 .home-strip { background: var(--surface); border-bottom: 1px solid var(--line); }
 .home-strip .wrap { display: grid; grid-template-columns: repeat(3, 1fr); }
@@ -311,6 +313,19 @@ th { text-align: left; }
 .timeline h3 { font-size: 1.05rem; margin: 2px 0 6px; }
 .timeline p { color: var(--ink-2); max-width: 780px; }
 
+@media (max-width: 1500px) {
+    .site-header { padding: 0 24px; gap: 20px; }
+    .site-nav > ul > li > a { padding-left: 10px; padding-right: 10px; }
+    .sasp-user .av, .sasp-user .nm { display: none; }
+}
+@media (max-width: 1180px) {
+    .site-header { flex-wrap: wrap; gap: 0 20px; padding-top: 10px; }
+    .site-nav { order: 3; width: 100%; margin-left: 0; border-top: 1px solid rgba(255, 255, 255, .15); }
+    .site-nav > ul { flex-wrap: wrap; }
+    .site-nav > ul > li > a { padding: 14px 12px; }
+    .site-nav > ul > li:first-child > a { padding-left: 0; }
+    .hdr-user { margin-left: auto; border-left: 0; }
+}
 @media (max-width: 960px) {
     .values, .steps, .facts-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .facts-row > div:nth-child(3) { border-left: 0; }
@@ -319,11 +334,15 @@ th { text-align: left; }
     .split { grid-template-columns: 1fr; }
     .split .portrait { flex-direction: row; text-align: left; padding: 22px; }
     .split .portrait img { width: 80px; }
-    .site-nav a { padding: 13px 12px; font-size: .8rem; }
-    .site-nav a:first-child { margin-left: -12px; }
 }
 @media (max-width: 640px) {
-    .topbar .wrap > span:first-child { display: none; }
+    .site-header { position: static; }
+    .hdr-user { width: 100%; padding: 6px 0 0; }
+    .hdr-user .sasp-user { justify-content: flex-start; }
+    .brand img { width: 50px; }
+    .brand-name { font-size: 1.15rem; }
+    .site-nav > ul > li > a { padding: 12px 8px; font-size: .78rem; }
+    .site-nav ul ul { position: static; box-shadow: none; border-top: 0; display: none; }
     .page-banner h1 { font-size: 1.9rem; }
     .values, .steps, .stations, .checks, .facts-row { grid-template-columns: 1fr; }
     .facts-row > div + div { border-left: 0; border-top: 1px solid var(--line); }
@@ -337,20 +356,15 @@ th { text-align: left; }
     .home-hero h1 { font-size: 2.4rem; }
 }
 @media (max-width: 640px) {
-    .site-header { flex-direction: column; align-items: flex-start; gap: 14px; padding-top: 14px; padding-bottom: 14px; }
-    .brand img { width: 50px; }
-    .brand-name { font-size: 1.25rem; }
-    .site-nav { position: static; }
-    .site-nav .wrap { padding: 0 8px; }
-    .site-nav a { padding: 12px 10px; font-size: .86rem; }
-    .site-nav a:first-child { margin-left: 0; }
-    .site-nav a[aria-current="page"]::after { left: 10px; right: 10px; }
     .cards-grid, .tiles, .foot-grid, .home-strip .wrap { grid-template-columns: 1fr; }
     .home-strip .wrap > div + div { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
     .home-hero::after { width: 260px; height: 260px; right: -80px; opacity: .1; }
     .home-hero .wrap { padding-top: 48px; padding-bottom: 52px; }
+    .home-hero { min-height: 240px; }
     .home-hero h1 { font-size: 2rem; }
     .page-title h2, .hero-title h2 { font-size: 1.75rem; }
     .notice { grid-template-columns: 1fr; }
     .container, .main-container { padding-top: 28px; }
 }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
