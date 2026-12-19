@@ -56,7 +56,7 @@ button, input, select, textarea { font-family: inherit; }
 .site-header {
     position: sticky; top: 0; z-index: 50;
     display: flex; align-items: center; gap: 28px;
-    min-height: 88px; padding: 0 var(--pad);
+    min-height: 88px; padding: 0 max(24px, calc((100% - 1440px) / 2));
     background: var(--olive);
 }
 .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: #fff; flex: none; }
@@ -71,7 +71,7 @@ button, input, select, textarea { font-family: inherit; }
 /* profil přihlášeného (vkládá sasp-gate.js) */
 .sasp-user { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; font-size: .88rem; }
 .sasp-user .av { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; background: var(--navy-800); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; }
-.sasp-user .nm { font-weight: 700; color: #fff; }
+.sasp-user .nm { font-weight: 700; color: #fff; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sasp-user .rk { font-size: .75rem; font-weight: 700; letter-spacing: .04em; color: var(--navy-900); background: var(--tan); padding: 3px 8px; border-radius: var(--radius); }
 .sasp-user .rk.civ { color: #dfe5e0; background: rgba(255, 255, 255, .12); }
 .sasp-user a, .sasp-user button { font: 600 .82rem var(--sans); cursor: pointer; text-decoration: none; border-radius: var(--radius); padding: 7px 12px; }
@@ -314,9 +314,12 @@ th { text-align: left; }
 .timeline p { color: var(--ink-2); max-width: 780px; }
 
 @media (max-width: 1500px) {
-    .site-header { padding: 0 24px; gap: 20px; }
+    .site-header { gap: 20px; }
     .site-nav > ul > li > a { padding-left: 10px; padding-right: 10px; }
     .sasp-user .av, .sasp-user .nm { display: none; }
+}
+@media (max-width: 1800px) {
+    .sasp-user .nm { display: none; }
 }
 @media (max-width: 1180px) {
     .site-header { flex-wrap: wrap; gap: 0 20px; padding-top: 10px; }
