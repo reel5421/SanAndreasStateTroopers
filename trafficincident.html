@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600&display=swap">
     <link rel="stylesheet" href="sast.css?v=5">
-    <link rel="stylesheet" href="forms.css?v=4">
+    <link rel="stylesheet" href="forms.css?v=5">
     <style>
 .form-card {
             background-color: #ffffff;
@@ -132,97 +132,88 @@ textarea {
         </nav>
         <div class="hdr-user"></div>
     </header>
+    <section class="page-banner">
+        <div class="wrap">
+            <div class="eyebrow">Interní systém</div>
+            <h1>Traffic Incident &amp; Citation Report</h1>
+            <p>Záznam o dopravním přestupku a udělené pokutě / trestu</p>
+        </div>
+    </section>
     <div class="crumbs"><div class="wrap"><a href="index.html">Úvod</a><span aria-hidden="true">/</span><a href="interni.html">Interní systém</a><span aria-hidden="true">/</span><span aria-current="page">Dopravní přestupky</span></div></div>
     <span id="obsah"></span>
 
     <div class="main-container">
         <a href="interni.html" class="btn-back" style="display: inline-block;margin: 0 0 14px;padding: 9px 16px;text-decoration: none;font-weight: 700;font-size: .9rem;">&larr; Zpět do interního systému</a>
         <div class="form-card">
-            <div class="letterhead">
-                <div class="lh-official">Pouze pro služební použití — Official Use Only</div>
-                <div class="lh-top">
-                    <img src="logo.png?v=3" alt="LSSD">
-                    <div class="lh-agency">
-                        <div class="lh-state">State of San Andreas</div>
-                        <div class="lh-name">Los Santos County Sheriff's Department</div>
-                        <div class="lh-motto">Oběť — Čest — Služba</div>
-                    </div>
-                    <div class="lh-meta">
-                        <strong>LSSD-TC-03</strong>
-                        Formulář LSSD<br>
-                        Vyhotoveno: <span class="docdate">—</span>
-                    </div>
-                </div>
-                <div class="lh-title">
-                    <h2>Traffic Incident &amp; Citation Report</h2>
-                    <p>Záznam o dopravním přestupku a udělené pokutě / trestu</p>
-                </div>
+            <div class="doc-intro">
+                <div><h2>Traffic Incident &amp; Citation Report</h2><p>Záznam o dopravním přestupku a udělené pokutě / trestu</p></div>
+                <div class="doc-meta"><b>LSSD-TC-03</b>Vyhotoveno <span class="docdate">—</span></div>
             </div>
             <form id="trafficForm">
                 
                 <div class="section-heading">Informace o Pachateli</div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="pachatelJmeno">Jméno pachatele:</label>
+                        <label for="pachatelJmeno">Jméno pachatele</label>
                         <input type="text" id="pachatelJmeno" required placeholder="např. John">
                     </div>
                     <div class="form-group">
-                        <label for="pachatelPrijmeni">Příjmení pachatele:</label>
+                        <label for="pachatelPrijmeni">Příjmení pachatele</label>
                         <input type="text" id="pachatelPrijmeni" required placeholder="např. Doe">
                     </div>
                 </div>
 
                 <div class="form-group">
-                    <label for="pachatelDob">Datum narození:</label>
+                    <label for="pachatelDob">Datum narození</label>
                     <input type="date" id="pachatelDob" required>
                 </div>
 
                 <div class="section-heading">Přestupek & Sazebník (CVC)</div>
                 <div class="form-group">
-                    <label for="obvineni">Obvinění (např. CVC § 22350 - Nepřiměřená rychlost):</label>
+                    <label for="obvineni">Obvinění (např. CVC § 22350 - Nepřiměřená rychlost)</label>
                     <input type="text" id="obvineni" required placeholder="Zadejte paragraf a popis přestupku">
                 </div>
 
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="pokuta">Výše pokuty ($):</label>
+                        <label for="pokuta">Výše pokuty ($)</label>
                         <input type="number" id="pokuta" required placeholder="např. 1500">
                     </div>
                     <div class="form-group">
-                        <label for="casVeVezeni">Čas ve vězení (v minutách, nepovinné):</label>
+                        <label for="casVeVezeni">Čas ve vězení (v minutách, nepovinné)</label>
                         <input type="number" id="casVeVezeni" placeholder="např. 0 nebo 30">
                     </div>
                 </div>
 
                 <div class="form-group">
-                    <label for="podpisPachatele">Podpis / Souhlas pachatele s pokutou:</label>
+                    <label for="podpisPachatele">Podpis / Souhlas pachatele s pokutou</label>
                     <input type="text" id="podpisPachatele" required placeholder="Elektronický podpis (Jméno Příjmení)">
                 </div>
 
                 <div class="section-heading">Záznam deputyho & Důkazy</div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="trooperJmeno">Jméno řešícího deputyho:</label>
+                        <label for="trooperJmeno">Jméno řešícího deputyho</label>
                         <input type="text" id="trooperJmeno" required placeholder="např. Officer Marcus Vance">
                     </div>
                     <div class="form-group">
-                        <label for="trooperPrijmeni">Služební číslo / Hodnost:</label>
+                        <label for="trooperPrijmeni">Služební číslo / Hodnost</label>
                         <input type="text" id="trooperPrijmeni" required placeholder="např. Deputy II / #405">
                     </div>
                 </div>
 
                 <div class="form-group">
-                    <label for="dugazy">Důkazy (např. radar, dashcam záznam, vizuální kontrola):</label>
+                    <label for="dugazy">Důkazy (např. radar, dashcam záznam, vizuální kontrola)</label>
                     <textarea id="dugazy" required placeholder="Popište důkazy – např. Měření radarem: 95 mph v 65 mph zóně, záznam z palubní kamery..."></textarea>
                 </div>
 
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="datumCasUdalosti">Datum a čas incidentu:</label>
+                        <label for="datumCasUdalosti">Datum a čas incidentu</label>
                         <input type="text" id="datumCasUdalosti" required placeholder="např. 30.10.2026, 21:45">
                     </div>
                     <div class="form-group">
-                        <label for="podpisTroopera">Podpis deputyho:</label>
+                        <label for="podpisTroopera">Podpis deputyho</label>
                         <input type="text" id="podpisTroopera" required placeholder="Váš podpis (hodnost + příjmení)">
                     </div>
                 </div>
