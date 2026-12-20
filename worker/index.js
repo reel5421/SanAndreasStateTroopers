@@ -718,7 +718,8 @@ async function handleClaims(request, url, env) {
     if (reqs.filter(r => r.status === 'pending' && r.user && r.user.id === uid).length >= 3) return json(429, origin, { error: 'too_many_pending' });
     const answersIn = Array.isArray(body.answers) ? body.answers : [];
     let rq, qs;
-    if (body.custom) {
+    if (body.custom) return json(403, origin, { error: 'create_disabled' });   // zakládání vlastních divizí je vypnuté
+    if (false) {
         const c = body.custom;
         const div = { name: cs(c.name, 80), code: cs(c.code, 12), icon: cs(c.icon, 8), desc: cs(c.desc, 1000) };
         if (!div.name) return json(400, origin, { error: 'no_name' });

@@ -46,7 +46,7 @@
     var bAdd = btn("ghost", "+ Nová divize", function () { list.push({ id: uid(), code: "", icon: "🚔", name: "Nová divize", desc: "", leaders: [], status: "", claimMin: "none", claimQs: [], recruit: { open: false, questions: [] } }); render(); });
     var bCancel = btn("ghost", "Zrušit", function () { list = saved; setEditing(false); });
     var bSave = btn("ok", "💾 Uložit divize", function () { saveAll(); });
-    [bNew, bEdit, bAdd, bCancel, bSave].forEach(function (b) { tools.appendChild(b); });
+    [bEdit, bAdd, bCancel, bSave].forEach(function (b) { tools.appendChild(b); });
     [bEdit, bAdd, bCancel, bSave].forEach(function (b) { b.style.display = "none"; });
     var reqBox = el("div", "dv-reqs"); reqBox.style.display = "none";
     var appBox = el("div", "dv-reqs"); appBox.style.display = "none";
