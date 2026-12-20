@@ -476,6 +476,32 @@ function cleanRoster(d) {
     return { certs, sections };
 }
 
+const RANK_ROLE_RE = /deputy|sergeant|lieutenant|captain|commander|chief|sheriff|trainee|cadet/i;
+async function discordRoster(env) {
+    if (!(await resolveGuild(env))) throw new Error('no_guild');
+    const rr = await fetch(`https://discord.com/api/guilds/${GUILD_ID}/roles`, { headers: botHeaders(env) });
+    if (!rr.ok) throw new Error('roles');
+    const rankRoles = (await rr.json()).filter(r => r.id !== REQUIRED_ROLE_ID && RANK_ROLE_RE.test(r.name) && !IGNORE_RE.test(r.name))
+        .sort((a, b) => b.position - a.position);
+    const clean = (n) => String(n).replace(/[-=*|]/g, ' ').replace(/\s+/g, ' ').trim();
+    const members = [];
+    let after = '0';
+    for (let i = 0; i < 5; i++) {
+        const r = await fetch(`https://discord.com/api/guilds/${GUILD_ID}/members?limit=1000&after=${after}`, { headers: botHeaders(env) });
+        if (!r.ok) throw new Error('members');
+        const page = await r.json();
+        for (const m of page) {
+            if (!m.user || m.user.bot || !Array.isArray(m.roles) || !m.roles.includes(REQUIRED_ROLE_ID)) continue;
+            const rank = rankRoles.find(x => m.roles.includes(x.id));
+            members.push({ id: m.user.id, username: m.user.username, nick: m.nick || m.user.global_name || m.user.username, rank: rank ? clean(rank.name) : '' });
+        }
+        if (page.length < 1000) break;
+        after = page[page.length - 1].user.id;
+    }
+    const used = new Set(members.map(m => m.rank));
+    return { ranks: rankRoles.map(r => clean(r.name)).filter((n, i, a) => used.has(n) && a.indexOf(n) === i), members };
+}
+
 async function handleRoster(request, env) {
     const origin = request.headers.get('Origin') || '';
     const allowed = (env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
@@ -489,6 +515,12 @@ async function handleRoster(request, env) {
     if (!who) return json(401, origin, { error: 'unauthorized' });
     if (who.a !== 1) return json(403, origin, { error: 'forbidden' });
 
+    // GET /roster?discord=1 — příslušníci a jejich hodnosti přímo z Discordu (pro synchronizaci rosteru, Captain a výš)
+    if (request.method === 'GET' && new URL(request.url).searchParams.get('discord') === '1') {
+        if (who.c !== 1) return json(403, origin, { error: 'forbidden' });
+        try { return json(200, origin, await discordRoster(env)); }
+        catch (_) { return json(502, origin, { error: 'discord_failed' }); }
+    }
     if (request.method === 'GET') {
         const stored = await env.ROSTER.get('roster', 'json');
         return json(200, origin, { roster: stored ? stored.data : null, meta: stored ? stored.meta : null, canEdit: who.c === 1 });
