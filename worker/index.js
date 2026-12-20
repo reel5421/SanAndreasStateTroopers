@@ -81,7 +81,7 @@ const FORMS = {
 // role jako "Deputy Sheriff" nebo "K-9 Commander" velitelská práva nedávají.
 const isCommandRole = (name) => rankLevel(name) >= RANK_ORDER.indexOf('captain');   // Captain, Area Commander, Division Chief, Assistant Sheriff, Undersheriff, Sheriff
 // Role, které nejsou hodnost (nepočítají se do hodnosti na webu)
-const IGNORE_RE = /^$|trooper on duty|local trooper|high command|a-team|government officials/i;
+const IGNORE_RE = /^$|on duty|high command|a-team|government officials/i;
 const MAX_DM_RECIPIENTS = 20;   // limit Cloudflare: 50 podpožadavků na jedno volání (1 + 2 na příjemce)
 const MAX_MESSAGE_CHARS = 1800;
 
@@ -521,10 +521,6 @@ async function handleRoster(request, env) {
     }
     if (request.method === 'GET') {
         const stored = await env.ROSTER.get('roster', 'json');
-        if (stored && stored.data && Array.isArray(stored.data.sections)) stored.data.sections.forEach(sec => {
-            if (rankKey(sec.title)) sec.title = rankName(sec.title);
-            (sec.rows || []).forEach(r => { if (rankKey(r.rank)) r.rank = rankName(r.rank); });
-        });
         return json(200, origin, { roster: stored ? stored.data : null, meta: stored ? stored.meta : null, canEdit: who.c === 1 });
     }
     if (request.method !== 'POST') return reply(405, origin);
@@ -583,17 +579,13 @@ const RANK_ORDER = ['trainee', 'deputy sheriff', 'deputy sheriff bonus i', 'depu
 const RANK_NAMES = ['Trainee', 'Deputy Sheriff', 'Deputy Sheriff Bonus I', 'Deputy Sheriff Bonus II', 'Deputy Sheriff Master FTO',
     'Sergeant', 'Lieutenant', 'Captain', 'Area Commander', 'Division Chief', 'Assistant Sheriff', 'Undersheriff', 'Sheriff'];
 const CLAIMABLE = { AMD: 'sergeant', FW: 'deputy sheriff master fto', 'K-9': 'sergeant', ASB: 'captain' };
-// Staré hodnosti SAST a zkratky -> hodnost LSSD
+// Zkratky a jiné zápisy hodností LSSD (jak bývají v názvech rolí na Discordu)
 const RANK_ALIASES = {
-    'trooper trainee': 'trainee', 'deputy trainee': 'trainee', 'deputy sheriff trainee': 'trainee', 'cadet': 'trainee',
-    'junior trooper': 'deputy sheriff', 'trooper': 'deputy sheriff', 'trooper i': 'deputy sheriff', 'deputy': 'deputy sheriff', 'deputy i': 'deputy sheriff',
-    'trooper ii': 'deputy sheriff bonus i', 'trooper iii': 'deputy sheriff bonus i', 'deputy ii': 'deputy sheriff bonus i', 'bonus deputy': 'deputy sheriff bonus i', 'deputy sheriff bonus': 'deputy sheriff bonus i',
-    'state trooper': 'deputy sheriff bonus ii', 'senior deputy': 'deputy sheriff bonus ii', 'deputy iii': 'deputy sheriff bonus ii',
-    'senior state trooper': 'deputy sheriff master fto', 'master fto': 'deputy sheriff master fto', 'deputy sheriff master': 'deputy sheriff master fto', 'deputy master fto': 'deputy sheriff master fto',
+    'deputy trainee': 'trainee', 'deputy sheriff trainee': 'trainee', 'deputy': 'deputy sheriff', 'deputy sheriff bonus': 'deputy sheriff bonus i',
+    'master fto': 'deputy sheriff master fto', 'deputy sheriff master': 'deputy sheriff master fto', 'deputy master fto': 'deputy sheriff master fto',
     'sgt': 'sergeant', 'sgt.': 'sergeant', 'ltn': 'lieutenant', 'lt': 'lieutenant', 'lt.': 'lieutenant', 'cpt': 'captain', 'capt': 'captain', 'capt.': 'captain', 'cpt.': 'captain',
-    'commander': 'area commander', 'staff commissioner': 'division chief', 'div. chief': 'division chief', 'div chief': 'division chief', 'chief': 'division chief',
-    'asst. commissioner': 'assistant sheriff', 'assistant commissioner': 'assistant sheriff', 'asst. sheriff': 'assistant sheriff', 'ass. sheriff': 'assistant sheriff', 'asst sheriff': 'assistant sheriff',
-    'deputy commissioner': 'undersheriff', 'under sheriff': 'undersheriff', 'commissioner': 'sheriff',
+    'div. chief': 'division chief', 'div chief': 'division chief',
+    'asst. sheriff': 'assistant sheriff', 'ass. sheriff': 'assistant sheriff', 'asst sheriff': 'assistant sheriff', 'ass sheriff': 'assistant sheriff', 'under sheriff': 'undersheriff',
 };
 // Název role / hodnosti -> klíč z RANK_ORDER ('' když to není hodnost). Snese "LSSD | Captain", "[C-1] Captain", "Bonus 2".
 const rankKey = (r) => {

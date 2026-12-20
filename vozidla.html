@@ -152,10 +152,6 @@ table.fleet td.soon { text-align: center; color: #7a5c0b; font-style: italic; }
     (function () {
         var RANKS = ["Trainee", "Deputy Sheriff", "Deputy Sheriff Bonus I", "Deputy Sheriff Bonus II", "Deputy Sheriff Master FTO",
             "Sergeant", "Lieutenant", "Captain", "Area Commander", "Division Chief", "Assistant Sheriff", "Undersheriff", "Sheriff"];
-        // Staré hodnosti SAST uložené u vozidel -> hodnosti LSSD
-        var OLD = { "Trooper Trainee": "Trainee", "Junior Trooper": "Deputy Sheriff", "Trooper I": "Deputy Sheriff", "Trooper II": "Deputy Sheriff Bonus I",
-            "Trooper III": "Deputy Sheriff Bonus I", "State Trooper": "Deputy Sheriff Bonus II", "Senior State Trooper": "Deputy Sheriff Master FTO",
-            "Commander": "Area Commander", "Staff Commissioner": "Division Chief", "Asst. Commissioner": "Assistant Sheriff", "Deputy Commissioner": "Undersheriff", "Commissioner": "Sheriff" };
         var STATUS = ["V provozu", "V opravě", "Vyřazeno"];
         // Divize podle rosteru (pevný seznam)
         var DIVS = [["PATROL", "Patrol Division"], ["ASB", "Administration and Standards Bureau (ASB)"], ["TEU", "Traffic Enforcement Unit (TEU)"], ["GIU", "Gang Intelligence Unit (GIU)"],
@@ -164,7 +160,7 @@ table.fleet td.soon { text-align: center; color: #7a5c0b; font-style: italic; }
         function withDivs(f) { f = f || {}; f.vehicles = Array.isArray(f.vehicles) ? f.vehicles : []; f.divisions = DIVS.map(function (d) { return { id: d[0], name: d[1] }; });
             f.vehicles.forEach(function (v) {
                 if (!DIVS.some(function (d) { return d[0] === v.division; })) v.division = "PATROL";
-                v.ranks = (v.ranks || []).map(function (r) { return OLD[r] || r; }).filter(function (r, i, a) { return RANKS.indexOf(r) >= 0 && a.indexOf(r) === i; })
+                v.ranks = (v.ranks || []).filter(function (r, i, a) { return RANKS.indexOf(r) >= 0 && a.indexOf(r) === i; })
                     .sort(function (a, b) { return RANKS.indexOf(a) - RANKS.indexOf(b); });
             });
             return f; }
