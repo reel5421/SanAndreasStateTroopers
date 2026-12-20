@@ -79,9 +79,7 @@ const FORMS = {
 // Hodnosti Captain a výš smí posílat oznámení a soukromé zprávy
 // Velitelské hodnosti (Captain a výš). Role musí mít přesně název hodnosti, např. "Captain" nebo "LSSD | Captain";
 // role jako "Deputy Sheriff" nebo "K-9 Commander" velitelská práva nedávají.
-const COMMAND_RE = /^(lssd )?(captain|area commander|commander|division chief|chief|assistant sheriff|asst. sheriff|undersheriff|sheriff|staff commissioner|asst. commissioner|assistant commissioner|deputy commissioner|commissioner)$/;
-const roleKey = (name) => String(name).replace(/\[[^\]]*\]|\([^)]*\)/g, ' ').normalize('NFKD').toLowerCase().replace(/[^a-z. ]/g, ' ').replace(/ +/g, ' ').trim();
-const isCommandRole = (name) => COMMAND_RE.test(roleKey(name));
+const isCommandRole = (name) => rankLevel(name) >= RANK_ORDER.indexOf('captain');   // Captain, Area Commander, Division Chief, Assistant Sheriff, Undersheriff, Sheriff
 // Role, které nejsou hodnost (nepočítají se do hodnosti na webu)
 const IGNORE_RE = /^$|trooper on duty|local trooper|high command|a-team|government officials/i;
 const MAX_DM_RECIPIENTS = 20;   // limit Cloudflare: 50 podpožadavků na jedno volání (1 + 2 na příjemce)
@@ -202,7 +200,8 @@ async function handleLogin(url, env) {
                 const mine = all
                     .filter(r => member.roles.includes(r.id) && r.id !== REQUIRED_ROLE_ID && r.name !== '@everyone' && !IGNORE_RE.test(r.name.replace(/[-=*|\u2010-\u2015\u2500-\u257F_\s]/g, '').length ? r.name.trim() : ''))
                     .sort((a, b) => b.position - a.position);
-                if (mine.length) rank = mine[0].name.replace(/[-=*|]/g, '').trim();
+                const rr = mine.find(r => rankKey(r.name));
+                if (rr) rank = rankName(rr.name); else if (mine.length) rank = mine[0].name.replace(/[-=*|]/g, '').trim();
                 isCommand = mine.some(r => isCommandRole(r.name));
             }
         } catch (_) { /* zůstane výchozí hodnost */ }
@@ -476,12 +475,11 @@ function cleanRoster(d) {
     return { certs, sections };
 }
 
-const RANK_ROLE_RE = /deputy|sergeant|lieutenant|captain|commander|chief|sheriff|trainee|cadet/i;
 async function discordRoster(env) {
     if (!(await resolveGuild(env))) throw new Error('no_guild');
     const rr = await fetch(`https://discord.com/api/guilds/${GUILD_ID}/roles`, { headers: botHeaders(env) });
     if (!rr.ok) throw new Error('roles');
-    const rankRoles = (await rr.json()).filter(r => r.id !== REQUIRED_ROLE_ID && RANK_ROLE_RE.test(r.name) && !IGNORE_RE.test(r.name))
+    const rankRoles = (await rr.json()).filter(r => r.id !== REQUIRED_ROLE_ID && rankKey(r.name) && !IGNORE_RE.test(r.name))
         .sort((a, b) => b.position - a.position);
     const clean = (n) => String(n).replace(/[-=*|]/g, ' ').replace(/\s+/g, ' ').trim();
     const members = [];
@@ -493,13 +491,13 @@ async function discordRoster(env) {
         for (const m of page) {
             if (!m.user || m.user.bot || !Array.isArray(m.roles) || !m.roles.includes(REQUIRED_ROLE_ID)) continue;
             const rank = rankRoles.find(x => m.roles.includes(x.id));
-            members.push({ id: m.user.id, username: m.user.username, nick: m.nick || m.user.global_name || m.user.username, rank: rank ? clean(rank.name) : '' });
+            members.push({ id: m.user.id, username: m.user.username, nick: m.nick || m.user.global_name || m.user.username, rank: rank ? rankName(rank.name) : '' });
         }
         if (page.length < 1000) break;
         after = page[page.length - 1].user.id;
     }
     const used = new Set(members.map(m => m.rank));
-    return { ranks: rankRoles.map(r => clean(r.name)).filter((n, i, a) => used.has(n) && a.indexOf(n) === i), members };
+    return { ranks: RANK_NAMES.slice().reverse().filter(n => used.has(n)), members };
 }
 
 async function handleRoster(request, env) {
@@ -523,6 +521,10 @@ async function handleRoster(request, env) {
     }
     if (request.method === 'GET') {
         const stored = await env.ROSTER.get('roster', 'json');
+        if (stored && stored.data && Array.isArray(stored.data.sections)) stored.data.sections.forEach(sec => {
+            if (rankKey(sec.title)) sec.title = rankName(sec.title);
+            (sec.rows || []).forEach(r => { if (rankKey(r.rank)) r.rank = rankName(r.rank); });
+        });
         return json(200, origin, { roster: stored ? stored.data : null, meta: stored ? stored.meta : null, canEdit: who.c === 1 });
     }
     if (request.method !== 'POST') return reply(405, origin);
@@ -546,9 +548,8 @@ async function handleRoster(request, env) {
     return json(200, origin, { ok: true, meta });
 }
 
-/* ---------- Přehled vedení a kontaktů z rosteru (Commissioner až Captain, s ?contacts=1 i Lieutenant a Sergeant) ---------- */
-const LEAD_RANKS = ['commissioner', 'deputy commissioner', 'asst. commissioner', 'assistant commissioner', 'staff commissioner', 'commander', 'area commander', 'captain'];
-const CONTACT_RANKS = LEAD_RANKS.concat(['lieutenant', 'sergeant']);
+/* ---------- Přehled vedení a kontaktů z rosteru (Sheriff až Captain, s ?contacts=1 i Lieutenant a Sergeant) ---------- */
+
 async function handleLeaders(request, url, env) {
     const origin = request.headers.get('Origin') || '';
     const allowed = (env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
@@ -559,14 +560,14 @@ async function handleLeaders(request, url, env) {
     // Discord kontakty jen pro přihlášené (platná propustka z webu)
     const header = request.headers.get('Authorization') || '';
     const who = contacts ? await verifyToken(header.replace(/^Bearer\s+/i, ''), env.SESSION_SECRET) : null;
-    const ranks = contacts ? CONTACT_RANKS : LEAD_RANKS;
+    const minLevel = RANK_ORDER.indexOf(contacts ? 'sergeant' : 'captain');
     const stored = env.ROSTER ? await env.ROSTER.get('roster', 'json') : null;
     const leaders = [];
     if (stored && stored.data && Array.isArray(stored.data.sections)) {
         for (const sec of stored.data.sections) for (const r of (sec.rows || [])) {
-            const rank = String(r.rank || '').trim();
-            if (!r.name || !ranks.includes(rank.toLowerCase())) continue;
-            const funcs = rank.toLowerCase() === 'captain' ? [r.shift, r.info].map(x => String(x || '').trim()).filter(Boolean) : [];
+            const rank = rankName(String(r.rank || '').trim());
+            if (!r.name || rankLevel(rank) < minLevel) continue;
+            const funcs = rankKey(rank) === 'captain' ? [r.shift, r.info].map(x => String(x || '').trim()).filter(Boolean) : [];
             const item = { rank, name: String(r.name).trim(), funcs };
             if (who && r.discord) item.discord = String(r.discord).trim();
             leaders.push(item);
@@ -576,19 +577,34 @@ async function handleLeaders(request, url, env) {
 }
 
 /* ---------- Zabrání a založení divize: dotazník, schválení vedením sboru (Captain a výš), správa divize jejím velitelem ---------- */
-const RANK_ORDER = ['trooper trainee', 'junior trooper', 'trooper i', 'trooper ii', 'trooper iii', 'state trooper', 'senior state trooper',
-    'sergeant', 'lieutenant', 'captain', 'area commander', 'commander', 'staff commissioner', 'asst. commissioner', 'assistant commissioner', 'deputy commissioner', 'commissioner'];
-const CLAIMABLE = { AMD: 'sergeant', FW: 'senior state trooper', 'K-9': 'sergeant', ASB: 'captain' };
-// Hodnosti LSSD (šerifský úřad) -> odpovídající úroveň v RANK_ORDER
-const LSSD_RANKS = { 'deputy trainee': 'trooper trainee', 'deputy': 'trooper i', 'deputy sheriff': 'trooper i', 'deputy sheriff trainee': 'trooper trainee', 'deputy sheriff bonus': 'senior state trooper', 'deputy sheriff bonus i': 'senior state trooper', 'deputy sheriff bonus ii': 'senior state trooper', 'deputy i': 'trooper i', 'deputy ii': 'trooper ii', 'deputy iii': 'trooper iii',
-    'senior deputy': 'state trooper', 'bonus deputy': 'senior state trooper', 'division chief': 'staff commissioner', 'chief': 'staff commissioner',
-    'assistant sheriff': 'asst. commissioner', 'asst. sheriff': 'asst. commissioner', 'undersheriff': 'deputy commissioner', 'sheriff': 'commissioner' };
-const rankLevel = (r) => {
-    let k = String(r || '').toLowerCase().replace(/[^a-z0-9. -]/g, '').replace(/\s+/g, ' ').trim();
-    if (LSSD_RANKS[k]) k = LSSD_RANKS[k];
-    const i = RANK_ORDER.indexOf(k === 'assistant commissioner' ? 'asst. commissioner' : k);
-    return i < 0 ? -1 : (k === 'commissioner' ? RANK_ORDER.length : i);
+// Hodnosti LSSD od nejnižší po nejvyšší (klíče malými písmeny) a jejich zobrazované názvy
+const RANK_ORDER = ['trainee', 'deputy sheriff', 'deputy sheriff bonus i', 'deputy sheriff bonus ii', 'deputy sheriff master fto',
+    'sergeant', 'lieutenant', 'captain', 'area commander', 'division chief', 'assistant sheriff', 'undersheriff', 'sheriff'];
+const RANK_NAMES = ['Trainee', 'Deputy Sheriff', 'Deputy Sheriff Bonus I', 'Deputy Sheriff Bonus II', 'Deputy Sheriff Master FTO',
+    'Sergeant', 'Lieutenant', 'Captain', 'Area Commander', 'Division Chief', 'Assistant Sheriff', 'Undersheriff', 'Sheriff'];
+const CLAIMABLE = { AMD: 'sergeant', FW: 'deputy sheriff master fto', 'K-9': 'sergeant', ASB: 'captain' };
+// Staré hodnosti SAST a zkratky -> hodnost LSSD
+const RANK_ALIASES = {
+    'trooper trainee': 'trainee', 'deputy trainee': 'trainee', 'deputy sheriff trainee': 'trainee', 'cadet': 'trainee',
+    'junior trooper': 'deputy sheriff', 'trooper': 'deputy sheriff', 'trooper i': 'deputy sheriff', 'deputy': 'deputy sheriff', 'deputy i': 'deputy sheriff',
+    'trooper ii': 'deputy sheriff bonus i', 'trooper iii': 'deputy sheriff bonus i', 'deputy ii': 'deputy sheriff bonus i', 'bonus deputy': 'deputy sheriff bonus i', 'deputy sheriff bonus': 'deputy sheriff bonus i',
+    'state trooper': 'deputy sheriff bonus ii', 'senior deputy': 'deputy sheriff bonus ii', 'deputy iii': 'deputy sheriff bonus ii',
+    'senior state trooper': 'deputy sheriff master fto', 'master fto': 'deputy sheriff master fto', 'deputy sheriff master': 'deputy sheriff master fto', 'deputy master fto': 'deputy sheriff master fto',
+    'sgt': 'sergeant', 'sgt.': 'sergeant', 'ltn': 'lieutenant', 'lt': 'lieutenant', 'lt.': 'lieutenant', 'cpt': 'captain', 'capt': 'captain', 'capt.': 'captain', 'cpt.': 'captain',
+    'commander': 'area commander', 'staff commissioner': 'division chief', 'div. chief': 'division chief', 'div chief': 'division chief', 'chief': 'division chief',
+    'asst. commissioner': 'assistant sheriff', 'assistant commissioner': 'assistant sheriff', 'asst. sheriff': 'assistant sheriff', 'ass. sheriff': 'assistant sheriff', 'asst sheriff': 'assistant sheriff',
+    'deputy commissioner': 'undersheriff', 'under sheriff': 'undersheriff', 'commissioner': 'sheriff',
 };
+// Název role / hodnosti -> klíč z RANK_ORDER ('' když to není hodnost). Snese "LSSD | Captain", "[C-1] Captain", "Bonus 2".
+const rankKey = (r) => {
+    let k = String(r || '').replace(/\[[^\]]*\]|\([^)]*\)/g, ' ').normalize('NFKD').toLowerCase()
+        .replace(/[^a-z0-9. ]/g, ' ').replace(/\s+/g, ' ').trim().replace(/^lssd /, '')
+        .replace(/ 1$/, ' i').replace(/ 2$/, ' ii').replace(/ 3$/, ' iii');
+    if (RANK_ORDER.includes(k)) return k;
+    return RANK_ALIASES[k] || '';
+};
+const rankName = (r) => { const k = rankKey(r); return k ? RANK_NAMES[RANK_ORDER.indexOf(k)] : String(r || ''); };
+const rankLevel = (r) => RANK_ORDER.indexOf(rankKey(r));
 
 const DEFAULT_CLAIM_QS = ['Proč chceš vést právě tuto divizi?', 'Jaké máš v této oblasti zkušenosti?', 'Jaké máš plány a cíle pro divizi?', 'Kolik času týdně můžeš divizi věnovat?'];
 const CREATE_QS = ['Proč chceš divizi založit a co sboru přinese?', 'Jaká bude náplň a činnost divize?', 'Kolik členů plánuješ a jak je budeš nabírat?', 'Kolik času týdně můžeš divizi věnovat?'];
@@ -624,7 +640,7 @@ function isManager(div, who) {
     const me = ' ' + normName(who.u) + ' ';
     return (div.leaders || []).some(l => { const n = normName(l.name); return n.length >= 5 && me.includes(' ' + n + ' '); });
 }
-const minRank = (div) => div.claimMin || CLAIMABLE[div.code] || '';
+const minRank = (div) => (div.claimMin === 'none' ? 'none' : rankKey(div.claimMin)) || CLAIMABLE[div.code] || '';
 function claimEmbed(env, rq) {
     const d = rq.div || {};
     const fields = [
@@ -719,7 +735,7 @@ async function handleClaims(request, url, env) {
     const uid = String(who.id || '');
     if (request.method === 'GET') {
         const mine = reqs.filter(r => r.user && r.user.id === uid);
-        return json(200, origin, { requests: cmd ? reqs : mine, myLevel: rankLevel(who.r), ranks: RANK_ORDER, defaults: CLAIMABLE,
+        return json(200, origin, { requests: cmd ? reqs : mine, myLevel: rankLevel(who.r), ranks: RANK_ORDER, rankNames: RANK_NAMES, defaults: CLAIMABLE,
             claimQs: DEFAULT_CLAIM_QS, createQs: CREATE_QS, command: cmd });
     }
     if (request.method !== 'POST') return reply(405, origin);
@@ -833,7 +849,7 @@ function cleanContent(key, d) {
                 questions: (Array.isArray(x && x.recruit && x.recruit.questions) ? x.recruit.questions : []).map(q => cs(q, 200)).filter(Boolean).slice(0, 15) },
             status: cs(x && x.status, 40),
             owner: x && x.owner && /^\d{5,25}$/.test(String(x.owner.id || '')) ? { id: String(x.owner.id), name: cs(x.owner.name, 60), rank: cs(x.owner.rank, 40) } : null,
-            claimMin: x && (x.claimMin === 'none' || RANK_ORDER.includes(x.claimMin)) ? x.claimMin : '',
+            claimMin: x && (x.claimMin === 'none' || rankKey(x.claimMin)) ? (x.claimMin === 'none' ? 'none' : rankKey(x.claimMin)) : '',
             claimQs: (Array.isArray(x && x.claimQs) ? x.claimQs : []).map(q => cs(q, 200)).filter(Boolean).slice(0, 10),
             invite: x && INVITE_RE.test(String(x.invite || '').trim()) ? String(x.invite).trim() : '',
         })).filter(x => x.id && x.name) };
