@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LSSD — Náborová přihláška</title>
+    <link rel="icon" type="image/png" href="logo.png?v=3">
+    <link rel="apple-touch-icon" href="logo.png?v=3">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600&display=swap">
+    <link rel="stylesheet" href="sast.css?v=5">
+    <style>
+        .apply { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 48px; align-items: start; padding: 48px 0 72px; }
+        .apply-form { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+        .apply-intro { padding: 28px 36px; border-bottom: 1px solid var(--line); }
+        .apply-intro h2 { font: 600 1.6rem/1.2 var(--serif); color: var(--navy-900); }
+        .apply-intro p { color: var(--ink-2); margin-top: 8px; max-width: 640px; }
+        .who { display: flex; align-items: center; gap: 10px; margin-top: 16px; font-size: .9rem; color: var(--ink-2); }
+        .who b { color: var(--ink); }
+        .who .dot { width: 8px; height: 8px; border-radius: 50%; background: #2f7d52; }
+        fieldset { border: 0; margin: 0; padding: 28px 36px 8px; border-bottom: 1px solid var(--line-2); }
+        legend { float: left; width: 100%; display: flex; align-items: baseline; gap: 14px; margin-bottom: 20px; padding: 0; }
+        legend .n { font: 600 .78rem var(--sans); letter-spacing: .12em; color: var(--gold, #b8963a); text-transform: uppercase; }
+        legend .t { font: 600 1.2rem/1.2 var(--serif); color: var(--navy-900); }
+        .grid { clear: both; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 22px; }
+        .f { display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; }
+        .grid .f { margin-bottom: 0; }
+        .grid + .f, .grid + .grid { margin-top: 18px; }
+        .f.wide { grid-column: 1 / -1; }
+        .f label { font-weight: 600; font-size: .9rem; color: var(--ink); }
+        .f label i { font-style: normal; font-weight: 400; color: var(--muted, #6b746e); }
+        .f .hint { font-size: .8rem; color: var(--muted, #6b746e); }
+        .f input, .f select, .f textarea {
+            font: 400 .95rem/1.5 var(--sans); color: var(--ink); background: #fff;
+            border: 1px solid #c9cdc6; border-radius: var(--radius); padding: 10px 12px; width: 100%;
+        }
+        .f textarea { resize: vertical; min-height: 120px; }
+        .f input:focus, .f select:focus, .f textarea:focus { outline: 2px solid rgba(184, 150, 58, .45); outline-offset: 0; border-color: #b8963a; }
+        .f .count { align-self: flex-end; font-size: .75rem; color: var(--muted, #6b746e); margin-top: -2px; }
+        .scenario { background: var(--bg); border-left: 3px solid #b8963a; padding: 12px 16px; font-size: .92rem; color: var(--ink-2); margin-bottom: 10px; }
+        .agree { display: flex; gap: 12px; align-items: flex-start; padding: 24px 36px; font-size: .92rem; color: var(--ink-2); border-bottom: 1px solid var(--line-2); }
+        .agree input { width: 18px; height: 18px; margin-top: 2px; flex: none; accent-color: var(--navy-900); }
+        .actions { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 36px 28px; flex-wrap: wrap; }
+        .actions small { color: var(--muted, #6b746e); }
+        .submit { font: 700 .95rem var(--sans); letter-spacing: .04em; background: var(--navy-900); color: #fff; border: 0; border-radius: var(--radius); padding: 13px 28px; cursor: pointer; }
+        .submit:hover { background: #b8963a; color: var(--navy-900); }
+        .submit[disabled] { opacity: .6; cursor: progress; }
+        .status { display: none; margin: 0 36px 28px; padding: 14px 16px; border-radius: var(--radius); font-size: .92rem; }
+        .status.err { display: block; background: #fbeceb; color: #8a1c13; border: 1px solid #f0c2bd; }
+        .done { display: none; padding: 56px 36px; text-align: center; }
+        .done img { width: 72px; }
+        .done h2 { font: 600 1.7rem/1.2 var(--serif); color: var(--navy-900); margin-top: 16px; }
+        .done p { color: var(--ink-2); margin: 10px auto 0; max-width: 520px; }
+        .done code { font: 600 .95rem ui-monospace, Consolas, monospace; background: var(--bg); padding: 3px 8px; border-radius: var(--radius); }
+        .side { position: sticky; top: 112px; display: flex; flex-direction: column; gap: 20px; }
+        .side section { background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--navy-900); border-radius: var(--radius); padding: 22px 24px; }
+        .side h3 { font: 600 1.1rem/1.2 var(--serif); color: var(--navy-900); margin-bottom: 12px; }
+        .side ul { list-style: none; margin: 0; padding: 0; font-size: .9rem; color: var(--ink-2); }
+        .side ul li { padding: 7px 0 7px 22px; position: relative; border-top: 1px solid var(--line-2); }
+        .side ul li:first-child { border-top: 0; }
+        .side ul li::before { content: ""; position: absolute; left: 2px; top: 14px; width: 8px; height: 8px; border: 2px solid #b8963a; border-radius: 50%; }
+        .side ol { margin: 0; padding: 0; list-style: none; counter-reset: k; font-size: .9rem; color: var(--ink-2); }
+        .side ol li { counter-increment: k; display: grid; grid-template-columns: 28px 1fr; gap: 2px 10px; padding: 8px 0; }
+        .side ol li::before { content: counter(k); grid-row: span 2; width: 26px; height: 26px; border-radius: 50%; background: var(--navy-900); color: #fff; font: 700 .8rem/26px var(--sans); text-align: center; }
+        .side ol b { color: var(--ink); }
+        .side .q { font-size: .9rem; color: var(--ink-2); }
+        .side .q a { color: var(--navy-900); font-weight: 600; }
+        @media (max-width: 1000px) { .apply { grid-template-columns: 1fr; } .side { position: static; } }
+        @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } fieldset, .apply-intro, .agree, .actions { padding-left: 20px; padding-right: 20px; } .status { margin: 0 20px 20px; } }
+    </style>
+    <script src="sasp-embed.js?v=5"></script>
+    <script src="sasp-gate.js?v=4"></script>
+</head>
+<body>
+    <a class="skip" href="#obsah">Přeskočit na obsah</a>
+    <header class="site-header">
+        <a class="brand" href="index.html">
+            <img src="logo.png?v=3" alt="Hvězda Los Santos County Sheriff">
+            <span class="brand-text">
+                <span class="brand-county">Los Santos County</span>
+                <span class="brand-name">Sheriff's Department</span>
+            </span>
+        </a>
+        <nav class="site-nav" aria-label="Hlavní navigace">
+            <ul>
+                <li class="has-sub"><a href="o-nas.html">Váš LSSD</a><ul><li><a href="o-nas.html">O nás</a></li><li><a href="o-nas.html#poslani">Poslání a hodnoty</a></li><li><a href="vedeni.html">Vedení</a></li><li><a href="stanice.html">Stanice šerifa</a></li><li><a href="divize.html">Divize</a></li><li><a href="historie.html">Historie</a></li></ul></li>
+                <li class="has-sub"><a href="informace.html">Pro veřejnost</a><ul><li><a href="informace.html">Služby a informace</a></li><li><a href="informace.html#nahlaseni">Nahlášení události</a></li><li><a href="formalcomplaint.html">Podat stížnost</a></li></ul></li>
+                <li class="has-sub"><a href="media.html">Novinky</a><ul><li><a href="media.html">Novinky a tiskové zprávy</a></li><li><a href="galerie.html">Fotogalerie</a></li></ul></li>
+                <li class="has-sub"><a href="kariera.html" aria-current="page">Kariéra</a><ul><li><a href="kariera.html">Práce u LSSD</a></li><li><a href="nabor.html">Náborová přihláška</a></li></ul></li>
+                <li><a href="kontakty.html">Kontakty</a></li>
+            </ul>
+        </nav>
+        <div class="hdr-user"></div>
+    </header>
+    <section class="page-banner">
+        <div class="wrap">
+            <div class="eyebrow">Kariéra</div>
+            <h1>Náborová přihláška</h1>
+            <p>Deputy Sheriff Trainee · Los Santos County Sheriff's Department</p>
+        </div>
+    </section>
+    <div class="crumbs"><div class="wrap"><a href="index.html">Úvod</a><span aria-hidden="true">/</span><a href="kariera.html">Kariéra</a><span aria-hidden="true">/</span><span aria-current="page">Náborová přihláška</span></div></div>
+    <span id="obsah"></span>
+
+    <main class="wrap apply">
+        <div class="apply-form">
+            <form id="recruitForm" novalidate>
+                <div class="apply-intro">
+                    <h2>Žádost o přijetí</h2>
+                    <p>Vyplnění zabere asi deset minut. Odpovídejte pravdivě a vlastními slovy, přihlášku čte náborový tým osobně.</p>
+                    <div class="who"><span class="dot"></span>Přihláška se odešle s vaším Discord účtem <b id="whoName">—</b></div>
+                </div>
+
+                <fieldset>
+                    <legend><span class="n">Část 1</span><span class="t">Údaje o postavě</span></legend>
+                    <div class="grid">
+                        <div class="f"><label for="icName">Jméno a příjmení</label><input type="text" id="icName" placeholder="John Miller" maxlength="120" required></div>
+                        <div class="f"><label for="icDob">Datum narození</label><input type="text" id="icDob" placeholder="14. 5. 1996" maxlength="120" required></div>
+                        <div class="f"><label for="icPhone">Telefonní číslo</label><input type="text" id="icPhone" placeholder="555-0142" maxlength="120" required></div>
+                        <div class="f"><label for="icJob">Současné zaměstnání <i>(nepovinné)</i></label><input type="text" id="icJob" placeholder="Taxikář" maxlength="120"></div>
+                        <div class="f"><label for="icLicense">Řidičský průkaz</label><select id="icLicense" required><option value="">Vyberte</option><option>Platný</option><option>Bez řidičského průkazu</option></select></div>
+                        <div class="f"><label for="icRecord">Trestní rejstřík</label><select id="icRecord" required><option value="">Vyberte</option><option>Čistý</option><option>Přestupky</option><option>Trestný čin</option></select></div>
+                    </div>
+                    <div class="grid"><div class="f wide"><label for="icBio">Životopis postavy</label><textarea id="icBio" placeholder="Kdo je vaše postava, odkud pochází a čím se dosud živila." maxlength="1000" required></textarea><span class="count" data-for="icBio">0 / 1000</span></div></div>
+                </fieldset>
+
+                <fieldset>
+                    <legend><span class="n">Část 2</span><span class="t">O vás jako hráči</span></legend>
+                    <div class="grid">
+                        <div class="f"><label for="oocAge">Věk</label><input type="text" id="oocAge" placeholder="19" maxlength="120" required></div>
+                        <div class="f"><label for="oocActivity">Aktivita týdně</label><input type="text" id="oocActivity" placeholder="Asi 15 hodin, hlavně večer" maxlength="120" required></div>
+                    </div>
+                    <div class="grid"><div class="f wide"><label for="oocExperience">Zkušenosti s RP</label><textarea id="oocExperience" placeholder="Servery, frakce a jak dlouho jste v nich hráli." maxlength="1000" required></textarea><span class="count" data-for="oocExperience">0 / 1000</span></div></div>
+                </fieldset>
+
+                <fieldset>
+                    <legend><span class="n">Část 3</span><span class="t">Motivace a modelová situace</span></legend>
+                    <div class="grid"><div class="f wide"><label for="motivation">Proč chcete sloužit u LSSD?</label><textarea id="motivation" placeholder="Co vás na službě láká a co můžete úřadu nabídnout." maxlength="1000" required></textarea><span class="count" data-for="motivation">0 / 1000</span></div></div>
+                    <div class="grid" style="margin-top:18px">
+                        <div class="f wide"><label for="scenario">Modelová situace</label>
+                            <div class="scenario">Na hlídce zastavíte vozidlo za překročení rychlosti. Řidič je nervózní, odmítá stáhnout okénko a na sedadle spolujezdce leží batoh. Popište, jak postupujete.</div>
+                            <textarea id="scenario" placeholder="Váš postup krok za krokem." maxlength="1000" required></textarea><span class="count" data-for="scenario">0 / 1000</span></div>
+                    </div>
+                </fieldset>
+
+                <label class="agree"><input type="checkbox" id="agree" required><span>Prohlašuji, že uvedené údaje jsou pravdivé, znám pravidla serveru a budu dodržovat předpisy a SOP úřadu šerifa.</span></label>
+
+                <div class="actions">
+                    <small>Přihlášku lze podat jednou za 24 hodin.</small>
+                    <button type="submit" class="submit" id="submitBtn">Odeslat přihlášku</button>
+                </div>
+                <div class="status" id="statusMsg" role="alert"></div>
+            </form>
+
+            <div class="done" id="done">
+                <img src="logo.png?v=3" alt="">
+                <h2>Přihláška byla odeslána</h2>
+                <p>Děkujeme za zájem o službu u Los Santos County Sheriff's Department. Náborový tým se vám ozve na Discordu.</p>
+                <p>Číslo přihlášky <code id="doneNo">—</code></p>
+            </div>
+        </div>
+
+        <aside class="side">
+            <section>
+                <h3>Požadavky</h3>
+                <ul>
+                    <li>Věk postavy alespoň 21 let</li>
+                    <li>Čistý trestní rejstřík</li>
+                    <li>Platný řidičský průkaz</li>
+                    <li>Znalost pravidel serveru</li>
+                    <li>Funkční mikrofon a pravidelná aktivita</li>
+                </ul>
+            </section>
+            <section>
+                <h3>Co bude dál</h3>
+                <ol>
+                    <li><b>Posouzení přihlášky</b><span>Náborový tým přihlášku projde.</span></li>
+                    <li><b>Pohovor</b><span>Pozvánku dostanete na Discordu.</span></li>
+                    <li><b>Akademie</b><span>Výcvik v předpisech a práci v terénu.</span></li>
+                    <li><b>Přísaha</b><span>Převzetí hvězdy šerifa.</span></li>
+                </ol>
+            </section>
+            <section>
+                <h3>Dotazy</h3>
+                <p class="q">Kontakty na náborový tým najdete na stránce <a href="kontakty.html">Kontakty</a>.</p>
+            </section>
+        </aside>
+    </main>
+
+    <footer class="site-footer">
+        <div class="wrap foot-grid">
+            <div class="foot-brand">
+                <img src="logo.png?v=3" alt="">
+                <div>
+                    <small>County of Los Santos</small>
+                    <b>Los Santos County Sheriff's Department</b>
+                    <p>A Tradition of Service. Šerifský úřad okresu Los Santos: hlídková služba, vazba, soudní služba a pomoc veřejnosti.</p>
+                </div>
+            </div>
+            <div>
+                <h4>Úřad šerifa</h4>
+                <ul><li><a href="o-nas.html">O nás</a></li><li><a href="o-nas.html#poslani">Poslání a hodnoty</a></li><li><a href="vedeni.html">Vedení</a></li><li><a href="stanice.html">Stanice</a></li><li><a href="divize.html">Divize</a></li><li><a href="historie.html">Historie</a></li></ul>
+            </div>
+            <div>
+                <h4>Pro veřejnost</h4>
+                <ul><li><a href="informace.html">Služby a informace</a></li><li><a href="kontakty.html">Kontakty</a></li><li><a href="formalcomplaint.html">Podání stížnosti</a></li><li><a href="media.html">Novinky</a></li><li><a href="galerie.html">Fotogalerie</a></li><li><a href="kariera.html">Kariéra</a></li><li><a href="nabor.html">Náborová přihláška</a></li></ul>
+            </div>
+            <div>
+                <h4>Pro příslušníky</h4>
+                <ul><li><a href="interni.html">Interní systém</a></li><li><a href="sop.html">Předpisy a SOP</a></li><li><a href="personelroster.html">Roster</a></li><li><a href="patrol.html">Zápis patroly</a></li></ul>
+            </div>
+        </div>
+        <div class="foot-legal">
+            <div class="wrap">
+                <span>© 2026 County of Los Santos · Los Santos County Sheriff's Department</span>
+                <span>Fiktivní šerifský úřad herního (RP) serveru, bez vazby na skutečné úřady.</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="config.js"></script>
+    <script>
+        // Náborová přihláška: worker ji pošle do náborového kanálu na Discordu (secret WEBHOOK_RECRUIT)
+        (function () {
+            var form = document.getElementById('recruitForm');
+            var btn = document.getElementById('submitBtn');
+            var msg = document.getElementById('statusMsg');
+            var v = function (id) { return document.getElementById(id).value.trim(); };
+            var err = function (text) { msg.className = 'status err'; msg.textContent = text; };
+            var s = SASP.session();
+            if (s) document.getElementById('whoName').textContent = s.u;
+
+            document.querySelectorAll('.count').forEach(function (c) {
+                var t = document.getElementById(c.dataset.for);
+                t.addEventListener('input', function () { c.textContent = t.value.length + ' / 1000'; });
+            });
+
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                msg.className = 'status';
+                if (!form.checkValidity()) {
+                    var bad = form.querySelector(':invalid');
+                    err(bad && bad.id === 'agree' ? 'Potvrďte prosím prohlášení na konci formuláře.' : 'Vyplňte prosím všechna povinná pole.');
+                    if (bad) bad.focus();
+                    return;
+                }
+                if (!SASP.session()) { SASP.logout(); return; }
+                var no = SASP.docNo('REC');
+                var c = SASP.cut;
+                var payload = { embeds: [SASP.embed({
+                    no: no,
+                    form: 'LSSD-REC-01  ·  Náborová přihláška',
+                    title: 'Náborová přihláška  ·  ' + c(v('icName'), 120),
+                    color: SASP.GOLD,
+                    fields: [
+                        { name: 'Jméno postavy', value: c(v('icName'), 200), inline: true },
+                        { name: 'Datum narození', value: c(v('icDob'), 200), inline: true },
+                        { name: 'Telefon (IC)', value: c(v('icPhone'), 200), inline: true },
+                        { name: 'Řidičský průkaz', value: c(v('icLicense'), 200), inline: true },
+                        { name: 'Trestní rejstřík', value: c(v('icRecord'), 200), inline: true },
+                        { name: 'Zaměstnání', value: c(v('icJob'), 200), inline: true },
+                        { name: 'Životopis postavy', value: c(v('icBio')) },
+                        { name: 'Věk hráče', value: c(v('oocAge'), 200), inline: true },
+                        { name: 'Aktivita týdně', value: c(v('oocActivity'), 200), inline: true },
+                        { name: '\u200b', value: '\u200b', inline: true },
+                        { name: 'Zkušenosti s RP', value: c(v('oocExperience')) },
+                        { name: 'Motivace', value: c(v('motivation')) },
+                        { name: 'Modelová situace', value: c(v('scenario')) }
+                    ]
+                })] };
+                btn.disabled = true; btn.textContent = 'Odesílám…';
+                try {
+                    var r = await fetch(window.SASP_API + '/submit/recruit', { method: 'POST', headers: SASP.authHeaders(), body: JSON.stringify(payload) });
+                    SASP.check401(r);
+                    if (r.ok) {
+                        form.style.display = 'none';
+                        document.getElementById('doneNo').textContent = no;
+                        document.getElementById('done').style.display = 'block';
+                        window.scrollTo({ top: 0 });
+                    }
+                    else if (r.status === 429) err('Přihlášku jste už odeslali. Další můžete podat nejdříve za 24 hodin.');
+                    else if (r.status === 500) err('Nábor zatím není propojený s Discordem. Zkuste to prosím později.');
+                    else err('Přihlášku se nepodařilo odeslat. Zkontrolujte vyplněná pole a zkuste to znovu.');
+                } catch (x) { err('Přihlášku se nepodařilo odeslat. Zkontrolujte připojení k internetu.'); }
+                btn.disabled = false; btn.textContent = 'Odeslat přihlášku';
+            });
+        })();
+    </script>
+</body>
+</html>
