@@ -77,7 +77,11 @@ const FORMS = {
 };
 
 // Hodnosti Captain a výš smí posílat oznámení a soukromé zprávy
-const COMMAND_RE = /\b(captain|commander|commissioner|chief|undersheriff)\b|\bassistant sheriff\b|^\W*sheriff\W*$/i;   // Captain, Area Commander, Commander, Staff/Asst./Deputy Commissioner, Commissioner
+// Velitelské hodnosti (Captain a výš). Role musí mít přesně název hodnosti, např. "Captain" nebo "LSSD | Captain";
+// role jako "Deputy Sheriff" nebo "K-9 Commander" velitelská práva nedávají.
+const COMMAND_RE = /^(lssd )?(captain|area commander|commander|division chief|chief|assistant sheriff|asst. sheriff|undersheriff|sheriff|staff commissioner|asst. commissioner|assistant commissioner|deputy commissioner|commissioner)$/;
+const roleKey = (name) => String(name).replace(/\[[^\]]*\]|\([^)]*\)/g, ' ').normalize('NFKD').toLowerCase().replace(/[^a-z. ]/g, ' ').replace(/ +/g, ' ').trim();
+const isCommandRole = (name) => COMMAND_RE.test(roleKey(name));
 // Role, které nejsou hodnost (nepočítají se do hodnosti na webu)
 const IGNORE_RE = /^$|trooper on duty|local trooper|high command|a-team|government officials/i;
 const MAX_DM_RECIPIENTS = 20;   // limit Cloudflare: 50 podpožadavků na jedno volání (1 + 2 na příjemce)
@@ -99,8 +103,35 @@ async function signToken(payload, secret) {
     const sig = await crypto.subtle.sign('HMAC', await hmacKey(secret, ['sign']), enc.encode(body));
     return body + '.' + b64u(sig);
 }
-/** Vrátí payload, pokud je podpis platný a propustka nevypršela, jinak null. */
+/** Ověří propustku a obnoví práva (příslušník / velení) podle aktuálních rolí na Discordu.
+    Když někomu role seberete, přijde o přístup do minuty, ne až po vypršení propustky (12 h). */
+let ENV = null;
+const LIVE = new Map();   // id -> { at, a, c }
 async function verifyToken(token, secret) {
+    const p = await verifyTokenRaw(token, secret);
+    if (!p || !ENV || !ENV.BOT_TOKEN || !/^\d{5,25}$/.test(String(p.id || ''))) return p;
+    const hit = LIVE.get(p.id);
+    if (hit && Date.now() - hit.at < 60_000) { p.a = hit.a; p.c = hit.c; return p; }
+    try {
+        if (!(await resolveGuild(ENV))) return p;
+        const r = await fetch(`https://discord.com/api/guilds/${GUILD_ID}/members/${p.id}`, { headers: { Authorization: `Bot ${ENV.BOT_TOKEN}` } });
+        let a = 0, c = 0;
+        if (r.ok) {
+            const m = await r.json();
+            const roles = Array.isArray(m.roles) ? m.roles : [];
+            a = roles.includes(REQUIRED_ROLE_ID) ? 1 : 0;
+            if (a) {
+                const rr = await fetch(`https://discord.com/api/guilds/${GUILD_ID}/roles`, { headers: { Authorization: `Bot ${ENV.BOT_TOKEN}` } });
+                if (!rr.ok) return p;
+                c = (await rr.json()).some(x => roles.includes(x.id) && isCommandRole(x.name)) ? 1 : 0;
+            }
+        } else if (r.status !== 404) return p;   // Discord nedostupný: platí propustka
+        LIVE.set(p.id, { at: Date.now(), a, c });
+        p.a = a; p.c = c;
+    } catch (_) { }
+    return p;
+}
+async function verifyTokenRaw(token, secret) {
     try {
         if (!token || !secret) return null;
         const [body, sig] = token.split('.');
@@ -172,7 +203,7 @@ async function handleLogin(url, env) {
                     .filter(r => member.roles.includes(r.id) && r.id !== REQUIRED_ROLE_ID && r.name !== '@everyone' && !IGNORE_RE.test(r.name.replace(/[-=*|\u2010-\u2015\u2500-\u257F_\s]/g, '').length ? r.name.trim() : ''))
                     .sort((a, b) => b.position - a.position);
                 if (mine.length) rank = mine[0].name.replace(/[-=*|]/g, '').trim();
-                isCommand = mine.some(r => COMMAND_RE.test(r.name.normalize('NFKD').toLowerCase().replace(/[^a-z. ]/g, ' ').replace(/ +/g, ' ').trim()));
+                isCommand = mine.some(r => isCommandRole(r.name));
             }
         } catch (_) { /* zůstane výchozí hodnost */ }
     }
@@ -517,7 +548,7 @@ const RANK_ORDER = ['trooper trainee', 'junior trooper', 'trooper i', 'trooper i
     'sergeant', 'lieutenant', 'captain', 'area commander', 'commander', 'staff commissioner', 'asst. commissioner', 'assistant commissioner', 'deputy commissioner', 'commissioner'];
 const CLAIMABLE = { AMD: 'sergeant', FW: 'senior state trooper', 'K-9': 'sergeant', ASB: 'captain' };
 // Hodnosti LSSD (šerifský úřad) -> odpovídající úroveň v RANK_ORDER
-const LSSD_RANKS = { 'deputy trainee': 'trooper trainee', 'deputy': 'trooper i', 'deputy i': 'trooper i', 'deputy ii': 'trooper ii', 'deputy iii': 'trooper iii',
+const LSSD_RANKS = { 'deputy trainee': 'trooper trainee', 'deputy': 'trooper i', 'deputy sheriff': 'trooper i', 'deputy sheriff trainee': 'trooper trainee', 'deputy sheriff bonus': 'senior state trooper', 'deputy sheriff bonus i': 'senior state trooper', 'deputy sheriff bonus ii': 'senior state trooper', 'deputy i': 'trooper i', 'deputy ii': 'trooper ii', 'deputy iii': 'trooper iii',
     'senior deputy': 'state trooper', 'bonus deputy': 'senior state trooper', 'division chief': 'staff commissioner', 'chief': 'staff commissioner',
     'assistant sheriff': 'asst. commissioner', 'asst. sheriff': 'asst. commissioner', 'undersheriff': 'deputy commissioner', 'sheriff': 'commissioner' };
 const rankLevel = (r) => {
@@ -1104,8 +1135,7 @@ async function handleInteraction(request, env, ctx) {
         try {
             const r = await fetch(`https://discord.com/api/guilds/${it.guild_id}/roles`, { headers: botHeaders(env) });
             if (r.ok) (await r.json()).filter(x => member.roles.includes(x.id)).sort((a, b) => b.position - a.position).forEach(x => {
-                const n = String(x.name).normalize('NFKD').toLowerCase().replace(/[^a-z. ]/g, ' ').replace(/ +/g, ' ').trim();
-                if (COMMAND_RE.test(n)) { cmd = true; if (!rank) rank = String(x.name).trim(); }
+                if (isCommandRole(x.name)) { cmd = true; if (!rank) rank = String(x.name).trim(); }
             });
         } catch (_) { }
     }
@@ -1140,6 +1170,7 @@ async function handleInteraction(request, env, ctx) {
 
 export default {
     async fetch(request, env, ctx) {
+        ENV = env;
         const url = new URL(request.url);
         if (url.pathname === '/interactions') return handleInteraction(request, env, ctx);
         if (url.pathname.startsWith('/submit/')) return handleSubmit(request, url, env);
