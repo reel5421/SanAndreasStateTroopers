@@ -169,6 +169,7 @@ tr:hover {
             </div>
             <div class="right" id="editTools" style="display: none">
                 <button class="rbtn" id="btnEdit">Upravit tabulku</button>
+                <button class="rbtn ghost" id="btnSync" title="Hodnosti, jména a volací znaky podle Discordu, čísla odznaků zůstanou">Synchronizovat s Discordem</button>
                 <button class="rbtn ghost" id="btnAddSection" style="display: none">+ Sekce</button>
                 <button class="rbtn ghost" id="btnCerts" style="display: none">Certifikace…</button>
                 <button class="rbtn ghost" id="btnImport" style="display: none">Vložit z tabulky…</button>
@@ -253,7 +254,7 @@ tr:hover {
         var roster = null, saved = null, canEdit = false, editing = false;
         var $ = function (id) { return document.getElementById(id); };
 
-        function msg(ok, text) { var m = $("msg"); m.className = "msg " + (ok ? "ok" : "err"); m.textContent = text; if (ok) setTimeout(function () { m.className = "msg"; }, 4000); }
+        function msg(ok, text, stay) { var m = $("msg"); m.className = "msg " + (ok ? "ok" : "err"); m.textContent = text; if (ok && !stay) setTimeout(function () { m.className = "msg"; }, 4000); }
         function clone(o) { return JSON.parse(JSON.stringify(o)); }
         function emptyRow() { return { rank: "", callsign: "", badge: "", name: "", discord: "", shift: "", certs: [], joined: "", strikes: "", info: "" }; }
         function defaultRoster() { return { certs: DEFAULT_CERTS.slice(), sections: DEFAULT_SECTIONS.map(function (t) { return { title: t, rows: [] }; }) }; }
@@ -264,13 +265,29 @@ tr:hover {
             return e;
         }
         function shiftColor(s) { var low = (s || "").toLowerCase(); for (var i = 0; i < SHIFTS.length; i++) if (SHIFTS[i][0].toLowerCase() === low) return SHIFTS[i][1]; return "#334155"; }
+        // Insignie podle názvu hodnosti z Discordu (např. "Deputy Sheriff Bonus 2", "LSSD | Captain")
+        function insigFor(k) {
+            k = k.replace(/^lssd /, "");
+            if (/^sheriff$/.test(k)) return "ins-commissioner";
+            if (/undersheriff/.test(k)) return "ins-deputy";
+            if (/assistant sheriff|asst\. sheriff/.test(k)) return "ins-assistant";
+            if (/chief/.test(k)) return "ins-colonel";
+            if (/commander/.test(k)) return "ins-ltcol";
+            if (/captain/.test(k)) return "ins-captain";
+            if (/lieutenant/.test(k)) return "ins-lieutenant";
+            if (/sergeant/.test(k)) return "ins-sgt";
+            if (/bonus|senior/.test(k)) return "ins-senior";
+            if (/trainee|cadet/.test(k)) return "";
+            if (/deputy/.test(k)) return /( ii| 2)$/.test(k) ? "ins-t3" : "ins-t2";
+            return "";
+        }
         function rankCell(rank) {
             var key = (rank || "").toLowerCase().replace(/[^a-z. ]/g, "").replace(/\s+/g, " ").trim();
             var box = el("span", { cls: "insig-box" });
-            var id = INSIG[key];
+            var id = INSIG[key] || insigFor(key);
             if (id) {
                 var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-                svg.setAttribute("class", "insig " + (/(trooper)|^(senior |bonus )?deputy( [iv]+)?$/.test(key) ? "steel" : "gold"));
+                svg.setAttribute("class", "insig " + (/trooper|deputy/.test(key) && !/sheriff$|commissioner/.test(key.replace(/^deputy sheriff.*/, "deputy")) ? "steel" : "gold"));
                 svg.setAttribute("width", "24"); svg.setAttribute("height", "24");
                 var use = document.createElementNS("http://www.w3.org/2000/svg", "use");
                 use.setAttribute("href", "#" + id); svg.appendChild(use); box.appendChild(svg);
@@ -389,6 +406,7 @@ tr:hover {
         function setEditing(on) {
             editing = on;
             $("btnEdit").style.display = on ? "none" : "";
+            $("btnSync").style.display = on ? "none" : "";
             ["btnAddSection", "btnCerts", "btnImport", "btnCancel", "btnSave"].forEach(function (id) { $(id).style.display = on ? "" : "none"; });
             if (!on) $("importBox").style.display = "none";
             render();
@@ -424,6 +442,62 @@ tr:hover {
             });
             $("importText").value = ""; $("importBox").style.display = "none";
             render(); msg(true, "Přidáno řádků: " + n + ". Nezapomeň uložit.");
+        };
+
+        // Synchronizace s Discordem: sekce a hodnosti podle rolí, jméno a volací znak z přezdívky, čísla odznaků zůstanou.
+        // Kdo už na Discordu nemá roli LSSD, z rosteru vypadne. Nic se neuloží, dokud nekliknete na Uložit.
+        function parseNick(n) {
+            n = String(n || "");
+            var cs = (n.match(/\[([^\]]{1,20})\]/) || [])[1] || "";
+            var badge = (n.match(/(\d{3,6})\s*$/) || [])[1] || "";
+            var name = n.replace(/\[[^\]]*\]/g, " ").replace(/\d{3,6}\s*$/, " ").replace(/(^|\s)[I|l]\s/g, " ").replace(/[|•·#\-–—]+/g, " ").replace(/\s+/g, " ").trim();
+            return { callsign: cs.trim(), badge: badge, name: name };
+        }
+        var norm = function (x) { return String(x || "").toLowerCase().replace(/\s+/g, " ").trim(); };
+        $("btnSync").onclick = async function () {
+            var b = $("btnSync"); b.disabled = true; b.textContent = "Načítám z Discordu…";
+            try {
+                var res = await fetch(window.SASP_API + "/roster?discord=1", { headers: SASP.authHeaders() });
+                SASP.check401(res);
+                var d = await res.json().catch(function () { return {}; });
+                if (!res.ok) { msg(false, res.status === 403 ? "Synchronizaci může spustit jen Captain a výše." : "Discord se nepodařilo načíst."); return; }
+                var old = [];
+                roster.sections.forEach(function (sec) { sec.rows.forEach(function (r) { old.push(r); }); });
+                var used = [];
+                var find = function (m, p) {
+                    for (var i = 0; i < old.length; i++) {
+                        if (used.indexOf(i) >= 0) continue;
+                        var r = old[i];
+                        if ((r.discord && (norm(r.discord) === norm(m.username) || norm(r.discord) === norm(m.id))) ||
+                            (p.badge && r.badge && r.badge === p.badge) || (p.name && norm(r.name) === norm(p.name))) { used.push(i); return r; }
+                    }
+                    return null;
+                };
+                var secs = d.ranks.map(function (t) { return { title: t, rows: [] }; });
+                var noRank = { title: "Bez hodnosti", rows: [] };
+                var added = 0;
+                d.members.forEach(function (m) {
+                    var p = parseNick(m.nick);
+                    var prev = find(m, p);
+                    var r = prev ? clone(prev) : emptyRow();
+                    if (!prev) added++;
+                    r.rank = m.rank || r.rank;
+                    r.name = p.name || r.name;
+                    if (p.callsign) r.callsign = p.callsign;
+                    if (!r.badge && p.badge) r.badge = p.badge;          // čísla odznaků se nemění
+                    r.discord = m.username;
+                    var sec = secs.filter(function (s) { return s.title === m.rank; })[0] || noRank;
+                    sec.rows.push(r);
+                });
+                if (noRank.rows.length) secs.push(noRank);
+                secs.forEach(function (s) { s.rows.sort(function (a, b) { return (parseInt(a.badge, 10) || 0) - (parseInt(b.badge, 10) || 0); }); });
+                var removed = old.length - used.length;
+                saved = clone(roster);
+                roster = { certs: roster.certs, sections: secs };
+                setEditing(true);
+                msg(true, "Načteno z Discordu: " + d.members.length + " příslušníků (" + added + " nových, " + removed + " odebráno, protože nemají roli LSSD). Zkontrolujte a klikněte na Uložit, nebo Zrušit.", true);
+            } catch (e) { msg(false, "Discord se nepodařilo načíst. Zkontroluj připojení."); }
+            finally { b.disabled = false; b.textContent = "Synchronizovat s Discordem"; }
         };
 
         $("btnSave").onclick = async function () {
