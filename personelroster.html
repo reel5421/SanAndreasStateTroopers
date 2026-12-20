@@ -111,7 +111,7 @@ tr:hover {
 
 /* Pevné pozice (pohled jako tabulka LSSD) */
 #rosterTable.slots { min-width: 1180px; font-size: .86rem; }
-#rosterTable.slots th { background: #0f3324; color: #e9dfc4; border-bottom: 0; padding: .7rem .8rem; font-size: .72rem; }
+#rosterTable.slots th { background: #0f3324; color: #d8c9a3; border-bottom: 2px solid #b8963a !important; border-bottom: 0; padding: .7rem .8rem; font-size: .72rem; }
 #rosterTable.slots td { padding: .42rem .8rem; border-bottom: 1px solid #e6e2d6; vertical-align: middle; }
 #rosterTable.slots tr.slot:hover { background: #f6f3ea; }
 #rosterTable.slots td.cs { font-family: "Source Serif 4", Georgia, serif; font-weight: 700; color: #16202e; width: 80px; }
@@ -124,23 +124,23 @@ tr:hover {
 #rosterTable.slots td.certs { color: #5d6879; font-size: .78rem; }
 #rosterTable.slots tr.empty td { color: #a3a9b4; }
 #rosterTable.slots tr.empty td.nm { font-weight: 400; font-style: italic; }
-#rosterTable.slots tr.empty .rank-pill { opacity: .55; }
+#rosterTable.slots tr.empty .rank-pill { opacity: .5; }
 #rosterTable.slots tr.empty .insig { opacity: .35; }
 #rosterTable.slots tr.over td.cs { color: #b42318; }
 #rosterTable.slots tr.grp-gap td { padding: 0; height: 8px; background: #faf9f5; border-bottom: 1px solid #e6e2d6; }
 .grp-head td { padding: .75rem 1rem !important; border-bottom: 0 !important; }
-.grp-head span { font-family: "Source Serif 4", Georgia, serif; font-weight: 700; font-size: 1.05rem; letter-spacing: .04em; color: #fff; }
-.grp-head.g-exec td { background: #5a1a1a; }
-.grp-head.g-cmd td { background: #8a4b12; }
-.grp-head.g-sup td { background: #8a6d14; }
-.grp-head.g-field td { background: #1f4d36; }
-.grp-head.g-train td, .grp-head.g-none td { background: #4b5563; }
+.grp-head span { font-family: "Source Serif 4", Georgia, serif; font-weight: 700; font-size: 1.05rem; letter-spacing: .04em; color: #f3ead2; }
+.grp-head.g-exec td { background: #0f3324; border-left: 4px solid #b8963a; }
+.grp-head.g-cmd td { background: #1f4d36; border-left: 4px solid #b8963a; }
+.grp-head.g-sup td { background: #2b3821; border-left: 4px solid #b8963a; }
+.grp-head.g-field td { background: #3f5a3a; border-left: 4px solid #b8963a; }
+.grp-head.g-train td, .grp-head.g-none td { background: #5d6879; border-left: 4px solid #d8c9a3; }
 .rank-pill { display: inline-block; min-width: 190px; padding: .22rem .6rem; border-radius: 3px; font-weight: 700; font-size: .78rem; color: #fff; text-align: center; white-space: nowrap; }
-.rank-pill.g-exec { background: #5a1a1a; }
-.rank-pill.g-cmd { background: #a35a16; }
-.rank-pill.g-sup { background: #1d5560; }
-.rank-pill.g-field { background: #2b6447; }
-.rank-pill.g-train, .rank-pill.g-none { background: #64748b; }
+.rank-pill.g-exec { background: #0f3324; color: #e9d9a8; border: 1px solid #b8963a; }
+.rank-pill.g-cmd { background: #1f4d36; color: #f3ead2; border: 1px solid #b8963a; }
+.rank-pill.g-sup { background: #2b3821; color: #f3ead2; }
+.rank-pill.g-field { background: #efe8d6; color: #1f4d36; border: 1px solid #d8c9a3; }
+.rank-pill.g-train, .rank-pill.g-none { background: #eceae4; color: #5d6879; border: 1px solid #dedbd0; }
     </style>
     <script src="sasp-embed.js?v=5"></script>
     <script src="sasp-gate.js?v=4"></script>
@@ -272,8 +272,8 @@ tr:hover {
         var DEFAULT_SECTIONS = ["Sheriff", "Undersheriff", "Assistant Sheriff", "Division Chief", "Area Commander", "Captain", "Lieutenant", "Sergeant",
             "Deputy Sheriff Master FTO", "Deputy Sheriff Bonus II", "Deputy Sheriff Bonus I", "Deputy Sheriff", "Trainee"];
         var SHIFTS = [
-            ["Vedení", "#1d4ed8"], ["Velitel Oddělení Vespucci", "#ea8a0c"], ["2nd Velitel Oddělení Vespucci", "#ca8a04"], ["Náčelník Stanice Vespucci", "#ea8a0c"], ["Asistent Náčelníka Stanice Vespucci", "#ca8a04"],
-            ["Watch Commander", "#4d7c0f"], ["Směna A", "#15803d"], ["Směna B", "#b91c1c"], ["Trainee", "#64748b"]
+            ["Vedení", "#0f3324"], ["Velitel Oddělení Vespucci", "#8a6d1f"], ["2nd Velitel Oddělení Vespucci", "#8a6d1f"], ["Náčelník Stanice Vespucci", "#8a6d1f"], ["Asistent Náčelníka Stanice Vespucci", "#8a6d1f"],
+            ["Watch Commander", "#2b3821"], ["Směna A", "#2b6447"], ["Směna B", "#5b6b3a"], ["Trainee", "#5d6879"]
         ];
         // Insignie hodností LSSD (Deputy Sheriff a Trainee nosí jen hvězdu, bez insignie)
         var INSIG = {
