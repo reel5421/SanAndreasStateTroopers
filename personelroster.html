@@ -235,20 +235,17 @@ tr:hover {
         if (!sess) return;
 
         var DEFAULT_CERTS = ["TEU", "GIU", "SWAT", "CI", "MET", "AMD", "FW", "K-9", "FTO", "IAB"];
-        var DEFAULT_SECTIONS = ["Vedení", "Area Commander", "Captain", "Lieutenant", "Sergeant",
-            "Senior State Trooper", "State Trooper", "Trooper II", "Trooper I", "Trooper", "Junior Trooper"];
+        var DEFAULT_SECTIONS = ["Sheriff", "Undersheriff", "Assistant Sheriff", "Division Chief", "Area Commander", "Captain", "Lieutenant", "Sergeant",
+            "Deputy Sheriff Master FTO", "Deputy Sheriff Bonus II", "Deputy Sheriff Bonus I", "Deputy Sheriff", "Trainee"];
         var SHIFTS = [
             ["Vedení", "#1d4ed8"], ["Velitel Oddělení Vespucci", "#ea8a0c"], ["2nd Velitel Oddělení Vespucci", "#ca8a04"], ["Náčelník Stanice Vespucci", "#ea8a0c"], ["Asistent Náčelníka Stanice Vespucci", "#ca8a04"],
             ["Watch Commander", "#4d7c0f"], ["Směna A", "#15803d"], ["Směna B", "#b91c1c"], ["Trainee", "#64748b"]
         ];
+        // Insignie hodností LSSD (Deputy Sheriff a Trainee nosí jen hvězdu, bez insignie)
         var INSIG = {
-            "commissioner": "ins-commissioner", "asst. commissioner": "ins-assistant", "assistant commissioner": "ins-assistant",
-            "deputy commissioner": "ins-deputy", "staff commissioner": "ins-colonel", "colonel": "ins-colonel", "col.": "ins-colonel",
-            "lieutenant colonel": "ins-ltcol", "lt. colonel": "ins-ltcol", "lt colonel": "ins-ltcol", "lt. col.": "ins-ltcol", "ltcol": "ins-ltcol", "commander": "ins-ltcol",
+            "sheriff": "ins-commissioner", "undersheriff": "ins-deputy", "assistant sheriff": "ins-assistant", "division chief": "ins-colonel",
             "area commander": "ins-ltcol", "captain": "ins-captain", "lieutenant": "ins-lieutenant", "sergeant": "ins-sgt",
-            "senior state trooper": "ins-senior", "state trooper": "ins-t3", "trooper iii": "ins-t2",
-            "sheriff": "ins-commissioner", "undersheriff": "ins-deputy", "assistant sheriff": "ins-assistant", "asst. sheriff": "ins-assistant",
-            "division chief": "ins-colonel", "chief": "ins-colonel", "bonus deputy": "ins-senior", "senior deputy": "ins-senior", "deputy ii": "ins-t3", "deputy i": "ins-t2"
+            "deputy sheriff master fto": "ins-senior", "deputy sheriff bonus ii": "ins-t3", "deputy sheriff bonus i": "ins-t2"
         };
 
         var roster = null, saved = null, canEdit = false, editing = false;
@@ -267,27 +264,27 @@ tr:hover {
         function shiftColor(s) { var low = (s || "").toLowerCase(); for (var i = 0; i < SHIFTS.length; i++) if (SHIFTS[i][0].toLowerCase() === low) return SHIFTS[i][1]; return "#334155"; }
         // Insignie podle názvu hodnosti z Discordu (např. "Deputy Sheriff Bonus 2", "LSSD | Captain")
         function insigFor(k) {
-            k = k.replace(/^lssd /, "");
-            if (/^sheriff$/.test(k)) return "ins-commissioner";
-            if (/undersheriff/.test(k)) return "ins-deputy";
-            if (/assistant sheriff|asst\. sheriff/.test(k)) return "ins-assistant";
+            k = k.replace(/^lssd /, "").replace(/ 2$/, " ii").replace(/ 1$/, " i");
+            if (INSIG[k]) return INSIG[k];
+            if (/under ?sheriff/.test(k)) return "ins-deputy";
+            if (/^(ass|asst)\.? sheriff/.test(k)) return "ins-assistant";
             if (/chief/.test(k)) return "ins-colonel";
             if (/commander/.test(k)) return "ins-ltcol";
-            if (/captain/.test(k)) return "ins-captain";
-            if (/lieutenant/.test(k)) return "ins-lieutenant";
-            if (/sergeant/.test(k)) return "ins-sgt";
-            if (/bonus|senior/.test(k)) return "ins-senior";
-            if (/trainee|cadet/.test(k)) return "";
-            if (/deputy/.test(k)) return /( ii| 2)$/.test(k) ? "ins-t3" : "ins-t2";
+            if (/^(cpt|capt)/.test(k)) return "ins-captain";
+            if (/^(ltn|lt)\b/.test(k)) return "ins-lieutenant";
+            if (/^sgt/.test(k)) return "ins-sgt";
+            if (/master|fto/.test(k)) return "ins-senior";
+            if (/bonus ii/.test(k)) return "ins-t3";
+            if (/bonus/.test(k)) return "ins-t2";
             return "";
         }
         function rankCell(rank) {
-            var key = (rank || "").toLowerCase().replace(/[^a-z. ]/g, "").replace(/\s+/g, " ").trim();
+            var key = (rank || "").toLowerCase().replace(/[^a-z0-9. ]/g, "").replace(/\s+/g, " ").trim();
             var box = el("span", { cls: "insig-box" });
             var id = INSIG[key] || insigFor(key);
             if (id) {
                 var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-                svg.setAttribute("class", "insig " + (/trooper|deputy/.test(key) && !/sheriff$|commissioner/.test(key.replace(/^deputy sheriff.*/, "deputy")) ? "steel" : "gold"));
+                svg.setAttribute("class", "insig " + (/^deputy sheriff/.test(key) ? "steel" : "gold"));
                 svg.setAttribute("width", "24"); svg.setAttribute("height", "24");
                 var use = document.createElementNS("http://www.w3.org/2000/svg", "use");
                 use.setAttribute("href", "#" + id); svg.appendChild(use); box.appendChild(svg);

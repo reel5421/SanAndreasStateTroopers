@@ -9,8 +9,8 @@
     var list = [], canEdit = false, editing = false, saved = null, hooks = {}, mine = [], info = null, requests = [], apps = [];
     var INVITE_RE = /^https:\/\/(?:discord\.gg|(?:www\.)?discord(?:app)?\.com\/invite)\/[A-Za-z0-9-]{2,40}$/;
     var STATUSES = ["Aktivní", "Nábor otevřen", "Nábor uzavřen", "V přípravě", "Pozastaveno"];
-    var RANK_NAMES = ["Trooper Trainee", "Junior Trooper", "Trooper I", "Trooper II", "Trooper III", "State Trooper", "Senior State Trooper",
-        "Sergeant", "Lieutenant", "Captain", "Area Commander", "Commander", "Staff Commissioner", "Asst. Commissioner"];
+    var RANK_NAMES = ["Trainee", "Deputy Sheriff", "Deputy Sheriff Bonus I", "Deputy Sheriff Bonus II", "Deputy Sheriff Master FTO",
+        "Sergeant", "Lieutenant", "Captain", "Area Commander", "Division Chief", "Assistant Sheriff", "Undersheriff", "Sheriff"];
 
     function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
     function btn(cls, text, on) { var b = el("button", "dv-btn " + (cls || ""), text); b.type = "button"; if (on) b.onclick = on; return b; }
@@ -26,7 +26,7 @@
     }
     function divTitle(d) { return (d.icon ? d.icon + " " : "") + d.name; }
     function fmtDate(s) { try { return new Date(s).toLocaleString("cs-CZ", { day: "numeric", month: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" }); } catch (e) { return s || ""; } }
-    function rankLabel(k) { var i = info && info.ranks ? info.ranks.indexOf(k) : -1; return i >= 0 && RANK_NAMES[i] ? RANK_NAMES[i] : k; }
+    function rankLabel(k) { var i = info && info.ranks ? info.ranks.indexOf(k) : -1; var names = (info && info.rankNames) || RANK_NAMES; return i >= 0 && names[i] ? names[i] : k; }
     function minRank(d) { return d.claimMin || (info && info.defaults && info.defaults[d.code]) || ""; }
     function errText(res, fallback) {
         var e = res.d && res.d.error;
@@ -160,7 +160,7 @@
         } else own.appendChild(el("p", "dv-claim", "Divize nemá velitele z webu."));
         var ranks = (info && info.ranks) || [];
         var opts = [["", "Výchozí" + (info && info.defaults && info.defaults[d.code] ? " (" + rankLabel(info.defaults[d.code]) + ")" : " (nelze zabrat)")], ["none", "Nelze zabrat"]]
-            .concat(ranks.slice(0, 14).filter(function (r, k, a) { return a.indexOf(r) === k && r !== "assistant commissioner"; }).map(function (r) { return [r, "Od " + rankLabel(r)]; }));
+            .concat(ranks.filter(function (r, k, a) { return a.indexOf(r) === k; }).map(function (r) { return [r, "Od " + rankLabel(r)]; }));
         field(own, "Kdo může divizi zabrat", select(opts, d.claimMin, function (v) { d.claimMin = v; }));
         field(own, "Dotazník k zabrání (každá otázka na řádek; prázdné = výchozí otázky)", input((d.claimQs || []).join("\n"), function (v) { d.claimQs = lines(v).slice(0, 10); }, true, ((info && info.claimQs) || []).join("\n")));
         c.appendChild(own);
