@@ -131,7 +131,6 @@
                         <div class="f"><label for="oocAge">Věk</label><input type="text" id="oocAge" placeholder="19" maxlength="120" required></div>
                         <div class="f"><label for="oocActivity">Aktivita týdně</label><input type="text" id="oocActivity" placeholder="Asi 15 hodin, hlavně večer" maxlength="120" required></div>
                     </div>
-                    <div class="grid"><div class="f wide"><label for="oocEmail">E-mail pro odpověď</label><input type="email" id="oocEmail" placeholder="jmeno@example.com" maxlength="120" autocomplete="email" required></div></div>
                     <div class="grid"><div class="f wide"><label for="oocExperience">Zkušenosti s RP</label><textarea id="oocExperience" placeholder="Servery, frakce a jak dlouho jste v nich hráli." maxlength="1000" required></textarea><span class="count" data-for="oocExperience">0 / 1000</span></div></div>
                 </fieldset>
 
@@ -157,7 +156,7 @@
             <div class="done" id="done">
                 <img src="logo.png?v=3" alt="">
                 <h2>Přihláška byla odeslána</h2>
-                <p>Děkujeme za zájem o službu u Los Santos County Sheriff's Department. Náborový tým se vám ozve prostřednictvím e-mailu.</p>
+                <p>Děkujeme za zájem o službu u Los Santos County Sheriff's Department. Náborový tým se vám ozve prostřednictvím E-Mailu.</p>
                 <p>Číslo přihlášky <code id="doneNo">—</code></p>
             </div>
         </div>
@@ -177,7 +176,7 @@
                 <h3>Co bude dál</h3>
                 <ol>
                     <li><b>Posouzení přihlášky</b><span>Náborový tým přihlášku projde.</span></li>
-                    <li><b>Pohovor</b><span>Pozvánku dostanete e-mailem.</span></li>
+                    <li><b>Pohovor</b><span>Pozvánku dostanete E-Mailem.</span></li>
                     <li><b>Akademie</b><span>Výcvik v předpisech a práci v terénu.</span></li>
                     <li><b>Přísaha</b><span>Převzetí hvězdy šerifa.</span></li>
                 </ol>
@@ -264,7 +263,7 @@
                         { name: 'Životopis postavy', value: c(v('icBio')) },
                         { name: 'Věk hráče', value: c(v('oocAge'), 200), inline: true },
                         { name: 'Aktivita týdně', value: c(v('oocActivity'), 200), inline: true },
-                        { name: 'E-mail', value: c(v('oocEmail'), 200), inline: true },
+                        { name: '\u200b', value: '\u200b', inline: true },
                         { name: 'Zkušenosti s RP', value: c(v('oocExperience')) },
                         { name: 'Motivace', value: c(v('motivation')) },
                         { name: 'Modelová situace', value: c(v('scenario')) }
