@@ -688,7 +688,7 @@ tr:hover {
         }
         function removeRow(r) { roster.sections.forEach(function (sec) { var i = sec.rows.indexOf(r); if (i >= 0) sec.rows.splice(i, 1); }); }
         $("pbSave").onclick = async function () {
-            var name = $("pbName").value.trim(), disc = $("pbDiscord").value.trim().replace(/^@/, "");
+            var name = $("pbName").value.replace(/^\s*[CT]\s*-?\s*\d+\s*[\/|]\s*/i, "").replace(/\s*[\/|]\s*\d*\s*$/, "").replace(/\s+/g, " ").trim(), disc = $("pbDiscord").value.trim().replace(/^@/, "");
             if (!name) { $("pbHint").textContent = "Vyplň jméno a příjmení."; $("pbName").focus(); return; }
             var backup = clone(roster);
             var sl = editSlot, rank = $("pbRank").value, r = sl.r;

@@ -559,7 +559,8 @@ const APPLY_BATCH = 15;
 const UNKNOWN_NICK = 'Neznámý příslušník';
 function rosterNick(r) {
     const cs = String(r.callsign || '').trim(), bd = String(r.badge || '').trim();
-    let name = String(r.name || '').replace(/\s+/g, ' ').trim();
+    // Jméno bez volacího znaku a odznaku (kdyby je tam někdo zapsal), aby se v přezdívce neopakovaly
+    let name = String(r.name || '').replace(/^\s*[CT]\s*-?\s*\d+\s*[\/|]\s*/i, '').replace(/\s*[\/|]\s*\d*\s*$/, '').replace(/\s+/g, ' ').trim();
     const extra = (cs ? cs.length + 3 : 0) + (bd ? bd.length + 3 : 0);
     if (name.length + extra > 32) name = name.slice(0, Math.max(1, 32 - extra - 1)).trim() + '.';
     return [cs, name, bd].filter(Boolean).join(' / ').slice(0, 32);
