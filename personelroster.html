@@ -614,9 +614,9 @@ tr:hover {
 
         // Bot podle uloženého rosteru nastaví na Discordu role (hodnost + role pro web) a přezdívky "C-5 / Jméno / 8005"
         $("btnApply").onclick = async function () {
-            if (!confirm("Bot podle uloženého rosteru nastaví na Discordu všem v rosteru roli hodnosti a roli pro web a přejmenuje je na „volací znak / jméno / odznak“. Pokračovat?")) return;
+            if (!confirm("Bot podle uloženého rosteru nastaví na Discordu všem v rosteru roli hodnosti a roli pro web a přejmenuje je na „volací znak / jméno / odznak“. Kdo má roli LSSD, ale v rosteru není, dostane přezdívku „Neznámý příslušník“. Pokračovat?")) return;
             var b = $("btnApply"); b.disabled = true;
-            var sum = { changed: 0, unchanged: 0, notFound: [], failed: [], noRole: [] }, offset = 0, total = 0;
+            var sum = { changed: 0, unchanged: 0, unknown: 0, notFound: [], failed: [], noRole: [] }, offset = 0, total = 0;
             var wait = function (s) { return new Promise(function (r) { setTimeout(r, s * 1000); }); };
             try {
                 for (var guard = 0; guard < 60; guard++) {
@@ -626,14 +626,14 @@ tr:hover {
                     var d = await res.json().catch(function () { return {}; });
                     if (!res.ok) { msg(false, res.status === 403 ? "Tohle může spustit jen Captain a výše." : "Discord se nepodařilo upravit (" + (d.detail || res.status) + "). Zkontroluj, že bot má oprávnění Manage Roles a Manage Nicknames."); return; }
                     total = d.total;
-                    sum.changed += d.changed.length; sum.unchanged += d.unchanged;
+                    sum.changed += d.changed.length; sum.unchanged += d.unchanged; sum.unknown += d.unknown || 0;
                     sum.notFound = sum.notFound.concat(d.notFound); sum.failed = sum.failed.concat(d.failed);
                     d.noRole.forEach(function (x) { if (sum.noRole.indexOf(x) < 0) sum.noRole.push(x); });
                     if (d.next === null || d.next === undefined) break;
                     offset = d.next;
                     if (d.retryAfter) await wait(d.retryAfter);
                 }
-                var t = "Hotovo: upraveno " + sum.changed + ", beze změny " + sum.unchanged + ".";
+                var t = "Hotovo: upraveno " + sum.changed + ", beze změny " + sum.unchanged + "." + (sum.unknown ? " Jako „Neznámý příslušník“ přejmenováno " + sum.unknown + " lidí, kteří nejsou v rosteru." : "");
                 if (sum.notFound.length) t += " Nenalezeni na Discordu (zkontroluj sloupec Discord): " + sum.notFound.join(", ") + ".";
                 if (sum.noRole.length) t += " Na serveru chybí role: " + sum.noRole.join(", ") + ".";
                 if (sum.failed.length) t += " Nešlo upravit: " + sum.failed.join(", ") + ". Role bota musí být v seznamu rolí výš než role hodností a majiteli serveru Discord přezdívku měnit nedovolí.";
