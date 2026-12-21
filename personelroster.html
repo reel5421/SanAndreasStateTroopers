@@ -204,6 +204,7 @@ tr:hover {
             <div class="right" id="editTools" style="display: none">
                 <button class="rbtn" id="btnEdit">Upravit tabulku</button>
                 <button class="rbtn ghost" id="btnSync" title="Hodnosti, jména a volací znaky podle Discordu, čísla odznaků zůstanou">Synchronizovat s Discordem</button>
+                <button class="rbtn ghost" id="btnApply" title="Bot nastaví na Discordu role hodností, roli pro web a přezdívky „C-5 / Jméno / 8005“ podle uloženého rosteru">Nastavit role a přezdívky na Discordu</button>
                 <button class="rbtn ghost" id="btnAddSection" style="display: none">+ Sekce</button>
                 <button class="rbtn ghost" id="btnCerts" style="display: none">Certifikace…</button>
                 <button class="rbtn ghost" id="btnImport" style="display: none">Vložit z tabulky…</button>
@@ -516,6 +517,7 @@ tr:hover {
             editing = on;
             $("btnEdit").style.display = on ? "none" : "";
             $("btnSync").style.display = on ? "none" : "";
+            $("btnApply").style.display = on ? "none" : "";
             ["btnAddSection", "btnCerts", "btnImport", "btnCancel", "btnSave"].forEach(function (id) { $(id).style.display = on ? "" : "none"; });
             if (!on) $("importBox").style.display = "none";
             render();
@@ -604,10 +606,40 @@ tr:hover {
                 buildSlots();   // volací znaky C-x a odznaky 80xx podle pozic
                 setEditing(false);
                 ["btnCancel", "btnSave"].forEach(function (id) { $(id).style.display = ""; });
-                ["btnEdit", "btnSync"].forEach(function (id) { $(id).style.display = "none"; });
+                ["btnEdit", "btnSync", "btnApply"].forEach(function (id) { $(id).style.display = "none"; });
                 msg(true, "Načteno z Discordu: " + d.members.length + " příslušníků (" + added + " nových, " + removed + " odebráno, protože nemají roli LSSD). Zkontrolujte a klikněte na Uložit, nebo Zrušit.", true);
             } catch (e) { msg(false, "Discord se nepodařilo načíst. Zkontroluj připojení."); }
             finally { b.disabled = false; b.textContent = "Synchronizovat s Discordem"; }
+        };
+
+        // Bot podle uloženého rosteru nastaví na Discordu role (hodnost + role pro web) a přezdívky "C-5 / Jméno / 8005"
+        $("btnApply").onclick = async function () {
+            if (!confirm("Bot podle uloženého rosteru nastaví na Discordu všem v rosteru roli hodnosti a roli pro web a přejmenuje je na „volací znak / jméno / odznak“. Pokračovat?")) return;
+            var b = $("btnApply"); b.disabled = true;
+            var sum = { changed: 0, unchanged: 0, notFound: [], failed: [], noRole: [] }, offset = 0, total = 0;
+            var wait = function (s) { return new Promise(function (r) { setTimeout(r, s * 1000); }); };
+            try {
+                for (var guard = 0; guard < 60; guard++) {
+                    b.textContent = "Nastavuji na Discordu… " + offset + (total ? " / " + total : "");
+                    var res = await fetch(window.SASP_API + "/roster?apply=1", { method: "POST", headers: SASP.authHeaders(), body: JSON.stringify({ offset: offset }) });
+                    SASP.check401(res);
+                    var d = await res.json().catch(function () { return {}; });
+                    if (!res.ok) { msg(false, res.status === 403 ? "Tohle může spustit jen Captain a výše." : "Discord se nepodařilo upravit (" + (d.detail || res.status) + "). Zkontroluj, že bot má oprávnění Manage Roles a Manage Nicknames."); return; }
+                    total = d.total;
+                    sum.changed += d.changed.length; sum.unchanged += d.unchanged;
+                    sum.notFound = sum.notFound.concat(d.notFound); sum.failed = sum.failed.concat(d.failed);
+                    d.noRole.forEach(function (x) { if (sum.noRole.indexOf(x) < 0) sum.noRole.push(x); });
+                    if (d.next === null || d.next === undefined) break;
+                    offset = d.next;
+                    if (d.retryAfter) await wait(d.retryAfter);
+                }
+                var t = "Hotovo: upraveno " + sum.changed + ", beze změny " + sum.unchanged + ".";
+                if (sum.notFound.length) t += " Nenalezeni na Discordu (zkontroluj sloupec Discord): " + sum.notFound.join(", ") + ".";
+                if (sum.noRole.length) t += " Na serveru chybí role: " + sum.noRole.join(", ") + ".";
+                if (sum.failed.length) t += " Nešlo upravit: " + sum.failed.join(", ") + ". Role bota musí být v seznamu rolí výš než role hodností a majiteli serveru Discord přezdívku měnit nedovolí.";
+                msg(!sum.failed.length && !sum.notFound.length, t, true);
+            } catch (e) { msg(false, "Discord se nepodařilo upravit. Zkontroluj připojení."); }
+            finally { b.disabled = false; b.textContent = "Nastavit role a přezdívky na Discordu"; }
         };
 
         $("btnSave").onclick = async function () {
