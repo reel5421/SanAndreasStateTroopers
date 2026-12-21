@@ -141,6 +141,31 @@ tr:hover {
 .rank-pill.g-sup { background: #2b3821; color: #f3ead2; }
 .rank-pill.g-field { background: #efe8d6; color: #1f4d36; border: 1px solid #d8c9a3; }
 .rank-pill.g-train, .rank-pill.g-none { background: #eceae4; color: #5d6879; border: 1px solid #dedbd0; }
+
+#rosterTable.slots tr.clickable { cursor: pointer; }
+#rosterTable.slots tr.clickable.empty:hover td.nm { color: #1f4d36; font-style: normal; font-weight: 600; }
+#rosterTable.slots tr.clickable.empty td.nm { color: #8a9a8f; }
+.pbox-wrap { position: fixed; inset: 0; background: rgba(15, 25, 20, .55); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 1rem; }
+.pbox-wrap[hidden] { display: none; }
+.pbox, .pbox * { box-sizing: border-box; }
+.pbox-body input[type=text], .pbox-body select { width: 100%; }
+.pbox { background: #fff; width: 100%; max-width: 560px; border-radius: 6px; border-top: 4px solid #b8963a; box-shadow: 0 20px 50px rgba(0,0,0,.3); max-height: 92vh; display: flex; flex-direction: column; }
+.pbox-head { display: flex; justify-content: space-between; align-items: flex-start; padding: 1rem 1.25rem .6rem; border-bottom: 1px solid #e6e2d6; }
+.pbox-head small { color: #7a5c0b; font-weight: 700; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; }
+.pbox-head h3 { margin: .15rem 0 0; font-family: "Source Serif 4", Georgia, serif; color: #0f3324; font-size: 1.3rem; }
+.pbox-x { background: none; border: 0; font-size: 1.6rem; line-height: 1; color: #5d6879; cursor: pointer; }
+.pbox-body { padding: 1rem 1.25rem; overflow-y: auto; display: grid; gap: .8rem; }
+.pbox-body label { display: grid; gap: .3rem; font-size: .8rem; font-weight: 700; color: #3a4656; }
+.pbox-body input[type=text], .pbox-body select { font: inherit; font-weight: 400; font-size: .92rem; padding: .55rem .7rem; border: 1px solid #cfcabb; border-radius: 4px; background: #fff; color: #16202e; }
+.pbox-body input[type=text]:focus, .pbox-body select:focus { outline: 2px solid #b8963a; outline-offset: 0; border-color: #b8963a; }
+.pbox-2 { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.pbox-body fieldset { border: 1px solid #e6e2d6; border-radius: 4px; padding: .5rem .75rem .7rem; }
+.pbox-body legend { font-size: .8rem; font-weight: 700; color: #3a4656; padding: 0 .3rem; }
+.pbox-certs { display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
+.pbox-body .pbox-cert { display: inline-flex; align-items: center; gap: .3rem; font-weight: 600; font-size: .85rem; }
+.pbox-hint { margin: 0; font-size: .78rem; color: #5d6879; }
+.pbox-foot { display: flex; gap: .5rem; padding: .8rem 1.25rem 1rem; border-top: 1px solid #e6e2d6; }
+@media (max-width: 560px) { .pbox-2 { grid-template-columns: 1fr; } }
     </style>
     <script src="sasp-embed.js?v=5"></script>
     <script src="sasp-gate.js?v=4"></script>
@@ -229,6 +254,32 @@ tr:hover {
             </div>
         </div>
 
+        <div id="personBox" class="pbox-wrap" hidden>
+            <div class="pbox" role="dialog" aria-modal="true" aria-labelledby="pbTitle">
+                <div class="pbox-head"><div><small id="pbSlot"></small><h3 id="pbTitle">Zapsat příslušníka</h3></div><button class="pbox-x" id="pbClose" aria-label="Zavřít">×</button></div>
+                <div class="pbox-body">
+                    <label>Jméno a příjmení<input type="text" id="pbName" maxlength="60" placeholder="např. Michael Denver"></label>
+                    <label>Discord (uživatelské jméno)<input type="text" id="pbDiscord" maxlength="40" placeholder="např. owfi__131"></label>
+                    <div class="pbox-2">
+                        <label>Hodnost<select id="pbRank"></select></label>
+                        <label>Směna / funkce<select id="pbShift"></select></label>
+                    </div>
+                    <div class="pbox-2">
+                        <label>Nástup<input type="text" id="pbJoined" maxlength="20" placeholder="např. 21. 12. 2026"></label>
+                        <label>Strikes<input type="text" id="pbStrikes" maxlength="10" placeholder="0"></label>
+                    </div>
+                    <fieldset><legend>Certifikace</legend><div id="pbCerts" class="pbox-certs"></div></fieldset>
+                    <label>Poznámka<input type="text" id="pbInfo" maxlength="120"></label>
+                    <p class="pbox-hint" id="pbHint"></p>
+                </div>
+                <div class="pbox-foot">
+                    <button class="rbtn danger" id="pbRemove">Odebrat z rosteru</button>
+                    <span style="flex:1"></span>
+                    <button class="rbtn ghost" id="pbCancel">Zrušit</button>
+                    <button class="rbtn" id="pbSave">Uložit</button>
+                </div>
+            </div>
+        </div>
         <div class="table-container">
             <table id="rosterTable">
                 <thead id="rosterHead"></thead>
@@ -389,10 +440,11 @@ tr:hover {
                     if (bi && grp.g.cls === "g-field") body.appendChild(el("tr", { cls: "grp-gap" }, [el("td", { colspan: cols.length })]));
                     slots.forEach(function (sl) {
                         var r = sl.r; if (/^C-/.test(sl.callsign)) { total++; if (r) filled++; }
-                        var row = el("tr", { cls: (r ? "slot" : "slot empty") + (sl.over ? " over" : "") });
+                        var row = el("tr", { cls: (r ? "slot" : "slot empty") + (sl.over ? " over" : "") + (canEdit ? " clickable" : "") });
+                        if (canEdit) { row.title = r ? "Upravit příslušníka" : "Zapsat příslušníka na " + sl.callsign; row.onclick = (function (slot) { return function () { openPerson(slot); }; })(sl); }
                         row.appendChild(el("td", { cls: "cs", text: sl.callsign }));
                         row.appendChild(el("td", { cls: "bd", text: sl.badge }));
-                        row.appendChild(el("td", { cls: "nm", text: r ? (r.name || "—") : "Volné místo" }));
+                        row.appendChild(el("td", { cls: "nm", text: r ? (r.name || "—") : (canEdit ? "+ Zapsat příslušníka" : "Volné místo") }));
                         row.appendChild(el("td", { cls: "dc", text: r ? (r.discord || "") : "" }));
                         row.appendChild(el("td", {}, [el("span", { cls: "rank-pill " + grp.g.cls, text: sl.rank })]));
                         row.appendChild(el("td", { cls: "staff", text: grp.g.staff }));
@@ -648,6 +700,81 @@ tr:hover {
                 msg(!sum.failed.length && !sum.notFound.length, t, true);
             } catch (e) { msg(false, "Discord se nepodařilo upravit. Zkontroluj připojení."); }
             finally { b.disabled = false; b.textContent = "Nastavit role a přezdívky na Discordu"; }
+        };
+
+        // Zápis a úprava příslušníka přímo z tabulky (klik na řádek)
+        var editSlot = null, removeArmed = false;
+        function fillSelect(sel, list, val) {
+            sel.innerHTML = "";
+            list.forEach(function (o) { var op = el("option", { value: o, text: o || "—" }); if (o === val) op.selected = true; sel.appendChild(op); });
+        }
+        function openPerson(sl) {
+            if (editing) return;
+            editSlot = sl; removeArmed = false;
+            var r = sl.r || {};
+            $("pbSlot").textContent = (/^[CT]-/.test(sl.callsign) ? sl.callsign + " · odznak " + sl.badge : "Bez pozice") + " · " + sl.rank;
+            $("pbTitle").textContent = sl.r ? "Upravit příslušníka" : "Zapsat příslušníka";
+            $("pbName").value = r.name || ""; $("pbDiscord").value = r.discord || "";
+            $("pbJoined").value = r.joined || ""; $("pbStrikes").value = r.strikes || ""; $("pbInfo").value = r.info || "";
+            var ranks = []; GROUPS.forEach(function (g) { g.ranks.forEach(function (x) { ranks.push(x[0]); }); });
+            fillSelect($("pbRank"), ranks, ranks.indexOf(sl.rank) >= 0 ? sl.rank : ranks[0]);
+            fillSelect($("pbShift"), [""].concat(SHIFTS.map(function (x) { return x[0]; })), r.shift || "");
+            var cc = $("pbCerts"); cc.innerHTML = "";
+            roster.certs.forEach(function (c) {
+                var cb = el("input", { type: "checkbox", value: c }); cb.checked = (r.certs || []).indexOf(c) >= 0;
+                cc.appendChild(el("label", { cls: "pbox-cert" }, [cb, " " + c]));
+            });
+            $("pbRemove").style.display = sl.r ? "" : "none"; $("pbRemove").textContent = "Odebrat z rosteru";
+            $("pbHint").textContent = "Při změně hodnosti se příslušník přesune na první volnou pozici nové hodnosti a dostane její volací znak a odznak.";
+            $("personBox").hidden = false; $("pbName").focus();
+        }
+        function closePerson() { $("personBox").hidden = true; editSlot = null; }
+        $("pbClose").onclick = closePerson; $("pbCancel").onclick = closePerson;
+        $("personBox").addEventListener("keydown", function (e) { if (e.key === "Escape") closePerson(); });
+        async function persist(okText) {
+            buildSlots();
+            var res = await fetch(window.SASP_API + "/roster", { method: "POST", headers: SASP.authHeaders(), body: JSON.stringify({ roster: roster }) });
+            SASP.check401(res);
+            var data = await res.json().catch(function () { return {}; });
+            if (res.ok) { showMeta(data.meta); msg(true, okText); return true; }
+            msg(false, res.status === 403 ? "Upravovat roster mohou jen hodnosti Captain a výše." : "Uložení se nezdařilo. Zkus to znovu.");
+            return false;
+        }
+        function sectionFor(rank) {
+            var sec = roster.sections.filter(function (x) { return x.title === rank; })[0];
+            if (!sec) { sec = { title: rank, rows: [] }; roster.sections.push(sec); }
+            return sec;
+        }
+        function removeRow(r) { roster.sections.forEach(function (sec) { var i = sec.rows.indexOf(r); if (i >= 0) sec.rows.splice(i, 1); }); }
+        $("pbSave").onclick = async function () {
+            var name = $("pbName").value.trim(), disc = $("pbDiscord").value.trim().replace(/^@/, "");
+            if (!name) { $("pbHint").textContent = "Vyplň jméno a příjmení."; $("pbName").focus(); return; }
+            var backup = clone(roster);
+            var sl = editSlot, rank = $("pbRank").value, r = sl.r;
+            if (!r) { r = emptyRow(); sectionFor(rank).rows.push(r); }
+            else if (rank !== r.rank) { removeRow(r); sectionFor(rank).rows.push(r); }
+            if (rank !== sl.rank || !/^C-/.test(sl.callsign)) { r.callsign = ""; r.badge = ""; } else { r.callsign = sl.callsign; r.badge = sl.badge; }
+            r.rank = rank; r.name = name; r.discord = disc; r.shift = $("pbShift").value;
+            r.joined = $("pbJoined").value.trim(); r.strikes = $("pbStrikes").value.trim(); r.info = $("pbInfo").value.trim();
+            r.certs = Array.prototype.map.call($("pbCerts").querySelectorAll("input:checked"), function (x) { return x.value; });
+            var b = $("pbSave"); b.disabled = true; b.textContent = "Ukládám…";
+            try {
+                if (await persist(name + " je uložen v rosteru.")) { closePerson(); render(); }
+                else roster = backup;
+            } catch (e) { roster = backup; msg(false, "Uložení se nezdařilo. Zkontroluj připojení."); }
+            b.disabled = false; b.textContent = "Uložit";
+        };
+        $("pbRemove").onclick = async function () {
+            var b = $("pbRemove");
+            if (!removeArmed) { removeArmed = true; b.textContent = "Opravdu odebrat?"; return; }
+            var backup = clone(roster), name = editSlot.r.name;
+            removeRow(editSlot.r);
+            b.disabled = true;
+            try {
+                if (await persist(name + " byl odebrán z rosteru.")) { closePerson(); render(); }
+                else roster = backup;
+            } catch (e) { roster = backup; msg(false, "Uložení se nezdařilo. Zkontroluj připojení."); }
+            b.disabled = false;
         };
 
         $("btnSave").onclick = async function () {
