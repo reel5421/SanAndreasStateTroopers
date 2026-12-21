@@ -524,7 +524,7 @@ async function handleRoster(request, env) {
         if (who.c !== 1) return json(403, origin, { error: 'forbidden' });
         let body = {};
         try { body = JSON.parse(await request.text() || '{}'); } catch (_) { }
-        try { return json(200, origin, await applyRosterToDiscord(env, Math.max(0, parseInt(body.offset, 10) || 0))); }
+        try { return json(200, origin, await applyRosterToDiscord(env, Math.max(0, parseInt(body.offset, 10) || 0), who)); }
         catch (e) { return json(502, origin, { error: 'discord_failed', detail: String(e.message || e).slice(0, 80) }); }
     }
     if (request.method === 'GET') {
@@ -565,7 +565,7 @@ function rosterNick(r) {
     if (name.length + extra > 32) name = name.slice(0, Math.max(1, 32 - extra - 1)).trim() + '.';
     return [cs, name, bd].filter(Boolean).join(' / ').slice(0, 32);
 }
-async function applyRosterToDiscord(env, offset) {
+async function applyRosterToDiscord(env, offset, who) {
     if (!(await resolveGuild(env))) throw new Error('no_guild');
     const stored = await env.ROSTER.get('roster', 'json');
     const rows = [];
@@ -593,10 +593,28 @@ async function applyRosterToDiscord(env, offset) {
     }
     // Kdo má roli LSSD, ale v rosteru není, dostane přezdívku "Neznámý příslušník"
     const findM = (row) => { const d = String(row.discord || '').trim().replace(/^@/, '').toLowerCase(); return members.get('id:' + d) || members.get('u:' + d); };
+    // Kdo z rosteru na Discordu není, toho bot z rosteru odebere (jen v prvním kroku, s zálohou roster:prev)
+    const removed = [];
+    if (!offset && members.size > 20 && stored && stored.data) {
+        for (const sec of stored.data.sections || []) {
+            const keep = [];
+            for (const r of sec.rows || []) {
+                if (r && (r.discord || r.name) && !findM(r)) removed.push(r.name || r.discord); else keep.push(r);
+            }
+            sec.rows = keep;
+        }
+        if (removed.length) {
+            const prev = await env.ROSTER.get('roster');
+            if (prev) await env.ROSTER.put('roster:prev', prev);
+            const meta = { by: who ? `${String(who.u).slice(0, 60)} (${String(who.r).slice(0, 40)})` : 'bot', at: new Date().toISOString() };
+            await env.ROSTER.put('roster', JSON.stringify({ data: stored.data, meta }));
+            for (let i = rows.length - 1; i >= 0; i--) if (!findM(rows[i])) rows.splice(i, 1);
+        }
+    }
     const inRoster = new Set(rows.map(findM).filter(Boolean).map(m => m.user.id));
     const extras = [...new Set([...members.values()])].filter(m => !inRoster.has(m.user.id) && m.roles.includes(REQUIRED_ROLE_ID)).sort((a, b) => (a.user.id < b.user.id ? -1 : 1));
     const jobs = rows.map(r => ({ row: r })).concat(extras.map(m => ({ m })));
-    const out = { total: jobs.length, next: null, changed: [], unchanged: 0, notFound: [], failed: [], noRole: [], unknown: 0 };
+    const out = { total: jobs.length, next: null, removed, changed: [], unchanged: 0, notFound: [], failed: [], noRole: [], unknown: 0 };
     const end = Math.min(jobs.length, offset + APPLY_BATCH);
     for (let i = offset; i < end; i++) {
         const job = jobs[i];
