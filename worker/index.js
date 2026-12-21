@@ -556,6 +556,7 @@ async function handleRoster(request, env) {
 // Každý v rosteru dostane roli pro web (REQUIRED_ROLE_ID) a roli své hodnosti, ostatní hodnostní role ztratí.
 // Přezdívka: "C-5 / Michael Denver / 8005". Zpracovává se po dávkách kvůli limitům Cloudflare a Discordu.
 const APPLY_BATCH = 15;
+const UNKNOWN_NICK = 'Neznámý příslušník';
 function rosterNick(r) {
     const cs = String(r.callsign || '').trim(), bd = String(r.badge || '').trim();
     let name = String(r.name || '').replace(/\s+/g, ' ').trim();
@@ -589,13 +590,26 @@ async function applyRosterToDiscord(env, offset) {
         if (page.length < 1000) break;
         after = page[page.length - 1].user.id;
     }
-    const out = { total: rows.length, next: null, changed: [], unchanged: 0, notFound: [], failed: [], noRole: [] };
-    const end = Math.min(rows.length, offset + APPLY_BATCH);
+    // Kdo má roli LSSD, ale v rosteru není, dostane přezdívku "Neznámý příslušník"
+    const findM = (row) => { const d = String(row.discord || '').trim().replace(/^@/, '').toLowerCase(); return members.get('id:' + d) || members.get('u:' + d); };
+    const inRoster = new Set(rows.map(findM).filter(Boolean).map(m => m.user.id));
+    const extras = [...new Set([...members.values()])].filter(m => !inRoster.has(m.user.id) && m.roles.includes(REQUIRED_ROLE_ID)).sort((a, b) => (a.user.id < b.user.id ? -1 : 1));
+    const jobs = rows.map(r => ({ row: r })).concat(extras.map(m => ({ m })));
+    const out = { total: jobs.length, next: null, changed: [], unchanged: 0, notFound: [], failed: [], noRole: [], unknown: 0 };
+    const end = Math.min(jobs.length, offset + APPLY_BATCH);
     for (let i = offset; i < end; i++) {
-        const row = rows[i];
+        const job = jobs[i];
+        if (job.m) {
+            const m = job.m, label = m.nick || m.user.global_name || m.user.username;
+            if (m.nick === UNKNOWN_NICK) { out.unchanged++; continue; }
+            const res = await fetch(`https://discord.com/api/guilds/${GUILD_ID}/members/${m.user.id}`, { method: 'PATCH', headers: { ...botHeaders(env), 'X-Audit-Log-Reason': 'LSSD roster' }, body: JSON.stringify({ nick: UNKNOWN_NICK }) });
+            if (res.status === 429) { const j = await res.json().catch(() => ({})); out.next = i; out.retryAfter = Math.min(30, Math.ceil(Number(j.retry_after) || 5)); return out; }
+            if (res.ok) { out.changed.push(label); out.unknown++; } else out.failed.push(label + ' (přezdívka)');
+            continue;
+        }
+        const row = job.row;
         const label = row.name || row.discord;
-        const d = String(row.discord || '').trim().replace(/^@/, '').toLowerCase();
-        const m = members.get('id:' + d) || members.get('u:' + d);
+        const m = findM(row);
         if (!m) { out.notFound.push(label); continue; }
         const key = rankKey(row.rank);
         const want = new Set(m.roles.filter(id => !rankIds.has(id)));
@@ -621,7 +635,7 @@ async function applyRosterToDiscord(env, offset) {
         }
         if (res.ok) out.changed.push(label); else out.failed.push(label + (res.status === 403 ? ' (bot nemá oprávnění)' : ' (' + res.status + ')'));
     }
-    if (end < rows.length) out.next = end;
+    if (end < jobs.length) out.next = end;
     return out;
 }
 
