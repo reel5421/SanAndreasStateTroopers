@@ -73,7 +73,8 @@ const FORMS = {
     traffic:   { secret: 'WEBHOOK_TRAFFIC',   username: 'LSSD Traffic Records',  auth: true },
     complaint: { secret: 'WEBHOOK_COMPLAINT', username: 'LSSD Internal Affairs', auth: false },
     // náborová přihláška: stačí přihlášení přes Discord (uchazeč ještě není příslušník), 1 přihláška za 24 h
-    recruit:   { secret: 'WEBHOOK_RECRUIT',   username: 'LSSD Recruitment',      auth: 'login', cooldown: 24 * 3600 },
+    // Nábor posílá přímo bot do kanálu (webhook není potřeba). Secret WEBHOOK_RECRUIT má přednost, pokud je nastavený.
+    recruit:   { secret: 'WEBHOOK_RECRUIT',   username: 'LSSD Recruitment',      auth: 'login', cooldown: 24 * 3600, channel: '1583987973601493113' },
 };
 
 // Hodnosti Captain a výš smí posílat oznámení a soukromé zprávy
@@ -280,7 +281,7 @@ async function handleSubmit(request, url, env) {
 
     const form = FORMS[m[1]];
     const target = env[form.secret];
-    if (!target) return reply(500, origin, 'Not configured');
+    if (!target && !(form.channel && env.BOT_TOKEN)) return reply(500, origin, 'Not configured');
 
     // Přihlášený příslušník (jen u interních formulářů)
     let who = null;
@@ -329,7 +330,8 @@ async function handleSubmit(request, url, env) {
 
     let res;
     try {
-        res = await fetch(target, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        if (target) res = await fetch(target, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        else res = await fetch(`https://discord.com/api/channels/${form.channel}/messages`, { method: 'POST', headers: botHeaders(env), body: JSON.stringify({ allowed_mentions: { parse: [] }, embeds: [embed] }) });
     } catch (_) { return reply(502, origin, 'Upstream error'); }
     if (res.ok && form.cooldown && who && env.ROSTER) await env.ROSTER.put(`cooldown:${m[1]}:${who.id}`, '1', { expirationTtl: form.cooldown });
     return res.ok ? reply(204, origin) : reply(502, origin, 'Upstream error');
