@@ -279,7 +279,7 @@ tr:hover {
         var INSIG = {
             "sheriff": "ins-commissioner", "undersheriff": "ins-deputy", "assistant sheriff": "ins-assistant", "division chief": "ins-colonel",
             "area commander": "ins-ltcol", "captain": "ins-captain", "lieutenant": "ins-lieutenant", "sergeant": "ins-sgt",
-            "deputy sheriff master fto": "ins-senior", "deputy sheriff bonus ii": "ins-t3", "deputy sheriff bonus i": "ins-t2"
+            "deputy sheriff master fto": "ins-senior", "deputy sheriff bonus ii": "ins-t3", "deputy sheriff bonus i": "ins-t3"
         };
 
         var roster = null, saved = null, canEdit = false, editing = false;
@@ -309,7 +309,7 @@ tr:hover {
             if (/^sgt/.test(k)) return "ins-sgt";
             if (/master|fto/.test(k)) return "ins-senior";
             if (/bonus ii/.test(k)) return "ins-t3";
-            if (/bonus/.test(k)) return "ins-t2";
+            if (/bonus/.test(k)) return "ins-t3";
             return "";
         }
         function rankCell(rank) {
