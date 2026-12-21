@@ -519,6 +519,14 @@ async function handleRoster(request, env) {
         try { return json(200, origin, await discordRoster(env)); }
         catch (_) { return json(502, origin, { error: 'discord_failed' }); }
     }
+    // POST /roster?apply=1 — bot nastaví na Discordu role a přezdívky podle uloženého rosteru (Captain a výš, po dávkách)
+    if (request.method === 'POST' && new URL(request.url).searchParams.get('apply') === '1') {
+        if (who.c !== 1) return json(403, origin, { error: 'forbidden' });
+        let body = {};
+        try { body = JSON.parse(await request.text() || '{}'); } catch (_) { }
+        try { return json(200, origin, await applyRosterToDiscord(env, Math.max(0, parseInt(body.offset, 10) || 0))); }
+        catch (e) { return json(502, origin, { error: 'discord_failed', detail: String(e.message || e).slice(0, 80) }); }
+    }
     if (request.method === 'GET') {
         const stored = await env.ROSTER.get('roster', 'json');
         return json(200, origin, { roster: stored ? stored.data : null, meta: stored ? stored.meta : null, canEdit: who.c === 1 });
@@ -542,6 +550,79 @@ async function handleRoster(request, env) {
     const meta = { by: `${String(who.u).slice(0, 60)} (${String(who.r).slice(0, 40)})`, at: new Date().toISOString() };
     await env.ROSTER.put('roster', JSON.stringify({ data, meta }));
     return json(200, origin, { ok: true, meta });
+}
+
+/* ---------- Bot: role a přezdívky na Discordu podle rosteru ---------- */
+// Každý v rosteru dostane roli pro web (REQUIRED_ROLE_ID) a roli své hodnosti, ostatní hodnostní role ztratí.
+// Přezdívka: "C-5 / Michael Denver / 8005". Zpracovává se po dávkách kvůli limitům Cloudflare a Discordu.
+const APPLY_BATCH = 15;
+function rosterNick(r) {
+    const cs = String(r.callsign || '').trim(), bd = String(r.badge || '').trim();
+    let name = String(r.name || '').replace(/\s+/g, ' ').trim();
+    const extra = (cs ? cs.length + 3 : 0) + (bd ? bd.length + 3 : 0);
+    if (name.length + extra > 32) name = name.slice(0, Math.max(1, 32 - extra - 1)).trim() + '.';
+    return [cs, name, bd].filter(Boolean).join(' / ').slice(0, 32);
+}
+async function applyRosterToDiscord(env, offset) {
+    if (!(await resolveGuild(env))) throw new Error('no_guild');
+    const stored = await env.ROSTER.get('roster', 'json');
+    const rows = [];
+    for (const sec of (stored && stored.data && stored.data.sections) || []) for (const r of sec.rows || []) if (r && (r.discord || r.name)) rows.push(r);
+    const rr = await fetch(`https://discord.com/api/guilds/${GUILD_ID}/roles`, { headers: botHeaders(env) });
+    if (!rr.ok) throw new Error('roles ' + rr.status);
+    const roles = await rr.json();
+    const rankRoles = roles.filter(r => r.id !== REQUIRED_ROLE_ID && !r.managed && rankKey(r.name) && !IGNORE_RE.test(r.name)).sort((a, b) => b.position - a.position);
+    const rankIds = new Set(rankRoles.map(r => r.id));
+    const byKey = {};
+    for (const r of rankRoles) { const k = rankKey(r.name); if (!byKey[k]) byKey[k] = r.id; }
+    const members = new Map();
+    let after = '0';
+    for (let i = 0; i < 5; i++) {
+        const r = await fetch(`https://discord.com/api/guilds/${GUILD_ID}/members?limit=1000&after=${after}`, { headers: botHeaders(env) });
+        if (!r.ok) throw new Error('members ' + r.status);
+        const page = await r.json();
+        for (const m of page) {
+            if (!m.user || m.user.bot) continue;
+            members.set('id:' + m.user.id, m);
+            members.set('u:' + m.user.username.toLowerCase(), m);
+        }
+        if (page.length < 1000) break;
+        after = page[page.length - 1].user.id;
+    }
+    const out = { total: rows.length, next: null, changed: [], unchanged: 0, notFound: [], failed: [], noRole: [] };
+    const end = Math.min(rows.length, offset + APPLY_BATCH);
+    for (let i = offset; i < end; i++) {
+        const row = rows[i];
+        const label = row.name || row.discord;
+        const d = String(row.discord || '').trim().replace(/^@/, '').toLowerCase();
+        const m = members.get('id:' + d) || members.get('u:' + d);
+        if (!m) { out.notFound.push(label); continue; }
+        const key = rankKey(row.rank);
+        const want = new Set(m.roles.filter(id => !rankIds.has(id)));
+        want.add(REQUIRED_ROLE_ID);
+        if (key) { if (byKey[key]) want.add(byKey[key]); else if (!out.noRole.includes(row.rank)) out.noRole.push(row.rank); }
+        const nick = rosterNick(row);
+        const sameRoles = want.size === m.roles.length && m.roles.every(id => want.has(id));
+        const sameNick = !nick || (m.nick || '') === nick;
+        if (sameRoles && sameNick) { out.unchanged++; continue; }
+        const patch = {};
+        if (!sameRoles) patch.roles = [...want];
+        if (!sameNick) patch.nick = nick;
+        let res = await fetch(`https://discord.com/api/guilds/${GUILD_ID}/members/${m.user.id}`, { method: 'PATCH', headers: { ...botHeaders(env), 'X-Audit-Log-Reason': 'LSSD roster' }, body: JSON.stringify(patch) });
+        if (res.status === 429) {
+            const j = await res.json().catch(() => ({}));
+            out.next = i; out.retryAfter = Math.min(30, Math.ceil(Number(j.retry_after) || 5));
+            return out;
+        }
+        // Majiteli serveru ani lidem s vyšší rolí než bot nejde změnit přezdívka: zkusit aspoň role
+        if (res.status === 403 && patch.nick && patch.roles) {
+            res = await fetch(`https://discord.com/api/guilds/${GUILD_ID}/members/${m.user.id}`, { method: 'PATCH', headers: botHeaders(env), body: JSON.stringify({ roles: patch.roles }) });
+            if (res.ok) { out.changed.push(label); out.failed.push(label + ' (přezdívka)'); continue; }
+        }
+        if (res.ok) out.changed.push(label); else out.failed.push(label + (res.status === 403 ? ' (bot nemá oprávnění)' : ' (' + res.status + ')'));
+    }
+    if (end < rows.length) out.next = end;
+    return out;
 }
 
 /* ---------- Přehled vedení a kontaktů z rosteru (Sheriff až Captain, s ?contacts=1 i Lieutenant a Sergeant) ---------- */
