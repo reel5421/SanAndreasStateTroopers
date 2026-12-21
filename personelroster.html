@@ -283,8 +283,8 @@ tr:hover {
         ];
         // Insignie hodností LSSD (Deputy Sheriff a Trainee nosí jen hvězdu, bez insignie)
         var INSIG = {
-            "sheriff": "lasd-star4", "undersheriff": "lasd-star3", "assistant sheriff": "lasd-star2", "division chief": "lasd-star1",
-            "area commander": "lasd-oak", "captain": "ins-captain", "lieutenant": "ins-lieutenant", "sergeant": "ins-sgt",
+            "sheriff": "ins-commissioner", "undersheriff": "lasd-star4", "assistant sheriff": "lasd-star3", "division chief": "lasd-star2",
+            "area commander": "lasd-star1", "captain": "ins-captain", "lieutenant": "ins-lieutenant", "sergeant": "ins-sgt",
             "deputy sheriff master fto": "ins-senior", "deputy sheriff bonus ii": "ins-t3", "deputy sheriff bonus i": "ins-t3"
         };
 
@@ -306,10 +306,10 @@ tr:hover {
         function insigFor(k) {
             k = k.replace(/^lssd /, "").replace(/ 2$/, " ii").replace(/ 1$/, " i");
             if (INSIG[k]) return INSIG[k];
-            if (/under ?sheriff/.test(k)) return "lasd-star3";
-            if (/^(ass|asst)\.? sheriff/.test(k)) return "lasd-star2";
-            if (/chief/.test(k)) return "lasd-star1";
-            if (/commander/.test(k)) return "lasd-oak";
+            if (/under ?sheriff/.test(k)) return "lasd-star4";
+            if (/^(ass|asst)\.? sheriff/.test(k)) return "lasd-star3";
+            if (/chief/.test(k)) return "lasd-star2";
+            if (/commander/.test(k)) return "lasd-star1";
             if (/^(cpt|capt)/.test(k)) return "ins-captain";
             if (/^(ltn|lt)\b/.test(k)) return "ins-lieutenant";
             if (/^sgt/.test(k)) return "ins-sgt";
@@ -327,6 +327,7 @@ tr:hover {
                 svg.setAttribute("class", "insig " + (/^deputy sheriff/.test(key) ? "steel" : "gold"));
                 var m = /^lasd-star(\d)$/.exec(id);
                 if (m) { svg.setAttribute("width", String(m[1] * 14)); svg.setAttribute("height", "14"); }
+                else if (id === "ins-commissioner") { svg.setAttribute("width", "32"); svg.setAttribute("height", "32"); }
                 else { svg.setAttribute("width", "24"); svg.setAttribute("height", "24"); }
                 var use = document.createElementNS("http://www.w3.org/2000/svg", "use");
                 use.setAttribute("href", "#" + id); svg.appendChild(use); box.appendChild(svg);
