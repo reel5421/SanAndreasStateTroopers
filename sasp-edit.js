@@ -7,7 +7,7 @@
     var name = (location.pathname.split("/").pop() || "index.html").replace(/\.html$/, "") || "index";
     if (PAGES.indexOf(name) < 0 || !window.SASP_API || !window.SASP) return;
     var KEY = "page-" + name;
-    var REBUILT_SINCE = "2026-12-19T21:00:00.000Z", REBUILT = ["index", "o-nas", "historie"];
+    var REBUILT_SINCE = "2026-12-23T11:00:00.000Z", REBUILT = ["index", "o-nas", "historie", "stanice"];
     function rebrand(h) {
         return String(h).replace(/San Andreas State Troopers/g, "Los Santos Police Department")
             .replace(/SAN ANDREAS STATE TROOPERS/g, "LOS SANTOS POLICE DEPARTMENT")
