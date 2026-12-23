@@ -211,7 +211,7 @@ tr:hover {
             </div>
             <div class="right" id="editTools" style="display: none">
                 <button class="rbtn" id="btnEdit">Upravit tabulku</button>
-                <button class="rbtn ghost" id="btnApply" title="Bot nastaví na Discordu role hodností, roli pro web a přezdívky „John-3 / Jméno / 7007“ podle uloženého rosteru">Nastavit role a přezdívky na Discordu</button>
+                <button class="rbtn ghost" id="btnApply" title="Bot nastaví na Discordu role hodností, roli pro web a přezdívky „John-3 / Jméno / 7011“ podle uloženého rosteru">Nastavit role a přezdívky na Discordu</button>
                 <button class="rbtn ghost" id="btnCerts" style="display: none">Certifikace…</button>
                 <button class="rbtn ghost" id="btnImport" style="display: none">Vložit z tabulky…</button>
                 <button class="rbtn danger" id="btnCancel" style="display: none">Zrušit</button>
@@ -313,23 +313,23 @@ tr:hover {
             "police officer iii+i": "officer3-1", "police officer iii": "officer3"
         };
         // Pevné pozice podle tabulky LSPD Sheets | Storm RP (Departments Database). Odznak lichý = směna A, sudý = směna B.
-        // calls: předpona volacího znaku a první číslo, badge: první číslo odznaku (vedení místo čísla nosí hvězdy)
+        // calls: předpona volacího znaku a první číslo, badge: první číslo odznaku
         var GROUPS = [
             { name: "High Command Staff", cls: "g-exec", ranks: [
-                { rank: "Chief of Police", call: "Staff", from: 1, n: 1, shift: "Headquarters", role: "Community Relations Administrator" },
-                { rank: "Assistant Chief of Police", call: "Staff", from: 2, n: 1, shift: "Headquarters", role: "Media Relations Administrator" },
-                { rank: "Deputy Chief of Police", call: "Staff", from: 3, n: 1, shift: "Headquarters", role: "Director of Professional Standards Bureau" },
-                { rank: "Commander", call: "Charles", from: 1, n: 1, shift: "Headquarters", role: "Division Watch Commander" }] },
+                { rank: "Chief of Police", call: "Staff", from: 1, n: 1, badge: 7001, shift: "Headquarters", role: "Community Relations Administrator" },
+                { rank: "Assistant Chief of Police", call: "Staff", from: 2, n: 1, badge: 7002, shift: "Headquarters", role: "Media Relations Administrator" },
+                { rank: "Deputy Chief of Police", call: "Staff", from: 3, n: 1, badge: 7003, shift: "Headquarters", role: "Director of Professional Standards Bureau" },
+                { rank: "Commander", call: "Charles", from: 1, n: 1, badge: 7004, shift: "Headquarters", role: "Division Watch Commander" }] },
             { name: "Command Staff – Captain – Lieutenant", cls: "g-cmd", ranks: [
-                { rank: "Captain", call: "Nora", from: 1, n: 2, badge: 7001, sup: "Commander", role: "Shift Commander", ab: true },
-                { rank: "Lieutenant I", call: "William", from: 1, n: 2, badge: 7003, sup: "Captain", role: "Acting Watch Commander", ab: true }] },
+                { rank: "Captain", call: "Nora", from: 1, n: 2, badge: 7005, sup: "Commander", role: "Shift Commander", ab: true },
+                { rank: "Lieutenant I", call: "William", from: 1, n: 2, badge: 7007, sup: "Captain", role: "Acting Watch Commander", ab: true }] },
             { name: "Supervisor Staff – Sergeant I – Sergeant II", cls: "g-sup", ranks: [
-                { rank: "Sergeant II", call: "John", from: 1, n: 2, badge: 7005, sup: "Lieutenant I", role: "Shift Supervisor", ab: true },
-                { rank: "Sergeant I", call: "John", from: 3, n: 6, badge: 7007, sup: "Sergeant II", role: "Supervisor", ab: true }] },
-            { name: "Patrol Staff – Police Officer III+I", cls: "g-field", ranks: [{ rank: "Police Officer III+I", call: "Lincoln", from: 1, n: 10, badge: 7013, sup: "Sergeant I", role: "Patrol Duty" }] },
-            { name: "Patrol Staff – Police Officer III", cls: "g-field", ranks: [{ rank: "Police Officer III", call: "Lincoln", from: 11, n: 20, badge: 7023, sup: "Sergeant I", role: "Patrol Duty" }] },
-            { name: "Patrol Staff – Police Officer II", cls: "g-field", ranks: [{ rank: "Police Officer II", call: "Lincoln", from: 31, n: 20, badge: 7043, sup: "Sergeant I", role: "Patrol Duty" }] },
-            { name: "Patrol Staff – Police Officer I", cls: "g-field", ranks: [{ rank: "Police Officer I", call: "Lincoln", from: 51, n: 26, badge: 7063, sup: "Sergeant I", role: "Patrol Duty" }] },
+                { rank: "Sergeant II", call: "John", from: 1, n: 2, badge: 7009, sup: "Lieutenant I", role: "Shift Supervisor", ab: true },
+                { rank: "Sergeant I", call: "John", from: 3, n: 6, badge: 7011, sup: "Sergeant II", role: "Supervisor", ab: true }] },
+            { name: "Patrol Staff – Police Officer III+I", cls: "g-field", ranks: [{ rank: "Police Officer III+I", call: "Lincoln", from: 1, n: 10, badge: 7017, sup: "Sergeant I", role: "Patrol Duty" }] },
+            { name: "Patrol Staff – Police Officer III", cls: "g-field", ranks: [{ rank: "Police Officer III", call: "Lincoln", from: 11, n: 20, badge: 7027, sup: "Sergeant I", role: "Patrol Duty" }] },
+            { name: "Patrol Staff – Police Officer II", cls: "g-field", ranks: [{ rank: "Police Officer II", call: "Lincoln", from: 31, n: 20, badge: 7047, sup: "Sergeant I", role: "Patrol Duty" }] },
+            { name: "Patrol Staff – Police Officer I", cls: "g-field", ranks: [{ rank: "Police Officer I", call: "Lincoln", from: 51, n: 26, badge: 7067, sup: "Sergeant I", role: "Patrol Duty" }] },
             // Cadet v tabulce pevná místa nemá, skupina se ukáže, až v ní někdo bude
             { name: "Cadets", cls: "g-train", ranks: [{ rank: "Cadet", n: 0, sup: "Police Officer III+I", role: "Academy" }] }
         ];
@@ -413,7 +413,7 @@ tr:hover {
                         if (canEdit) { row.title = r ? "Upravit příslušníka" : "Zapsat příslušníka na " + sl.callsign; row.onclick = function () { openPerson(sl); }; }
                         var add = function (cls, text) { row.appendChild(el("td", { cls: cls, text: text })); };
                         row.appendChild(el("td", { cls: "sh" }, [sl.shift ? el("span", { cls: "shift-tag " + (/A$/.test(sl.shift) ? "a" : /B$/.test(sl.shift) ? "b" : "hq"), text: sl.shift }) : null]));
-                        if (sl.badge || !sl.callsign) add("bd", sl.badge || "—"); else row.appendChild(el("td", { cls: "bd" }, [insigBox(sl.rank)]));
+                        add("bd", sl.badge || "—");
                         add("cs", sl.callsign || (sl.over ? "Bez místa" : "—"));
                         add("nm", r ? (r.name || "—") : (canEdit ? "+ Zapsat příslušníka" : "Volné místo"));
                         add("dc", r ? (r.discord || "") : "");
@@ -562,7 +562,7 @@ tr:hover {
             render(); msg(n > 0, "Přidáno příslušníků: " + n + (skipped ? ", přeskočeno řádků bez jména nebo hodnosti: " + skipped : "") + "." + (n ? " Nezapomeň uložit." : ""));
         };
 
-        // Bot podle uloženého rosteru nastaví na Discordu role (hodnost + role pro web) a přezdívky "John-3 / Jméno / 7007"
+        // Bot podle uloženého rosteru nastaví na Discordu role (hodnost + role pro web) a přezdívky "John-3 / Jméno / 7011"
         $("btnApply").onclick = async function () {
             if (!confirm("Bot podle uloženého rosteru nastaví na Discordu všem v rosteru roli hodnosti a roli pro web a přejmenuje je na „volací znak / jméno / odznak“. Kdo má roli LSPD, ale v rosteru není, dostane přezdívku „Neznámý příslušník“. Kdo je v rosteru, ale na Discordu ho bot nenajde, bude z rosteru odebrán. Pokračovat?")) return;
             var b = $("btnApply"); b.disabled = true;
