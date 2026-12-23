@@ -1,6 +1,6 @@
-/* LSSD — společné pomocné funkce pro oficiální Discord zprávy z formulářů */
+/* LSPD — společné pomocné funkce pro oficiální Discord zprávy z formulářů */
 (function () {
-    var LOGO = "https://raw.githubusercontent.com/reel5421/SanAndreasStateTroopers/main/lssd-logo.png";
+    var LOGO = "https://raw.githubusercontent.com/reel5421/SanAndreasStateTroopers/main/lspd-logo.png";
     var p2 = function (n) { return String(n).padStart(2, '0'); };
 
     window.SASP = {
@@ -34,16 +34,16 @@
         check401: function (res) { if (res && res.status === 401) SASP.logout(); },
 
         logo: LOGO,
-        NAVY: 0xB8963A,   // dřívější modrá, dnes zlatá LSSD
+        NAVY: 0xB8963A,   // dřívější modrá, dnes zlatá LSPD
         GOLD: 0xB8963A,
         GREEN: 0x2F7D52,
         RED: 0xB42318,
 
-        // Číslo záznamu, např. LSSD-BK-20261203-4821
+        // Číslo záznamu, např. LSPD-BK-20261203-4821
         docNo: function (code) {
             var d = new Date();
             var rnd = Math.floor(Math.random() * 9000) + 1000;
-            return "LSSD-" + code + "-" + d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + "-" + rnd;
+            return "LSPD-" + code + "-" + d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + "-" + rnd;
         },
 
         // Ořez textu na limit Discordu (pole max. 1024 znaků) a náhrada prázdných hodnot
@@ -63,7 +63,7 @@
         // Sestaví oficiální embed (worker ho ještě sjednotí: hlavička s logem, barva, patička)
         embed: function (o) {
             var e = {
-                author: { name: "LOS SANTOS COUNTY SHERIFF'S DEPARTMENT", icon_url: LOGO },
+                author: { name: "LOS SANTOS POLICE DEPARTMENT", icon_url: LOGO },
                 title: o.title,
                 description: "**Formulář**  " + o.form + "\n**Číslo záznamu**  `" + o.no + "`",
                 color: o.color || SASP.GOLD,

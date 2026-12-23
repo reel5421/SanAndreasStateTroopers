@@ -18,7 +18,7 @@
     function deny(msg) {
         var d = document.createElement("div");
         d.className = "sasp-deny";
-        d.textContent = msg || "Interní systém je určen pouze pro členy Los Santos County Sheriff's Department.";
+        d.textContent = msg || "Interní systém je určen pouze pro členy Los Santos Police Department.";
         document.body.appendChild(d);
         setTimeout(function () { d.remove(); }, 6000);
     }

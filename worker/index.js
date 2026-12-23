@@ -1,7 +1,7 @@
 /**
- * LSSD — Cloudflare Worker (sast-auth): přihlášení přes Discord + bezpečné odesílání formulářů.
+ * LSPD — Cloudflare Worker (sast-auth): přihlášení přes Discord + bezpečné odesílání formulářů.
  *
- * 1) Přihlášení (GET /?code=...): ověří člena na Discord serveru a roli LSSD, zjistí hodnost
+ * 1) Přihlášení (GET /?code=...): ověří člena na Discord serveru a roli LSPD, zjistí hodnost
  *    a vrátí na web PODEPSANOU propustku (token) platnou 12 hodin.
  * 2) Formuláře (POST /submit/<patrol|booking|traffic|complaint>): drží webhooky v tajných
  *    proměnných. Patrol, booking a traffic vyžadují platnou propustku; stížnost je veřejná.
@@ -30,13 +30,37 @@ async function resolveGuild(env) {
     return GUILD_ID;
 }
 const WORKER_URL = "https://sast-auth.ajvyk1976.workers.dev";
-const SITE_URL = "https://lssd.site";   // adresa webu LSSD
-// LSSD hvězda pro Discord (avatar webhooku, ikony a náhled ve zprávách). Nový název souboru,
+const SITE_URL = "https://lspd.page.gd";   // adresa webu LSPD
+// Další adresy, na které se smí po přihlášení vrátit propustka (login.html pošle svou adresu ve "state").
+const LOGIN_SITES = [SITE_URL, "https://lssd.site"];
+// LSPD odznak pro Discord (avatar webhooku, ikony a náhled ve zprávách). Nový název souboru,
 // aby Discord nepoužil starou uloženou kopii loga.
-const LOGO_URL = "https://raw.githubusercontent.com/reel5421/SanAndreasStateTroopers/main/lssd-logo.png";
-const newLogo = (u) => /\/logo\.png(\?.*)?$/.test(u) ? LOGO_URL : u;   // staré odkazy na logo -> LSSD hvězda
+const LOGO_URL = "https://raw.githubusercontent.com/reel5421/SanAndreasStateTroopers/main/lspd-logo.png";
+/* Přejmenování LSSD -> LSPD v dříve uložených datech (roster, obsah stránek, novinky, divize). Provádí se při čtení,
+   uložená data se tím nemění; po dalším uložení na webu už obsahují nové názvy. */
+const RENAMES = [
+    [/Los Santos County Sheriff(?:'|’|&#39;)s Department/g, 'Los Santos Police Department'], [/LOS SANTOS COUNTY SHERIFF(?:'|’|&#39;)S DEPARTMENT/g, 'LOS SANTOS POLICE DEPARTMENT'],
+    [/Hvězda Los Santos County Sheriff/g, 'Znak Los Santos Police Department'], [/Sheriff, Los Santos County/g, 'Chief of Police, Los Santos Police Department'],
+    [/\bLSSD\b/g, 'LSPD'], [/@lssd\.gov/g, '@lspd.gov'], [/logo\.png\?v=[23]/g, 'logo.png?v=4'],
+    [/\bUnder ?[Ss]heriff\b/g, 'Assistant Chief'], [/\bAssistant Sheriff\b/g, 'Deputy Chief'], [/\bDeputy Sheriff\b/g, 'Police Officer'], [/\bDeputy Trainee\b/g, 'Trainee'],
+    [/\bSheriff\b/g, 'Chief of Police'],
+    [/([Šš])erifsk(?:ý|ého|ému|ým|ém) úřad(u|em)?/g, (_, c, e) => (c === 'Š' ? 'P' : 'p') + ({ u: 'olicejního sboru', em: 'olicejním sborem' }[e] || 'olicejní sbor')],
+    [/okres Los Santos/g, 'město Los Santos'], [/okresu Los Santos/g, 'města Los Santos'], [/okrese Los Santos/g, 'městě Los Santos'],
+    [/Stanice šerifa/g, 'Policejní stanice'], [/stanice šerifa/g, 'policejní stanice'], [/stanici šerifa/g, 'policejní stanici'],
+    [/\bDeputies\b/g, 'Policisté'], [/\bdeputies\b/g, 'policisté'], [/\bdeputyho\b/g, 'policisty'], [/\bdeputy\b(?! sheriff)/g, 'policista'],
+    [/hvězdu šerifa/g, 'policejní odznak'], [/Hvězda šerifa/g, 'Policejní odznak'],
+];
+const RENAMED_AT = '2026-12-24T00:00:00.000Z';   // co se uložilo později, je už LSPD a nepřepisuje se
+const readStored = (st) => (!st ? null : st.meta && st.meta.at >= RENAMED_AT ? st.data : rebrand(st.data));
+const rebrand = (v) => {
+    if (typeof v === 'string') return RENAMES.reduce((t, [a, b]) => t.replace(a, b), v);
+    if (Array.isArray(v)) return v.map(rebrand);
+    if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, rebrand(x)]));
+    return v;
+};
+const newLogo = (u) => /\/logo\.png(\?.*)?$/.test(u) ? LOGO_URL : u;   // staré odkazy na logo -> LSPD odznak
 /* ---------- Jednotný vzhled všech zpráv na Discord ---------- */
-const AGENCY = "LOS SANTOS COUNTY SHERIFF'S DEPARTMENT";
+const AGENCY = "LOS SANTOS POLICE DEPARTMENT";
 const C = { GOLD: 0xB8963A, GREEN: 0x2F7D52, RED: 0xB42318, SLATE: 0x5B6B61 };
 const OLD_COLORS = new Set([0x1E3A8A, 0x0A1F3C, 0xC59B27]);
 // Doplní hlavičku s logem, náhled, patičku a barvu. Volá se na každou zprávu, i na ty z formulářů.
@@ -63,23 +87,23 @@ function tidy(e) {
     });
     return e;
 }
-const docNo = (code) => 'LSSD-' + code + '-' + Math.floor(100000 + Math.random() * 900000);
+const docNo = (code) => 'LSPD-' + code + '-' + Math.floor(100000 + Math.random() * 900000);
 
 const TOKEN_TTL_SECONDS = 12 * 60 * 60;
 
 const FORMS = {
-    patrol:    { secret: 'WEBHOOK_PATROL',    username: 'LSSD Patrol Records',   auth: true },
-    booking:   { secret: 'WEBHOOK_BOOKING',   username: 'LSSD Booking System',   auth: true },
-    traffic:   { secret: 'WEBHOOK_TRAFFIC',   username: 'LSSD Traffic Records',  auth: true },
-    complaint: { secret: 'WEBHOOK_COMPLAINT', username: 'LSSD Internal Affairs', auth: false },
+    patrol:    { secret: 'WEBHOOK_PATROL',    username: 'LSPD Patrol Records',   auth: true },
+    booking:   { secret: 'WEBHOOK_BOOKING',   username: 'LSPD Booking System',   auth: true },
+    traffic:   { secret: 'WEBHOOK_TRAFFIC',   username: 'LSPD Traffic Records',  auth: true },
+    complaint: { secret: 'WEBHOOK_COMPLAINT', username: 'LSPD Internal Affairs', auth: false },
     // náborová přihláška: stačí přihlášení přes Discord (uchazeč ještě není příslušník), 1 přihláška za 24 h
-    recruit:   { secret: 'WEBHOOK_RECRUIT',   username: 'LSSD Recruitment',      auth: 'login', cooldown: 24 * 3600 },
+    recruit:   { secret: 'WEBHOOK_RECRUIT',   username: 'LSPD Recruitment',      auth: 'login', cooldown: 24 * 3600 },
 };
 
 // Hodnosti Captain a výš smí posílat oznámení a soukromé zprávy
-// Velitelské hodnosti (Captain a výš). Role musí mít přesně název hodnosti, např. "Captain" nebo "LSSD | Captain";
-// role jako "Deputy Sheriff" nebo "K-9 Commander" velitelská práva nedávají.
-const isCommandRole = (name) => rankLevel(name) >= RANK_ORDER.indexOf('captain');   // Captain, Area Commander, Division Chief, Assistant Sheriff, Undersheriff, Sheriff
+// Velitelské hodnosti (Captain a výš). Role musí mít přesně název hodnosti, např. "Captain" nebo "LSPD | Captain";
+// role jako "Police Officer" nebo "K-9 Commander" velitelská práva nedávají.
+const isCommandRole = (name) => rankLevel(name) >= RANK_ORDER.indexOf('captain');   // Captain, Area Commander, Division Chief, Deputy Chief, Assistant Chief, Chief of Police
 // Role, které nejsou hodnost (nepočítají se do hodnosti na webu)
 const IGNORE_RE = /^$|on duty|high command|a-team|government officials/i;
 const MAX_DM_RECIPIENTS = 20;   // limit Cloudflare: 50 podpožadavků na jedno volání (1 + 2 na příjemce)
@@ -144,7 +168,9 @@ async function verifyTokenRaw(token, secret) {
 
 /* ---------- přihlášení přes Discord ---------- */
 async function handleLogin(url, env) {
-    const fail = (code) => Response.redirect(`${SITE_URL}/login.html?error=${code}`, 302);
+    const state = url.searchParams.get('state');
+    const site = LOGIN_SITES.includes(state) ? state : SITE_URL;
+    const fail = (code) => Response.redirect(`${site}/login.html?error=${code}`, 302);
     const code = url.searchParams.get('code');
     if (!code) return fail('no_code');
     if (!env.CLIENT_SECRET || !env.SESSION_SECRET) return fail('server_config');
@@ -190,7 +216,7 @@ async function handleLogin(url, env) {
     let rank = 'Civilista';
     let isCommand = false;
     if (isOfficer) {
-        rank = 'Příslušník LSSD';
+        rank = 'Příslušník LSPD';
         try {
             const rolesRes = await fetch(`https://discord.com/api/guilds/${GUILD_ID}/roles`, {
                 headers: { Authorization: `Bot ${env.BOT_TOKEN}` },
@@ -220,7 +246,7 @@ async function handleLogin(url, env) {
         exp: Math.floor(Date.now() / 1000) + TOKEN_TTL_SECONDS,
     }, env.SESSION_SECRET);
 
-    return Response.redirect(`${SITE_URL}/index.html?auth=ok&token=${encodeURIComponent(token)}`, 302);
+    return Response.redirect(`${site}/index.html?auth=ok&token=${encodeURIComponent(token)}`, 302);
 }
 
 /* ---------- formuláře: kontrola a odeslání na webhook ---------- */
@@ -269,7 +295,7 @@ const reply = (status, origin, text) => new Response(text || null, { status, hea
 
 async function handleSubmit(request, url, env) {
     const origin = request.headers.get('Origin') || '';
-    const allowed = (env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
+    const allowed = `${env.ALLOWED_ORIGINS || ''},${LOGIN_SITES.join(',')}`.split(',').map(s => s.trim()).filter(Boolean);
     const originOk = allowed.includes(origin);
 
     if (request.method === 'OPTIONS') return originOk ? reply(204, origin) : reply(403, null);
@@ -352,7 +378,7 @@ function officialEmbed(kind, text, who, env) {
             { name: 'Datum', value: `<t:${now}:f>`, inline: true },
             { name: 'Číslo dokumentu', value: '`' + no + '`', inline: true },
         ],
-    }, dm ? 'Důvěrné  ·  Určeno pouze adresátovi' : 'Oficiální oznámení  ·  Los Santos County Sheriff\'s Department');
+    }, dm ? 'Důvěrné  ·  Určeno pouze adresátovi' : 'Oficiální oznámení  ·  Los Santos Police Department');
 }
 
 async function listOfficers(env) {
@@ -376,7 +402,7 @@ async function listOfficers(env) {
 
 async function handleMessaging(request, url, env) {
     const origin = request.headers.get('Origin') || '';
-    const allowed = (env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
+    const allowed = `${env.ALLOWED_ORIGINS || ''},${LOGIN_SITES.join(',')}`.split(',').map(s => s.trim()).filter(Boolean);
     const originOk = allowed.includes(origin);
     if (request.method === 'OPTIONS') return originOk ? reply(204, origin) : reply(403, null);
     if (!originOk) return reply(403, null, 'Forbidden');
@@ -432,7 +458,7 @@ async function handleMessaging(request, url, env) {
         const results = [];
         for (const id of ids) {
             const person = byId.get(id);
-            if (!person) { results.push({ id, ok: false, error: 'not_member' }); continue; }   // jen členové LSSD
+            if (!person) { results.push({ id, ok: false, error: 'not_member' }); continue; }   // jen členové LSPD
             try {
                 const ch = await fetch('https://discord.com/api/users/@me/channels', { method: 'POST', headers: botHeaders(env), body: JSON.stringify({ recipient_id: id }) });
                 if (!ch.ok) { results.push({ id, name: person.name, ok: false, error: 'dm_channel' }); continue; }
@@ -502,7 +528,7 @@ async function discordRoster(env) {
 
 async function handleRoster(request, env) {
     const origin = request.headers.get('Origin') || '';
-    const allowed = (env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
+    const allowed = `${env.ALLOWED_ORIGINS || ''},${LOGIN_SITES.join(',')}`.split(',').map(s => s.trim()).filter(Boolean);
     const originOk = allowed.includes(origin);
     if (request.method === 'OPTIONS') return originOk ? reply(204, origin) : reply(403, null);
     if (!originOk) return reply(403, null, 'Forbidden');
@@ -529,7 +555,7 @@ async function handleRoster(request, env) {
     }
     if (request.method === 'GET') {
         const stored = await env.ROSTER.get('roster', 'json');
-        return json(200, origin, { roster: stored ? stored.data : null, meta: stored ? stored.meta : null, canEdit: who.c === 1 });
+        return json(200, origin, { roster: readStored(stored), meta: stored ? stored.meta : null, canEdit: who.c === 1 });
     }
     if (request.method !== 'POST') return reply(405, origin);
     if (who.c !== 1) return json(403, origin, { error: 'forbidden' });
@@ -591,7 +617,7 @@ async function applyRosterToDiscord(env, offset, who) {
         if (page.length < 1000) break;
         after = page[page.length - 1].user.id;
     }
-    // Kdo má roli LSSD, ale v rosteru není, dostane přezdívku "Neznámý příslušník"
+    // Kdo má roli LSPD, ale v rosteru není, dostane přezdívku "Neznámý příslušník"
     const findM = (row) => { const d = String(row.discord || '').trim().replace(/^@/, '').toLowerCase(); return members.get('id:' + d) || members.get('u:' + d); };
     // Kdo z rosteru na Discordu není, toho bot z rosteru odebere (jen v prvním kroku, s zálohou roster:prev)
     const removed = [];
@@ -621,7 +647,7 @@ async function applyRosterToDiscord(env, offset, who) {
         if (job.m) {
             const m = job.m, label = m.nick || m.user.global_name || m.user.username;
             if (m.nick === UNKNOWN_NICK) { out.unchanged++; continue; }
-            const res = await fetch(`https://discord.com/api/guilds/${GUILD_ID}/members/${m.user.id}`, { method: 'PATCH', headers: { ...botHeaders(env), 'X-Audit-Log-Reason': 'LSSD roster' }, body: JSON.stringify({ nick: UNKNOWN_NICK }) });
+            const res = await fetch(`https://discord.com/api/guilds/${GUILD_ID}/members/${m.user.id}`, { method: 'PATCH', headers: { ...botHeaders(env), 'X-Audit-Log-Reason': 'LSPD roster' }, body: JSON.stringify({ nick: UNKNOWN_NICK }) });
             if (res.status === 429) { const j = await res.json().catch(() => ({})); out.next = i; out.retryAfter = Math.min(30, Math.ceil(Number(j.retry_after) || 5)); return out; }
             if (res.ok) { out.changed.push(label); out.unknown++; } else out.failed.push(label + ' (přezdívka)');
             continue;
@@ -641,7 +667,7 @@ async function applyRosterToDiscord(env, offset, who) {
         const patch = {};
         if (!sameRoles) patch.roles = [...want];
         if (!sameNick) patch.nick = nick;
-        let res = await fetch(`https://discord.com/api/guilds/${GUILD_ID}/members/${m.user.id}`, { method: 'PATCH', headers: { ...botHeaders(env), 'X-Audit-Log-Reason': 'LSSD roster' }, body: JSON.stringify(patch) });
+        let res = await fetch(`https://discord.com/api/guilds/${GUILD_ID}/members/${m.user.id}`, { method: 'PATCH', headers: { ...botHeaders(env), 'X-Audit-Log-Reason': 'LSPD roster' }, body: JSON.stringify(patch) });
         if (res.status === 429) {
             const j = await res.json().catch(() => ({}));
             out.next = i; out.retryAfter = Math.min(30, Math.ceil(Number(j.retry_after) || 5));
@@ -658,11 +684,11 @@ async function applyRosterToDiscord(env, offset, who) {
     return out;
 }
 
-/* ---------- Přehled vedení a kontaktů z rosteru (Sheriff až Captain, s ?contacts=1 i Lieutenant a Sergeant) ---------- */
+/* ---------- Přehled vedení a kontaktů z rosteru (Chief of Police až Captain, s ?contacts=1 i Lieutenant a Sergeant) ---------- */
 
 async function handleLeaders(request, url, env) {
     const origin = request.headers.get('Origin') || '';
-    const allowed = (env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
+    const allowed = `${env.ALLOWED_ORIGINS || ''},${LOGIN_SITES.join(',')}`.split(',').map(s => s.trim()).filter(Boolean);
     const cors0 = allowed.includes(origin) ? cors(origin) : {};
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors0 });
     if (request.method !== 'GET') return new Response(null, { status: 405, headers: cors0 });
@@ -687,24 +713,28 @@ async function handleLeaders(request, url, env) {
 }
 
 /* ---------- Zabrání a založení divize: dotazník, schválení vedením sboru (Captain a výš), správa divize jejím velitelem ---------- */
-// Hodnosti LSSD od nejnižší po nejvyšší (klíče malými písmeny) a jejich zobrazované názvy
+// Hodnosti od nejnižší po nejvyšší: vnitřní klíče (z doby LSSD, jsou uložené v datech, neměnit) a zobrazované názvy LSPD
 const RANK_ORDER = ['trainee', 'deputy sheriff', 'deputy sheriff bonus i', 'deputy sheriff bonus ii', 'deputy sheriff master fto',
     'sergeant', 'lieutenant', 'captain', 'area commander', 'division chief', 'assistant sheriff', 'undersheriff', 'sheriff'];
-const RANK_NAMES = ['Trainee', 'Deputy Sheriff', 'Deputy Sheriff Bonus I', 'Deputy Sheriff Bonus II', 'Deputy Sheriff Master FTO',
-    'Sergeant', 'Lieutenant', 'Captain', 'Area Commander', 'Division Chief', 'Assistant Sheriff', 'Undersheriff', 'Sheriff'];
+const RANK_NAMES = ['Trainee', 'Police Officer', 'Police Officer Bonus I', 'Police Officer Bonus II', 'Police Officer Master FTO',
+    'Sergeant', 'Lieutenant', 'Captain', 'Area Commander', 'Division Chief', 'Deputy Chief', 'Assistant Chief', 'Chief of Police'];
 const CLAIMABLE = { AMD: 'sergeant', FW: 'deputy sheriff master fto', 'K-9': 'sergeant', ASB: 'captain' };
-// Zkratky a jiné zápisy hodností LSSD (jak bývají v názvech rolí na Discordu)
+// Zkratky a jiné zápisy hodností LSPD (jak bývají v názvech rolí na Discordu)
 const RANK_ALIASES = {
+    'chief of police': 'sheriff', 'police chief': 'sheriff', 'assistant chief': 'undersheriff', 'asst. chief': 'undersheriff', 'ass. chief': 'undersheriff', 'deputy chief': 'assistant sheriff',
+    'police officer': 'deputy sheriff', 'officer': 'deputy sheriff', 'police officer trainee': 'trainee', 'officer trainee': 'trainee',
+    'police officer bonus': 'deputy sheriff bonus i', 'police officer bonus i': 'deputy sheriff bonus i', 'police officer bonus ii': 'deputy sheriff bonus ii',
+    'police officer master fto': 'deputy sheriff master fto', 'officer master fto': 'deputy sheriff master fto',
     'deputy trainee': 'trainee', 'deputy sheriff trainee': 'trainee', 'deputy': 'deputy sheriff', 'deputy sheriff bonus': 'deputy sheriff bonus i',
     'master fto': 'deputy sheriff master fto', 'deputy sheriff master': 'deputy sheriff master fto', 'deputy master fto': 'deputy sheriff master fto',
     'sgt': 'sergeant', 'sgt.': 'sergeant', 'ltn': 'lieutenant', 'lt': 'lieutenant', 'lt.': 'lieutenant', 'cpt': 'captain', 'capt': 'captain', 'capt.': 'captain', 'cpt.': 'captain',
     'div. chief': 'division chief', 'div chief': 'division chief',
     'asst. sheriff': 'assistant sheriff', 'ass. sheriff': 'assistant sheriff', 'asst sheriff': 'assistant sheriff', 'ass sheriff': 'assistant sheriff', 'under sheriff': 'undersheriff',
 };
-// Název role / hodnosti -> klíč z RANK_ORDER ('' když to není hodnost). Snese "LSSD | Captain", "[C-1] Captain", "Bonus 2".
+// Název role / hodnosti -> klíč z RANK_ORDER ('' když to není hodnost). Snese "LSPD | Captain", "[C-1] Captain", "Bonus 2".
 const rankKey = (r) => {
     let k = String(r || '').replace(/\[[^\]]*\]|\([^)]*\)/g, ' ').normalize('NFKD').toLowerCase()
-        .replace(/[^a-z0-9. ]/g, ' ').replace(/\s+/g, ' ').trim().replace(/^lssd /, '')
+        .replace(/[^a-z0-9. ]/g, ' ').replace(/\s+/g, ' ').trim().replace(/^(lssd|lspd) /, '')
         .replace(/ 1$/, ' i').replace(/ 2$/, ' ii').replace(/ 3$/, ' iii');
     if (RANK_ORDER.includes(k)) return k;
     return RANK_ALIASES[k] || '';
@@ -716,7 +746,7 @@ const DEFAULT_CLAIM_QS = ['Proč chceš vést právě tuto divizi?', 'Jaké má�
 const CREATE_QS = ['Proč chceš divizi založit a co sboru přinese?', 'Jaká bude náplň a činnost divize?', 'Kolik členů plánuješ a jak je budeš nabírat?', 'Kolik času týdně můžeš divizi věnovat?'];
 async function gate(request, env) {
     const origin = request.headers.get('Origin') || '';
-    const allowed = (env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
+    const allowed = `${env.ALLOWED_ORIGINS || ''},${LOGIN_SITES.join(',')}`.split(',').map(s => s.trim()).filter(Boolean);
     const originOk = allowed.includes(origin);
     if (request.method === 'OPTIONS') return { res: originOk ? reply(204, origin) : reply(403, null) };
     if (!originOk) return { res: reply(403, null, 'Forbidden') };
@@ -776,7 +806,7 @@ async function notifyRequest(env, rq) {
     const link = `${SITE_URL}/internaldivision.html`;
     const embed = claimEmbed(env, rq);
     embed.description += `\n[Schválit](${link}#schvalit-${rq.rid})  ·  [Zamítnout](${link}#zamitnout-${rq.rid})`;
-    const payload = { username: 'LSSD Divize', allowed_mentions: { parse: [] }, embeds: [embed] };
+    const payload = { username: 'LSPD Divize', allowed_mentions: { parse: [] }, embeds: [embed] };
     payload.avatar_url = LOGO_URL;
     return postHook(env.WEBHOOK_CLAIMS, payload);
 }
@@ -790,7 +820,7 @@ async function notifyDecision(env, rq, editMessage) {
         fields: rq.note ? [{ name: 'Poznámka vedení', value: rq.note.slice(0, 1024) }] : [],
         timestamp: rq.decidedAt,
     }, `Divize  ·  Rozhodl: ${rq.decidedBy}`);
-    const payload = { username: 'LSSD Divize', allowed_mentions: { parse: [] }, embeds: [embed] };
+    const payload = { username: 'LSPD Divize', allowed_mentions: { parse: [] }, embeds: [embed] };
     payload.avatar_url = LOGO_URL;
     if (rq.msg) {
         if (editMessage) { try { await fetch(`https://discord.com/api/channels/${rq.msg.ch}/messages/${rq.msg.id}`, { method: 'PATCH', headers: botHeaders(env), body: JSON.stringify({ embeds: [claimEmbed(env, rq)], components: [] }) }); } catch (_) { } }
@@ -975,7 +1005,7 @@ function cleanContent(key, d) {
 
 async function handleContent(request, url, env) {
     const origin = request.headers.get('Origin') || '';
-    const allowed = (env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
+    const allowed = `${env.ALLOWED_ORIGINS || ''},${LOGIN_SITES.join(',')}`.split(',').map(s => s.trim()).filter(Boolean);
     const originOk = allowed.includes(origin);
     const m = url.pathname.match(/^\/content\/([a-z-]+)$/);
     const key = m && Object.prototype.hasOwnProperty.call(CONTENT, m[1]) ? m[1] : null;
@@ -990,7 +1020,7 @@ async function handleContent(request, url, env) {
     if (request.method === 'GET') {
         if (!CONTENT[key].public && !who) return json(401, origin, { error: 'unauthorized' });
         const stored = await env.ROSTER.get('content:' + key, 'json');
-        return json(200, origin, { data: stored ? stored.data : null, meta: stored ? stored.meta : null, canEdit: !!(who && who.a === 1 && who.c === 1) });
+        return json(200, origin, { data: readStored(stored), meta: stored ? stored.meta : null, canEdit: !!(who && who.a === 1 && who.c === 1) });
     }
     if (request.method !== 'POST') return reply(405, origin);
     if (!who) return json(401, origin, { error: 'unauthorized' });
@@ -1015,7 +1045,7 @@ async function handleContent(request, url, env) {
 /* Obrázky vozidel: POST /img (Captain a výš, data:image/jpeg|png|webp;base64), GET /img/<id> veřejně */
 async function handleImage(request, url, env) {
     const origin = request.headers.get('Origin') || '';
-    const allowed = (env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
+    const allowed = `${env.ALLOWED_ORIGINS || ''},${LOGIN_SITES.join(',')}`.split(',').map(s => s.trim()).filter(Boolean);
     const originOk = allowed.includes(origin);
     if (request.method === 'GET') {
         const id = url.pathname.split('/')[2] || '';
@@ -1132,7 +1162,7 @@ async function handleRecruit(request, url, env) {
             const link = `${SITE_URL}/internaldivision.html`;
             const embed = appEmbed(env, app);
             embed.description = `${embed.description}\n[Přijmout](${link}#prijmout-${app.aid})  ·  [Zamítnout](${link}#odmitnout-${app.aid})`;
-            const payload = { username: `LSSD Nábor — ${div.code || div.name}`.slice(0, 80), allowed_mentions: { parse: [] }, embeds: [embed] };
+            const payload = { username: `LSPD Nábor — ${div.code || div.name}`.slice(0, 80), allowed_mentions: { parse: [] }, embeds: [embed] };
             payload.avatar_url = LOGO_URL;
             if (!(await postHook(hooks[id], payload))) return json(502, origin, { error: 'upstream' });
         }

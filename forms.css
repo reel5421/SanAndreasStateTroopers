@@ -1,8 +1,8 @@
-/* LSSD — vzhled formulářů a dokumentů (patrol, booking, traffic, stížnost, oznámení, soukromá zpráva).
+/* LSPD — vzhled formulářů a dokumentů (patrol, booking, traffic, stížnost, oznámení, soukromá zpráva).
    Stejný styl jako náborová přihláška: čistá karta, části s nadpisy, popisky ve větě. */
 :root {
-    --navy: #0f3324; --navy-2: #1f4d36; --gold: #b8963a; --gold-2: #d4b765;
-    --paper: #ffffff; --paper-line: #dedbd0; --ink: #1b211d; --ink-muted: #5f6861;
+    --navy: #0b1f3f; --navy-2: #16386b; --gold: #b8963a; --gold-2: #d4b765;
+    --paper: #ffffff; --paper-line: #d9dde5; --ink: #171d27; --ink-muted: #5b6575;
 }
 
 .form-title, .page-title, .btn-back, .letterhead { display: none !important; }
@@ -19,7 +19,7 @@
 .form-card form { padding: 0 !important; }
 .doc-intro { padding: 26px 36px; border-bottom: 1px solid var(--paper-line); display: flex; justify-content: space-between; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
 .doc-intro h2 { font: 600 1.55rem/1.2 "Source Serif 4", Georgia, serif; color: var(--navy); }
-.doc-intro p { color: #39423c; margin-top: 6px; max-width: 620px; font-size: .95rem; }
+.doc-intro p { color: #38414f; margin-top: 6px; max-width: 620px; font-size: .95rem; }
 .doc-meta { text-align: right; font-size: .8rem; color: var(--ink-muted); line-height: 1.6; }
 .doc-meta b { display: block; color: var(--ink); font-size: .9rem; letter-spacing: .04em; }
 
@@ -31,7 +31,7 @@
     font: 600 1.15rem/1.25 "Source Serif 4", Georgia, serif !important;
     letter-spacing: 0 !important; text-transform: none !important;
     margin: 0 !important; padding: 28px 36px 18px !important;
-    border: 0 !important; border-top: 1px solid #ebe8df !important; border-radius: 0 !important;
+    border: 0 !important; border-top: 1px solid #e7eaf0 !important; border-radius: 0 !important;
 }
 .section-heading::before {
     content: "Část " counter(sekce);
@@ -80,8 +80,8 @@ input[type="date"], input[type="time"] { color-scheme: light; }
 .warning-box strong, .legal-warning strong { color: #8a1c12 !important; }
 .cert-box {
     margin: 8px 36px 0 !important; padding: 14px 18px;
-    background: #f5f4ef; border: 0; border-left: 3px solid var(--gold);
-    border-radius: 0; font-size: .88rem; color: #39423c; line-height: 1.6;
+    background: #f4f5f8; border: 0; border-left: 3px solid var(--gold);
+    border-radius: 0; font-size: .88rem; color: #38414f; line-height: 1.6;
 }
 .cert-box strong { color: var(--navy); font-size: .9rem; display: block; margin-bottom: 2px; }
 
@@ -131,7 +131,7 @@ input[type="date"], input[type="time"] { color-scheme: light; }
 .btn-start:hover:not(:disabled) { background: #2e9e57; }
 .btn-start:disabled { opacity: .45; cursor: not-allowed; }
 .btn-add { background: var(--navy); color: #fff; border: 2px solid var(--gold); white-space: nowrap; }
-.btn-add:hover:not(:disabled) { background: var(--gold); color: #0f3324; }
+.btn-add:hover:not(:disabled) { background: var(--gold); color: #0b1f3f; }
 .btn-add:disabled { opacity: .45; cursor: not-allowed; }
 .btn-end { width: auto !important; margin: 24px 36px 28px auto !important; display: block; background: #8a1c12 !important; color: #fff !important; border: 0 !important; }
 .btn-end:hover:not(:disabled) { background: #b42318 !important; color: #fff !important; }

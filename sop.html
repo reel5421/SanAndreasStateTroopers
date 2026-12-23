@@ -3,25 +3,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LSSD — Standard Operating Procedure (SOP)</title>
-    <link rel="icon" type="image/png" href="logo.png?v=3">
-    <link rel="apple-touch-icon" href="logo.png?v=3">
+    <title>LSPD — Standard Operating Procedure (SOP)</title>
+    <link rel="icon" type="image/png" href="logo.png?v=4">
+    <link rel="apple-touch-icon" href="logo.png?v=4">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600&display=swap">
-    <link rel="stylesheet" href="sast.css?v=5">
+    <link rel="stylesheet" href="sast.css?v=6">
     <style>
 .sop-card {
             background-color: #ffffff;
-            border: 1px solid #dedbd0;
+            border: 1px solid #d9dde5;
             border-radius: 4px;
             padding: 2rem;
             margin-bottom: 2rem;
         }
 .sop-card h3 {
-            color: #2b6447;
+            color: #24528f;
             font-size: 1.4rem;
-            border-bottom: 1px solid #dedbd0;
+            border-bottom: 1px solid #d9dde5;
             padding-bottom: 0.6rem;
             margin-bottom: 1.2rem;
         }
@@ -62,8 +62,8 @@
             margin-top: 1rem;
         }
 .code-item {
-            background-color: #f5f4ef;
-            border: 1px solid #dedbd0;
+            background-color: #f4f5f8;
+            border: 1px solid #d9dde5;
             padding: 0.8rem 1rem;
             border-radius: 6px;
         }
@@ -71,58 +71,58 @@
             color: #7a5c0b;
         }
 .law-item {
-            background-color: #f5f4ef;
-            border: 1px solid #dedbd0;
+            background-color: #f4f5f8;
+            border: 1px solid #d9dde5;
             padding: 0.8rem 1rem;
             border-radius: 6px;
             margin-bottom: 0.8rem;
         }
 .law-item strong {
-            color: #2b6447;
+            color: #24528f;
         }
 .law-price {
             color: #166534;
             font-weight: bold;
         }
 .doc-meta { display: grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap: .8rem; margin-bottom: 2rem; }
-.doc-meta div { background: #faf9f5; border: 1px solid #dedbd0; border-radius: 4px; padding: .8rem 1rem; font-size: .9rem; color: #5d6879; }
+.doc-meta div { background: #f8f9fb; border: 1px solid #d9dde5; border-radius: 4px; padding: .8rem 1rem; font-size: .9rem; color: #5d6879; }
 .doc-meta strong { display: block; color: #7a5c0b; font-size: .72rem; letter-spacing: 1px; text-transform: uppercase; margin-bottom: .2rem; }
 .toc { display: grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap: .6rem; margin-top: 1rem; }
-.toc a { display: flex; gap: .7rem; align-items: center; padding: .7rem 1rem; background: #faf9f5; border: 1px solid #dedbd0; border-radius: 4px; color: #16202e; text-decoration: none; font-weight: 600; font-size: .92rem; transition: border-color .18s,color .18s; }
+.toc a { display: flex; gap: .7rem; align-items: center; padding: .7rem 1rem; background: #f8f9fb; border: 1px solid #d9dde5; border-radius: 4px; color: #16202e; text-decoration: none; font-weight: 600; font-size: .92rem; transition: border-color .18s,color .18s; }
 .toc a:hover { border-color: #a8842c; color: #7a5c0b; }
 .toc a span { color: #7a5c0b; font-weight: 800; min-width: 2rem; }
 .chapter-no { display: inline-block; background: linear-gradient(135deg,#a8842c,#a8842c); color: #0b0e14; font-weight: 800; font-size: .75rem; letter-spacing: 1px; padding: .2rem .6rem; border-radius: 6px; margin-right: .6rem; vertical-align: middle; }
-.sec { margin-top: 1.6rem; padding-top: 1.2rem; border-top: 1px dashed #dedbd0; }
+.sec { margin-top: 1.6rem; padding-top: 1.2rem; border-top: 1px dashed #d9dde5; }
 .sec:first-of-type { border-top: none; padding-top: 0; margin-top: 1rem; }
 .sec-id { color: #7a5c0b; font-weight: 800; margin-right: .4rem; }
 .sec h4 { margin-top: 0 !important; }
-.tag { display: inline-block; font-size: .68rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; padding: .12rem .5rem; border-radius: 5px; margin-right: .4rem; background: #1f4d36; color: #fff; vertical-align: middle; }
-.tag.proc { background: #e8f5ec; }
+.tag { display: inline-block; font-size: .68rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; padding: .12rem .5rem; border-radius: 5px; margin-right: .4rem; background: #16386b; color: #fff; vertical-align: middle; }
+.tag.proc { background: #e8f5ec; color: #166534; }
 .rank-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: .92rem; }
-.rank-table th, .rank-table td { padding: .55rem .8rem; text-align: left; border-bottom: 1px solid #dedbd0; }
-.rank-table th { color: #7a5c0b; font-size: .74rem; letter-spacing: 1px; text-transform: uppercase; background: #faf9f5; }
+.rank-table th, .rank-table td { padding: .55rem .8rem; text-align: left; border-bottom: 1px solid #d9dde5; }
+.rank-table th { color: #7a5c0b; font-size: .74rem; letter-spacing: 1px; text-transform: uppercase; background: #f8f9fb; }
     </style>
-    <script src="sasp-embed.js?v=5"></script>
-    <script src="sasp-gate.js?v=4"></script>
+    <script src="sasp-embed.js?v=6"></script>
+    <script src="sasp-gate.js?v=5"></script>
     <script src="config.js"></script>
-    <script src="sasp-edit.js?v=4"></script>
+    <script src="sasp-edit.js?v=5"></script>
 </head>
 <body>
     <a class="skip" href="#obsah">Přeskočit na obsah</a>
     <header class="site-header">
         <a class="brand" href="index.html">
-            <img src="logo.png?v=3" alt="Hvězda Los Santos County Sheriff">
+            <img src="logo.png?v=4" alt="Znak Los Santos Police Department">
             <span class="brand-text">
-                <span class="brand-county">Los Santos County</span>
-                <span class="brand-name">Sheriff's Department</span>
+                <span class="brand-county">Los Santos</span>
+                <span class="brand-name">Police Department</span>
             </span>
         </a>
         <nav class="site-nav" aria-label="Hlavní navigace">
             <ul>
-                <li class="has-sub"><a href="o-nas.html">Váš LSSD</a><ul><li><a href="o-nas.html">O nás</a></li><li><a href="o-nas.html#poslani">Poslání a hodnoty</a></li><li><a href="vedeni.html">Vedení</a></li><li><a href="stanice.html">Stanice šerifa</a></li><li><a href="divize.html">Divize</a></li><li><a href="historie.html">Historie</a></li></ul></li>
+                <li class="has-sub"><a href="o-nas.html">Váš LSPD</a><ul><li><a href="o-nas.html">O nás</a></li><li><a href="o-nas.html#poslani">Poslání a hodnoty</a></li><li><a href="vedeni.html">Vedení</a></li><li><a href="stanice.html">Policejní stanice</a></li><li><a href="divize.html">Divize</a></li><li><a href="historie.html">Historie</a></li></ul></li>
                 <li class="has-sub"><a href="informace.html">Pro veřejnost</a><ul><li><a href="informace.html">Služby a informace</a></li><li><a href="informace.html#nahlaseni">Nahlášení události</a></li><li><a href="formalcomplaint.html">Podat stížnost</a></li></ul></li>
                 <li class="has-sub"><a href="media.html">Novinky</a><ul><li><a href="media.html">Novinky a tiskové zprávy</a></li><li><a href="galerie.html">Fotogalerie</a></li></ul></li>
-                <li class="has-sub"><a href="kariera.html">Kariéra</a><ul><li><a href="kariera.html">Práce u LSSD</a></li><li><a href="nabor.html">Náborová přihláška</a></li></ul></li>
+                <li class="has-sub"><a href="kariera.html">Kariéra</a><ul><li><a href="kariera.html">Práce u LSPD</a></li><li><a href="nabor.html">Náborová přihláška</a></li></ul></li>
                 <li><a href="kontakty.html">Kontakty</a></li>
             </ul>
         </nav>
@@ -136,20 +136,20 @@
         <a href="interni.html" class="btn-back">&larr; Zpět do interního systému</a>
 
         <div class="page-title">
-            <h2>LSSD Policy Manual (SPM)</h2>
-            <p>Standard Operating Procedure — závazný soubor politik a postupů pro všechny příslušníky Los Santos County Sheriff's Department.</p>
+            <h2>LSPD Policy Manual (SPM)</h2>
+            <p>Standard Operating Procedure — závazný soubor politik a postupů pro všechny příslušníky Los Santos Police Department.</p>
         </div>
 
         <div class="doc-meta">
             <div><strong>Dokument</strong>SPM 100.1 — Standard Operating Procedure</div>
-            <div><strong>Platí pro</strong>Všechny hodnosti, Sheriff až Deputy Trainee</div>
+            <div><strong>Platí pro</strong>Všechny hodnosti, Chief of Police až Trainee</div>
             <div><strong>Odpovědné oddělení (OPI)</strong>Administration and Standards Bureau</div>
             <div><strong>Revize</strong>Prosinec 2026</div>
         </div>
 
         <div class="sop-card">
             <h3>Předmluva</h3>
-            <p>Los Santos County Sheriff's Department (LSSD) je šerifský úřad okresu Los Santos. Odpovídá za hlídkovou službu na území okresu mimo městskou policii, za okresní vazbu a soudní službu a za obecné vymáhání práva v celém okrese. Tento manuál dává příslušníkům v terénu jednotné politiky a postupy, aby bylo vymáhání práva <strong>spravedlivé, nestranné a jednotné</strong>.</p>
+            <p>Los Santos Police Department (LSPD) je policejní sbor města Los Santos. Odpovídá za hlídkovou službu, vyšetřování trestné činnosti a obecné vymáhání práva na celém území města. Tento manuál dává příslušníkům v terénu jednotné politiky a postupy, aby bylo vymáhání práva <strong>spravedlivé, nestranné a jednotné</strong>.</p>
             <p>Základním měřítkem každého zásahu je <strong>odborný úsudek</strong> a respekt k ústavním a zákonným právům každého člověka. Žádný předpis nedokáže popsat všechny situace. Kde manuál mlčí, jedná příslušník tak, aby obstál před nadřízeným, vnitřním šetřením i veřejností.</p>
             <p><em>Pojmy:</em> <strong>Politika</strong> říká, co je příslušník povinen dodržet. <strong>Postup</strong> říká, jak to provést. <strong>Supervisor</strong> je příslušník v hodnosti Sergeant a výše, který je právě ve službě.</p>
 
@@ -171,7 +171,7 @@
             <h3><span class="chapter-no">KAPITOLA 1</span>Hlídková služba a obecné zásady</h3>
             <div class="sec">
                 <h4><span class="sec-id">1.1</span>Účel a působnost</h4>
-                <p><span class="tag">Politika</span>Příslušníci LSSD zajišťují bezpečnost občanů, vymáhání práva a plynulý a bezpečný silniční provoz. Manuál platí pro všechny příslušníky bez ohledu na hodnost nebo divizi (Patrol Division, SWAT, Traffic Enforcement Bureau a další).</p>
+                <p><span class="tag">Politika</span>Příslušníci LSPD zajišťují bezpečnost občanů, vymáhání práva a plynulý a bezpečný silniční provoz. Manuál platí pro všechny příslušníky bez ohledu na hodnost nebo divizi (Patrol Division, SWAT, Traffic Enforcement Bureau a další).</p>
             </div>
             <div class="sec">
                 <h4><span class="sec-id">1.2</span>Základní kodex</h4>
@@ -200,11 +200,11 @@
                 <table class="rank-table">
                     <thead><tr><th>Skupina</th><th>Hodnosti</th></tr></thead>
                     <tbody>
-                        <tr><td>Executive Staff</td><td>Sheriff, Undersheriff, Assistant Sheriff, Division Chief</td></tr>
+                        <tr><td>Executive Staff</td><td>Chief of Police, Assistant Chief, Deputy Chief, Division Chief</td></tr>
                         <tr><td>Command Staff</td><td>Commander, Captain, Lieutenant</td></tr>
                         <tr><td>Supervisoři</td><td>Sergeant</td></tr>
-                        <tr><td>Deputies</td><td>Bonus Deputy, Senior Deputy, Deputy II, Deputy I</td></tr>
-                        <tr><td>Nováčci</td><td>Deputy Trainee</td></tr>
+                        <tr><td>Policisté</td><td>Police Officer Master FTO, Police Officer Bonus II, Police Officer Bonus I, Police Officer</td></tr>
+                        <tr><td>Nováčci</td><td>Trainee</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -315,7 +315,7 @@
             <h3><span class="chapter-no">KAPITOLA 3</span>Dopravní kontrola (Traffic Enforcement)</h3>
             <div class="sec">
                 <h4><span class="sec-id">3.1</span>Politika</h4>
-                <p><span class="tag">Politika</span>Dopravní kontrola se provádí z důvodu zjištěného nebo důvodně podezřelého porušení předpisů. Cílem je bezpečné zastavení, spravedlivé řešení a ochrana všech zúčastněných. Dohled nad provozem na dálnicích je hlavním posláním LSSD.</p>
+                <p><span class="tag">Politika</span>Dopravní kontrola se provádí z důvodu zjištěného nebo důvodně podezřelého porušení předpisů. Cílem je bezpečné zastavení, spravedlivé řešení a ochrana všech zúčastněných. Dohled nad provozem ve městě patří k základním úkolům LSPD.</p>
             </div>
             <div class="sec">
                 <h4><span class="sec-id">3.2</span>Standardní dopravní kontrola (10-11)</h4>
@@ -370,10 +370,10 @@
                 <h4><span class="sec-id">4.4</span>PIT manévr — pravidla a odpovědnost</h4>
                 <ul>
                     <li>O provedení PIT manévru není nutné předem žádat velení ani Supervisora na rádiu.</li>
-                    <li>Každý deputy posoudí situaci samostatně na základě vlastního uvážení a vyhodnocení aktuálního rizika.</li>
+                    <li>Každý policista posoudí situaci samostatně na základě vlastního uvážení a vyhodnocení aktuálního rizika.</li>
                 </ul>
                 <div class="alert-box">
-                    <strong>Osobní odpovědnost:</strong> Deputy, který se rozhodne PIT manévr provést, nese plnou služební i právní odpovědnost za případné následky (např. škoda způsobená civilistům, zničení služebního auta, nepřiměřené ohrožení na životě). Při neuváženém použití čelí vnitřnímu vyšetřování a interním trestům.
+                    <strong>Osobní odpovědnost:</strong> Policista, který se rozhodne PIT manévr provést, nese plnou služební i právní odpovědnost za případné následky (např. škoda způsobená civilistům, zničení služebního auta, nepřiměřené ohrožení na životě). Při neuváženém použití čelí vnitřnímu vyšetřování a interním trestům.
                 </div>
                 <div class="highlight-box">
                     <strong>Striktní zákaz:</strong> Je přísně zakázáno provádět PIT manévr na motocykly a čtyřkolky!
@@ -400,7 +400,7 @@
             <div class="sec">
                 <h4><span class="sec-id">5.3</span>Práva Miranda</h4>
                 <p>Před jakýmkoliv formálním výslechem nebo eskortou do cely je nutné podezřelému přečíst práva:</p>
-                <div class="highlight-box" style="border-left-color: #2b6447; font-style: italic; font-size: 1.05rem; color: #16202e;">
+                <div class="highlight-box" style="border-left-color: #24528f; font-style: italic; font-size: 1.05rem; color: #16202e;">
                     "Máte právo nevypovídat. Cokoli řeknete, může být a bude použito proti vám u soudu.
                     Máte právo poradit se s advokátem a mít ho přítomného během výslechu.
                     Pokud si nemůžete dovolit advokáta, bude vám před výslechem ustanoven, pokud si to budete přát.
@@ -417,7 +417,7 @@
             <h3><span class="chapter-no">KAPITOLA 6</span>Použití síly (Use of Force)</h3>
             <div class="sec">
                 <h4><span class="sec-id">6.1</span>Politika</h4>
-                <p><span class="tag">Politika</span>Příslušníci LSSD používají sílu jen v takové míře, která je <strong>nezbytná a přiměřená</strong> odporu, kterému čelí. Jakmile odpor ustane, ustává i použití síly.</p>
+                <p><span class="tag">Politika</span>Příslušníci LSPD používají sílu jen v takové míře, která je <strong>nezbytná a přiměřená</strong> odporu, kterému čelí. Jakmile odpor ustane, ustává i použití síly.</p>
             </div>
             <div class="sec">
                 <h4><span class="sec-id">6.2</span>Stupně použití síly</h4>
@@ -478,7 +478,7 @@
 
         <div class="sop-card" id="p1">
             <h3><span class="chapter-no">PŘÍLOHA A</span>Výňatek z Trestního a Dopravního Zákoníku (California Model)</h3>
-            <p style="margin-bottom: 1rem;">Pro potřeby hlídkové služby používá LSSD paragrafy vycházející z kalifornské legislativy (Penal Code = PC, Vehicle Code = VC).</p>
+            <p style="margin-bottom: 1rem;">Pro potřeby hlídkové služby používá LSPD paragrafy vycházející z kalifornské legislativy (Penal Code = PC, Vehicle Code = VC).</p>
 
             <h4>A. Dopravní přestupky (Vehicle Code – VC)</h4>
             <div class="law-item">
@@ -528,15 +528,15 @@
     <footer class="site-footer">
         <div class="wrap foot-grid">
             <div class="foot-brand">
-                <img src="logo.png?v=3" alt="">
+                <img src="logo.png?v=4" alt="">
                 <div>
-                    <small>County of Los Santos</small>
-                    <b>Los Santos County Sheriff's Department</b>
-                    <p>A Tradition of Service. Šerifský úřad okresu Los Santos: hlídková služba, vazba, soudní služba a pomoc veřejnosti.</p>
+                    <small>City of Los Santos</small>
+                    <b>Los Santos Police Department</b>
+                    <p>To Protect and to Serve. Policejní sbor města Los Santos: hlídková služba, vyšetřování, doprava a pomoc veřejnosti.</p>
                 </div>
             </div>
             <div>
-                <h4>Úřad šerifa</h4>
+                <h4>Policejní sbor</h4>
                 <ul><li><a href="o-nas.html">O nás</a></li><li><a href="o-nas.html#poslani">Poslání a hodnoty</a></li><li><a href="vedeni.html">Vedení</a></li><li><a href="stanice.html">Stanice</a></li><li><a href="divize.html">Divize</a></li><li><a href="historie.html">Historie</a></li></ul>
             </div>
             <div>
@@ -550,8 +550,8 @@
         </div>
         <div class="foot-legal">
             <div class="wrap">
-                <span>© 2026 County of Los Santos · Los Santos County Sheriff's Department</span>
-                <span>Fiktivní šerifský úřad herního (RP) serveru, bez vazby na skutečné úřady.</span>
+                <span>© 2026 City of Los Santos · Los Santos Police Department</span>
+                <span>Fiktivní policejní sbor herního (RP) serveru, bez vazby na skutečné úřady.</span>
             </div>
         </div>
     </footer>

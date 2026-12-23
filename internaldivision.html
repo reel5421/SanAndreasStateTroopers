@@ -3,18 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LSSD — Interní Divize</title>
-    <link rel="icon" type="image/png" href="logo.png?v=3">
-    <link rel="apple-touch-icon" href="logo.png?v=3">
+    <title>LSPD — Interní Divize</title>
+    <link rel="icon" type="image/png" href="logo.png?v=4">
+    <link rel="apple-touch-icon" href="logo.png?v=4">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600&display=swap">
-    <link rel="stylesheet" href="sast.css?v=5">
+    <link rel="stylesheet" href="sast.css?v=6">
     <style>
 .division-card {
             background-color: #ffffff;
-            border: 1px solid #dedbd0;
-            border-left: 5px solid #2b6447;
+            border: 1px solid #d9dde5;
+            border-left: 5px solid #24528f;
             border-radius: 4px;
             padding: 1.5rem;
             margin-bottom: 1.5rem;
@@ -22,10 +22,10 @@
         }
 .division-card:hover {
             transform: translateY(-2px);
-            border-left-color: #2b6447;
+            border-left-color: #24528f;
         }
 .division-card h3 {
-            color: #2b6447;
+            color: #24528f;
             margin-bottom: 0.5rem;
             font-size: 1.4rem;
         }
@@ -44,8 +44,8 @@
 .claim-note.taken { color: #15803d; font-weight: 700; }
 .dv-bar { margin-bottom: 1rem; }
 .dv-tools { display: flex; gap: .5rem; justify-content: flex-end; flex-wrap: wrap; }
-.dv-btn { font: inherit; font-weight: 700; font-size: .85rem; cursor: pointer; border-radius: 6px; padding: .5rem .9rem; border: 1px solid #2b6447; background: #1f4d36; color: #fff; }
-.dv-btn.ghost { background: #fff; color: #1f4d36; border-color: #94a3b8; }
+.dv-btn { font: inherit; font-weight: 700; font-size: .85rem; cursor: pointer; border-radius: 6px; padding: .5rem .9rem; border: 1px solid #24528f; background: #16386b; color: #fff; }
+.dv-btn.ghost { background: #fff; color: #16386b; border-color: #94a3b8; }
 .dv-btn.ok { background: #166534; border-color: #22c55e; }
 .dv-btn.danger { background: #fff; color: #b91c1c; border-color: #fca5a5; }
 .dv-btn.claim { background: #166534; border-color: #22c55e; }
@@ -55,7 +55,7 @@
 .dv-msg.ok { display: block; background: #dcfce7; border: 1px solid #16a34a; color: #14532d; }
 .dv-msg.err { display: block; background: #fee2e2; border: 1px solid #dc2626; color: #7f1d1d; }
 .dv-leaders { margin-top: .5rem; }
-.dv-leader { display: inline-block; margin: .2rem .4rem .2rem 0; padding: .15rem .6rem; border-radius: 4px; background: #1f4d36; color: #fff; font-size: .8rem; font-weight: 700; }
+.dv-leader { display: inline-block; margin: .2rem .4rem .2rem 0; padding: .15rem .6rem; border-radius: 4px; background: #16386b; color: #fff; font-size: .8rem; font-weight: 700; }
 .division-actions { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin-top: .8rem; }
 .dv-claim { font-size: .85rem; color: #5d6879; }
 .dv-claim.taken { color: #15803d; font-weight: 700; }
@@ -71,55 +71,55 @@
 .dv-check { display: flex; gap: .4rem; align-items: center; margin-top: .4rem; font-size: .9rem; }
 .dv-wrow { display: flex; gap: .4rem; }
 .dv-wrow input { flex: 1; }
-.dv-modal { position: fixed; inset: 0; background: #faf9f5; display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 1rem; }
-.dv-modal-box { background: #fff; border-top: 4px solid #1f4d36; border-radius: 4px; padding: 1.3rem 1.5rem; width: min(620px,100%); max-height: 90vh; overflow: auto; color: #0f172a; }
+.dv-modal { position: fixed; inset: 0; background: #f8f9fb; display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 1rem; }
+.dv-modal-box { background: #fff; border-top: 4px solid #16386b; border-radius: 4px; padding: 1.3rem 1.5rem; width: min(620px,100%); max-height: 90vh; overflow: auto; color: #0f172a; }
 .dv-btn.gold { background: #a8842c; border-color: #a17c16; color: #fff; }
 .dv-status { display: inline-block; margin-left: .6rem; vertical-align: middle; padding: .1rem .55rem; border-radius: 999px; font-size: .72rem; font-weight: 700; letter-spacing: .2px; }
 .dv-status.go { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
 .dv-status.stop { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
 .dv-status.wait { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
 .dv-claim.wait { color: #92400e; font-weight: 700; }
-.dv-note { background: #eff6ff; border-left: 3px solid #1f4d36; padding: .5rem .8rem; font-size: .88rem; color: #1f4d36; margin: .6rem 0; }
+.dv-note { background: #eff6ff; border-left: 3px solid #16386b; padding: .5rem .8rem; font-size: .88rem; color: #16386b; margin: .6rem 0; }
 .dv-reqs { margin-bottom: 1.5rem; padding: 1rem 1.2rem; background: #fff; border-top: 4px solid #a8842c; border-radius: 4px; box-shadow: 0 2px 8px rgba(15,23,42,.08); }
-.dv-reqs h3 { margin: 0 0 .8rem; color: #0f3324; }
+.dv-reqs h3 { margin: 0 0 .8rem; color: #0b1f3f; }
 .dv-req { border: 1px solid #e2e8f0; border-radius: 6px; padding: .7rem .9rem; margin-top: .6rem; }
 .dv-req.pending { border-color: #fcd34d; background: #fffbeb; }
 .dv-req.hl { box-shadow: 0 0 0 3px #3b82f6; }
 .dv-req-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; flex-wrap: wrap; }
 .dv-req p { margin: .25rem 0; }
 .dv-req details { margin-top: .4rem; }
-.dv-req summary { cursor: pointer; font-weight: 700; color: #1f4d36; }
+.dv-req summary { cursor: pointer; font-weight: 700; color: #16386b; }
 .dv-req details b { display: block; margin-top: .5rem; font-size: .8rem; color: #475569; }
 .dv-req details p { white-space: pre-wrap; }
 .dv-edit select, .dv-modal-box select, .dv-modal-box input[type=text], .dv-modal-box input[type=password] { width: 100%; font: inherit; font-size: .88rem; padding: .4rem .55rem; border: 1px solid #cbd5e1; border-radius: 5px; background: #fff; color: #0f172a; }
 .dv-modal-box .dv-row3 { grid-template-columns: 90px 1fr 160px; }
 .dv-modal-box .dv-recruit { margin-top: 1rem; }
-.dv-modal-box h3 { margin: 0 0 .4rem; color: #0f3324; }
-.soon-badge { display: inline-block; background: #1f4d36; color: #fff; border: 1px solid #2b6447; padding: .25rem .8rem; border-radius: 4px; font-size: .8rem; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; margin-left: .6rem; vertical-align: middle; }
+.dv-modal-box h3 { margin: 0 0 .4rem; color: #0b1f3f; }
+.soon-badge { display: inline-block; background: #16386b; color: #fff; border: 1px solid #24528f; padding: .25rem .8rem; border-radius: 4px; font-size: .8rem; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; margin-left: .6rem; vertical-align: middle; }
 table.fleet { width: 100%; border-collapse: collapse; margin-top: 1rem; background: #ffffff; color: #16202e; }
-table.fleet th, table.fleet td { padding: .8rem 1rem; text-align: left; border-bottom: 1px solid #1f4d36; }
-table.fleet th { background: #1f4d36; color: #fff; text-transform: uppercase; font-size: .8rem; letter-spacing: .5px; }
+table.fleet th, table.fleet td { padding: .8rem 1rem; text-align: left; border-bottom: 1px solid #16386b; }
+table.fleet th { background: #16386b; color: #fff; text-transform: uppercase; font-size: .8rem; letter-spacing: .5px; }
 table.fleet td.soon { text-align: center; color: #7a5c0b; font-style: italic; }
     </style>
-    <script src="sasp-embed.js?v=5"></script>
-    <script src="sasp-gate.js?v=4"></script>
+    <script src="sasp-embed.js?v=6"></script>
+    <script src="sasp-gate.js?v=5"></script>
 </head>
 <body>
     <a class="skip" href="#obsah">Přeskočit na obsah</a>
     <header class="site-header">
         <a class="brand" href="index.html">
-            <img src="logo.png?v=3" alt="Hvězda Los Santos County Sheriff">
+            <img src="logo.png?v=4" alt="Znak Los Santos Police Department">
             <span class="brand-text">
-                <span class="brand-county">Los Santos County</span>
-                <span class="brand-name">Sheriff's Department</span>
+                <span class="brand-county">Los Santos</span>
+                <span class="brand-name">Police Department</span>
             </span>
         </a>
         <nav class="site-nav" aria-label="Hlavní navigace">
             <ul>
-                <li class="has-sub"><a href="o-nas.html">Váš LSSD</a><ul><li><a href="o-nas.html">O nás</a></li><li><a href="o-nas.html#poslani">Poslání a hodnoty</a></li><li><a href="vedeni.html">Vedení</a></li><li><a href="stanice.html">Stanice šerifa</a></li><li><a href="divize.html">Divize</a></li><li><a href="historie.html">Historie</a></li></ul></li>
+                <li class="has-sub"><a href="o-nas.html">Váš LSPD</a><ul><li><a href="o-nas.html">O nás</a></li><li><a href="o-nas.html#poslani">Poslání a hodnoty</a></li><li><a href="vedeni.html">Vedení</a></li><li><a href="stanice.html">Policejní stanice</a></li><li><a href="divize.html">Divize</a></li><li><a href="historie.html">Historie</a></li></ul></li>
                 <li class="has-sub"><a href="informace.html">Pro veřejnost</a><ul><li><a href="informace.html">Služby a informace</a></li><li><a href="informace.html#nahlaseni">Nahlášení události</a></li><li><a href="formalcomplaint.html">Podat stížnost</a></li></ul></li>
                 <li class="has-sub"><a href="media.html">Novinky</a><ul><li><a href="media.html">Novinky a tiskové zprávy</a></li><li><a href="galerie.html">Fotogalerie</a></li></ul></li>
-                <li class="has-sub"><a href="kariera.html">Kariéra</a><ul><li><a href="kariera.html">Práce u LSSD</a></li><li><a href="nabor.html">Náborová přihláška</a></li></ul></li>
+                <li class="has-sub"><a href="kariera.html">Kariéra</a><ul><li><a href="kariera.html">Práce u LSPD</a></li><li><a href="nabor.html">Náborová přihláška</a></li></ul></li>
                 <li><a href="kontakty.html">Kontakty</a></li>
             </ul>
         </nav>
@@ -132,7 +132,7 @@ table.fleet td.soon { text-align: center; color: #7a5c0b; font-style: italic; }
         <a href="interni.html" class="btn-back">&larr; Zpět do interního systému</a>
 
         <div class="page-title">
-            <h2>Interní Divize LSSD</h2>
+            <h2>Interní Divize LSPD</h2>
             <p>Přehled interních divizí sboru, rozdělení služeb a jejich působnosti.</p>
         </div>
 
@@ -146,35 +146,35 @@ table.fleet td.soon { text-align: center; color: #7a5c0b; font-style: italic; }
         <div class="division-card">
             <h3>Traffic Enforcement Unit (TEU)</h3>
             <p>Dopravní jednotka zaměřená na bezpečnost a plynulost silničního provozu. Dohlíží na dálnice a hlavní tahy, vymáhá dopravní předpisy, řeší závažné dopravní nehody a vede pronásledování nebezpečných řidičů.</p>
-            <p style="margin-top: .5rem"><span style="display: inline-block;margin: .2rem .4rem .2rem 0;padding: .15rem .6rem;border-radius: 4px;background: #1f4d36;color: #fff;font-size: .8rem;font-weight: 700">Velitel: Michael Denver</span></p>
+            <p style="margin-top: .5rem"><span style="display: inline-block;margin: .2rem .4rem .2rem 0;padding: .15rem .6rem;border-radius: 4px;background: #16386b;color: #fff;font-size: .8rem;font-weight: 700">Velitel: Michael Denver</span></p>
             <div class="division-actions"><button type="button" class="btn-nabor" disabled aria-disabled="true" title="Nábor momentálně není otevřen">Nábor</button></div>
         </div>
 
         <div class="division-card">
             <h3>Gang Intelligence Unit (GIU)</h3>
             <p>Zpravodajská jednotka zaměřená na pouliční gangy a organizovaný zločin. Sbírá a vyhodnocuje informace o kriminálních strukturách, sleduje jejich činnost a připravuje podklady pro zásahy.</p>
-            <p style="margin-top: .5rem"><span style="display: inline-block;margin: .2rem .4rem .2rem 0;padding: .15rem .6rem;border-radius: 4px;background: #1f4d36;color: #fff;font-size: .8rem;font-weight: 700">Velitel: Mike Dameron</span></p>
+            <p style="margin-top: .5rem"><span style="display: inline-block;margin: .2rem .4rem .2rem 0;padding: .15rem .6rem;border-radius: 4px;background: #16386b;color: #fff;font-size: .8rem;font-weight: 700">Velitel: Mike Dameron</span></p>
             <div class="division-actions"><button type="button" class="btn-nabor" disabled aria-disabled="true" title="Nábor momentálně není otevřen">Nábor</button></div>
         </div>
 
         <div class="division-card">
             <h3>Special Weapons and Tactics (SWAT)</h3>
             <p>Taktická jednotka pro vysoce rizikové situace: záchrana rukojmí, zásahy proti ozbrojeným a barikádovaným pachatelům a výkon zatykačů s vysokým rizikem.</p>
-            <p style="margin-top: .5rem"><span style="display: inline-block;margin: .2rem .4rem .2rem 0;padding: .15rem .6rem;border-radius: 4px;background: #1f4d36;color: #fff;font-size: .8rem;font-weight: 700">Velitel: Liam Jones</span></p>
+            <p style="margin-top: .5rem"><span style="display: inline-block;margin: .2rem .4rem .2rem 0;padding: .15rem .6rem;border-radius: 4px;background: #16386b;color: #fff;font-size: .8rem;font-weight: 700">Velitel: Liam Jones</span></p>
             <div class="division-actions"><button type="button" class="btn-nabor" disabled aria-disabled="true" title="Nábor momentálně není otevřen">Nábor</button></div>
         </div>
 
         <div class="division-card">
             <h3>Criminal Investigations (CI)</h3>
             <p>Vyšetřovací divize, která přebírá závažné trestné činy. Zajišťuje stopy a důkazy, vede výslechy a připravuje případy pro soud.</p>
-            <p style="margin-top: .5rem"><span style="display: inline-block;margin: .2rem .4rem .2rem 0;padding: .15rem .6rem;border-radius: 4px;background: #1f4d36;color: #fff;font-size: .8rem;font-weight: 700">Velitel: Otto Fringll</span></p>
+            <p style="margin-top: .5rem"><span style="display: inline-block;margin: .2rem .4rem .2rem 0;padding: .15rem .6rem;border-radius: 4px;background: #16386b;color: #fff;font-size: .8rem;font-weight: 700">Velitel: Otto Fringll</span></p>
             <div class="division-actions"><button type="button" class="btn-nabor" disabled aria-disabled="true" title="Nábor momentálně není otevřen">Nábor</button></div>
         </div>
 
         <div class="division-card">
             <h3>Metro Division (MET)</h3>
             <p>Divize pro posílení služby v hustě osídlených oblastech. Nasazuje se při rozsáhlých akcích, zvýšeném výskytu kriminality a jako podpora ostatních jednotek.</p>
-            <p style="margin-top: .5rem"><span style="display: inline-block;margin: .2rem .4rem .2rem 0;padding: .15rem .6rem;border-radius: 4px;background: #1f4d36;color: #fff;font-size: .8rem;font-weight: 700">Velitel: Benjamin Clode</span></p>
+            <p style="margin-top: .5rem"><span style="display: inline-block;margin: .2rem .4rem .2rem 0;padding: .15rem .6rem;border-radius: 4px;background: #16386b;color: #fff;font-size: .8rem;font-weight: 700">Velitel: Benjamin Clode</span></p>
             <div class="division-actions"><button type="button" class="btn-nabor" disabled aria-disabled="true" title="Nábor momentálně není otevřen">Nábor</button></div>
         </div>
 
@@ -199,14 +199,14 @@ table.fleet td.soon { text-align: center; color: #7a5c0b; font-style: italic; }
         <div class="division-card">
             <h3>Field Training Officer (FTO)</h3>
             <p>Výcvikový program sboru. Zkušení instruktoři vedou nové příslušníky v terénu, hodnotí jejich výkon a připravují je na samostatnou službu.</p>
-            <p style="margin-top: .5rem"><span style="display: inline-block;margin: .2rem .4rem .2rem 0;padding: .15rem .6rem;border-radius: 4px;background: #1f4d36;color: #fff;font-size: .8rem;font-weight: 700">Velitel: Fabio Beluci</span></p>
+            <p style="margin-top: .5rem"><span style="display: inline-block;margin: .2rem .4rem .2rem 0;padding: .15rem .6rem;border-radius: 4px;background: #16386b;color: #fff;font-size: .8rem;font-weight: 700">Velitel: Fabio Beluci</span></p>
             <div class="division-actions"><button type="button" class="btn-nabor" disabled aria-disabled="true" title="Nábor momentálně není otevřen">Nábor</button></div>
         </div>
 
         <div class="division-card">
             <h3>Internal Affairs Bureau (IAB)</h3>
             <p>Vnitřní inspekce sboru. Prověřuje stížnosti veřejnosti, vyšetřuje možné zneužití pravomocí a dbá na dodržování předpisů a etického kodexu.</p>
-            <p style="margin-top: .5rem"><span style="display: inline-block;margin: .2rem .4rem .2rem 0;padding: .15rem .6rem;border-radius: 4px;background: #1f4d36;color: #fff;font-size: .8rem;font-weight: 700">Velitel: Ryan Valentino</span><span style="display: inline-block;margin: .2rem .4rem .2rem 0;padding: .15rem .6rem;border-radius: 4px;background: #1f4d36;color: #fff;font-size: .8rem;font-weight: 700">Zástupce velitele: Brian Carter</span></p>
+            <p style="margin-top: .5rem"><span style="display: inline-block;margin: .2rem .4rem .2rem 0;padding: .15rem .6rem;border-radius: 4px;background: #16386b;color: #fff;font-size: .8rem;font-weight: 700">Velitel: Ryan Valentino</span><span style="display: inline-block;margin: .2rem .4rem .2rem 0;padding: .15rem .6rem;border-radius: 4px;background: #16386b;color: #fff;font-size: .8rem;font-weight: 700">Zástupce velitele: Brian Carter</span></p>
             <div class="division-actions"><button type="button" class="btn-nabor" disabled aria-disabled="true" title="Nábor momentálně není otevřen">Nábor</button></div>
         </div>
 
@@ -216,15 +216,15 @@ table.fleet td.soon { text-align: center; color: #7a5c0b; font-style: italic; }
     <footer class="site-footer">
         <div class="wrap foot-grid">
             <div class="foot-brand">
-                <img src="logo.png?v=3" alt="">
+                <img src="logo.png?v=4" alt="">
                 <div>
-                    <small>County of Los Santos</small>
-                    <b>Los Santos County Sheriff's Department</b>
-                    <p>A Tradition of Service. Šerifský úřad okresu Los Santos: hlídková služba, vazba, soudní služba a pomoc veřejnosti.</p>
+                    <small>City of Los Santos</small>
+                    <b>Los Santos Police Department</b>
+                    <p>To Protect and to Serve. Policejní sbor města Los Santos: hlídková služba, vyšetřování, doprava a pomoc veřejnosti.</p>
                 </div>
             </div>
             <div>
-                <h4>Úřad šerifa</h4>
+                <h4>Policejní sbor</h4>
                 <ul><li><a href="o-nas.html">O nás</a></li><li><a href="o-nas.html#poslani">Poslání a hodnoty</a></li><li><a href="vedeni.html">Vedení</a></li><li><a href="stanice.html">Stanice</a></li><li><a href="divize.html">Divize</a></li><li><a href="historie.html">Historie</a></li></ul>
             </div>
             <div>
@@ -238,13 +238,13 @@ table.fleet td.soon { text-align: center; color: #7a5c0b; font-style: italic; }
         </div>
         <div class="foot-legal">
             <div class="wrap">
-                <span>© 2026 County of Los Santos · Los Santos County Sheriff's Department</span>
-                <span>Fiktivní šerifský úřad herního (RP) serveru, bez vazby na skutečné úřady.</span>
+                <span>© 2026 City of Los Santos · Los Santos Police Department</span>
+                <span>Fiktivní policejní sbor herního (RP) serveru, bez vazby na skutečné úřady.</span>
             </div>
         </div>
     </footer>
 
     <script src="config.js"></script>
-    <script src="divize-app.js?v=6"></script>
+    <script src="divize-app.js?v=7"></script>
 </body>
 </html>

@@ -3,18 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LSSD — Vozový Park</title>
-    <link rel="icon" type="image/png" href="logo.png?v=3">
-    <link rel="apple-touch-icon" href="logo.png?v=3">
+    <title>LSPD — Vozový Park</title>
+    <link rel="icon" type="image/png" href="logo.png?v=4">
+    <link rel="apple-touch-icon" href="logo.png?v=4">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600&display=swap">
-    <link rel="stylesheet" href="sast.css?v=5">
+    <link rel="stylesheet" href="sast.css?v=6">
     <style>
 .division-card {
             background-color: #ffffff;
-            border: 1px solid #dedbd0;
-            border-left: 5px solid #2b6447;
+            border: 1px solid #d9dde5;
+            border-left: 5px solid #24528f;
             border-radius: 4px;
             padding: 1.5rem;
             margin-bottom: 1.5rem;
@@ -22,10 +22,10 @@
         }
 .division-card:hover {
             transform: translateY(-2px);
-            border-left-color: #2b6447;
+            border-left-color: #24528f;
         }
 .division-card h3 {
-            color: #2b6447;
+            color: #24528f;
             margin-bottom: 0.5rem;
             font-size: 1.4rem;
         }
@@ -34,8 +34,8 @@
         }
 .f-tools { display: flex; gap: .5rem; justify-content: flex-end; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
 .f-meta { color: #5d6879; font-size: .8rem; margin-right: auto; }
-.f-btn { font: inherit; font-weight: 700; font-size: .85rem; cursor: pointer; border-radius: 6px; padding: .5rem .9rem; border: 1px solid #2b6447; background: #1f4d36; color: #fff; }
-.f-btn.ghost { background: #fff; color: #1f4d36; border-color: #94a3b8; }
+.f-btn { font: inherit; font-weight: 700; font-size: .85rem; cursor: pointer; border-radius: 6px; padding: .5rem .9rem; border: 1px solid #24528f; background: #16386b; color: #fff; }
+.f-btn.ghost { background: #fff; color: #16386b; border-color: #94a3b8; }
 .f-btn.ok { background: #166534; border-color: #22c55e; }
 .f-btn.danger { background: #fff; color: #b91c1c; border-color: #fca5a5; }
 .f-btn.sm { padding: .2rem .55rem; font-size: .75rem; }
@@ -44,49 +44,49 @@
 .f-msg.err { display: block; background: #fee2e2; border: 1px solid #dc2626; color: #7f1d1d; }
 .f-empty { text-align: center; color: #5d6879; padding: 1.5rem; }
 .f-div { margin-bottom: 2rem; }
-.f-div-head { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; border-bottom: 3px solid #1f4d36; padding-bottom: .4rem; margin-bottom: 1rem; }
-.f-div-head h3 { margin: 0; color: #0f3324; font-size: 1.25rem; }
+.f-div-head { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; border-bottom: 3px solid #16386b; padding-bottom: .4rem; margin-bottom: 1rem; }
+.f-div-head h3 { margin: 0; color: #0b1f3f; font-size: 1.25rem; }
 .f-div-head input { font: inherit; font-weight: 700; font-size: 1.05rem; padding: .3rem .5rem; border: 1px solid #cbd5e1; border-radius: 4px; }
 .f-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
-.f-car { background: #fff; border: 1px solid #dbe3ee; border-top: 4px solid #1f4d36; border-radius: 4px; overflow: hidden; display: flex; flex-direction: column; }
+.f-car { background: #fff; border: 1px solid #dbe3ee; border-top: 4px solid #16386b; border-radius: 4px; overflow: hidden; display: flex; flex-direction: column; }
 .f-img { aspect-ratio: 16/9; background: #e2e8f0 center/cover no-repeat; display: flex; align-items: center; justify-content: center; color: #5d6879; font-size: 2.5rem; }
 .f-body { padding: .8rem 1rem 1rem; flex: 1; }
-.f-name { font-weight: 800; color: #0f3324; font-size: 1.05rem; }
+.f-name { font-weight: 800; color: #0b1f3f; font-size: 1.05rem; }
 .f-purpose { color: #475569; font-size: .88rem; margin: .3rem 0 .5rem; }
 .f-status { display: inline-block; font-size: .72rem; font-weight: 700; padding: .1rem .5rem; border-radius: 4px; background: #dcfce7; color: #166534; margin-bottom: .4rem; }
 .f-status.off { background: #fee2e2; color: #991b1b; }
 .f-ranks { display: flex; flex-wrap: wrap; gap: .25rem; }
-.f-rank { font-size: .7rem; font-weight: 700; padding: .1rem .45rem; border-radius: 4px; background: #e0e7ff; color: #1f4d36; }
+.f-rank { font-size: .7rem; font-weight: 700; padding: .1rem .45rem; border-radius: 4px; background: #e0e7ff; color: #16386b; }
 .f-car.edit .f-body label { display: block; font-size: .7rem; color: #5d6879; text-transform: uppercase; letter-spacing: .4px; margin-top: .4rem; }
 .f-car.edit input[type=text], .f-car.edit textarea, .f-car.edit select { width: 100%; font: inherit; font-size: .85rem; padding: .3rem .45rem; border: 1px solid #cbd5e1; border-radius: 4px; }
 .f-rank-pick { display: grid; grid-template-columns: 1fr 1fr; gap: .1rem .5rem; font-size: .78rem; margin-top: .2rem; }
 .f-rank-pick label { text-transform: none !important; letter-spacing: 0 !important; color: #334155 !important; font-size: .78rem !important; margin: 0 !important; display: flex !important; gap: .3rem; align-items: center; }
 .f-row { display: flex; gap: .3rem; flex-wrap: wrap; margin-top: .6rem; }
-.soon-badge { display: inline-block; background: #1f4d36; color: #fff; border: 1px solid #2b6447; padding: .25rem .8rem; border-radius: 4px; font-size: .8rem; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; margin-left: .6rem; vertical-align: middle; }
+.soon-badge { display: inline-block; background: #16386b; color: #fff; border: 1px solid #24528f; padding: .25rem .8rem; border-radius: 4px; font-size: .8rem; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; margin-left: .6rem; vertical-align: middle; }
 table.fleet { width: 100%; border-collapse: collapse; margin-top: 1rem; background: #ffffff; color: #16202e; }
-table.fleet th, table.fleet td { padding: .8rem 1rem; text-align: left; border-bottom: 1px solid #1f4d36; }
-table.fleet th { background: #1f4d36; color: #fff; text-transform: uppercase; font-size: .8rem; letter-spacing: .5px; }
+table.fleet th, table.fleet td { padding: .8rem 1rem; text-align: left; border-bottom: 1px solid #16386b; }
+table.fleet th { background: #16386b; color: #fff; text-transform: uppercase; font-size: .8rem; letter-spacing: .5px; }
 table.fleet td.soon { text-align: center; color: #7a5c0b; font-style: italic; }
     </style>
-    <script src="sasp-embed.js?v=5"></script>
-    <script src="sasp-gate.js?v=4"></script>
+    <script src="sasp-embed.js?v=6"></script>
+    <script src="sasp-gate.js?v=5"></script>
 </head>
 <body>
     <a class="skip" href="#obsah">Přeskočit na obsah</a>
     <header class="site-header">
         <a class="brand" href="index.html">
-            <img src="logo.png?v=3" alt="Hvězda Los Santos County Sheriff">
+            <img src="logo.png?v=4" alt="Znak Los Santos Police Department">
             <span class="brand-text">
-                <span class="brand-county">Los Santos County</span>
-                <span class="brand-name">Sheriff's Department</span>
+                <span class="brand-county">Los Santos</span>
+                <span class="brand-name">Police Department</span>
             </span>
         </a>
         <nav class="site-nav" aria-label="Hlavní navigace">
             <ul>
-                <li class="has-sub"><a href="o-nas.html">Váš LSSD</a><ul><li><a href="o-nas.html">O nás</a></li><li><a href="o-nas.html#poslani">Poslání a hodnoty</a></li><li><a href="vedeni.html">Vedení</a></li><li><a href="stanice.html">Stanice šerifa</a></li><li><a href="divize.html">Divize</a></li><li><a href="historie.html">Historie</a></li></ul></li>
+                <li class="has-sub"><a href="o-nas.html">Váš LSPD</a><ul><li><a href="o-nas.html">O nás</a></li><li><a href="o-nas.html#poslani">Poslání a hodnoty</a></li><li><a href="vedeni.html">Vedení</a></li><li><a href="stanice.html">Policejní stanice</a></li><li><a href="divize.html">Divize</a></li><li><a href="historie.html">Historie</a></li></ul></li>
                 <li class="has-sub"><a href="informace.html">Pro veřejnost</a><ul><li><a href="informace.html">Služby a informace</a></li><li><a href="informace.html#nahlaseni">Nahlášení události</a></li><li><a href="formalcomplaint.html">Podat stížnost</a></li></ul></li>
                 <li class="has-sub"><a href="media.html">Novinky</a><ul><li><a href="media.html">Novinky a tiskové zprávy</a></li><li><a href="galerie.html">Fotogalerie</a></li></ul></li>
-                <li class="has-sub"><a href="kariera.html">Kariéra</a><ul><li><a href="kariera.html">Práce u LSSD</a></li><li><a href="nabor.html">Náborová přihláška</a></li></ul></li>
+                <li class="has-sub"><a href="kariera.html">Kariéra</a><ul><li><a href="kariera.html">Práce u LSPD</a></li><li><a href="nabor.html">Náborová přihláška</a></li></ul></li>
                 <li><a href="kontakty.html">Kontakty</a></li>
             </ul>
         </nav>
@@ -99,8 +99,8 @@ table.fleet td.soon { text-align: center; color: #7a5c0b; font-style: italic; }
         <a href="index.html" class="btn-back">&larr; Zpět na hlavní stránku</a>
 
         <div class="page-title">
-            <h2>Vozový Park LSSD</h2>
-            <p>Přehled služebních vozidel Los Santos County Sheriff's Department, jejich určení, přidělení k divizím a hodností, které je smí používat.</p>
+            <h2>Vozový Park LSPD</h2>
+            <p>Přehled služebních vozidel Los Santos Police Department, jejich určení, přidělení k divizím a hodností, které je smí používat.</p>
         </div>
 
         <div id="fMsg" class="f-msg"></div>
@@ -118,15 +118,15 @@ table.fleet td.soon { text-align: center; color: #7a5c0b; font-style: italic; }
     <footer class="site-footer">
         <div class="wrap foot-grid">
             <div class="foot-brand">
-                <img src="logo.png?v=3" alt="">
+                <img src="logo.png?v=4" alt="">
                 <div>
-                    <small>County of Los Santos</small>
-                    <b>Los Santos County Sheriff's Department</b>
-                    <p>A Tradition of Service. Šerifský úřad okresu Los Santos: hlídková služba, vazba, soudní služba a pomoc veřejnosti.</p>
+                    <small>City of Los Santos</small>
+                    <b>Los Santos Police Department</b>
+                    <p>To Protect and to Serve. Policejní sbor města Los Santos: hlídková služba, vyšetřování, doprava a pomoc veřejnosti.</p>
                 </div>
             </div>
             <div>
-                <h4>Úřad šerifa</h4>
+                <h4>Policejní sbor</h4>
                 <ul><li><a href="o-nas.html">O nás</a></li><li><a href="o-nas.html#poslani">Poslání a hodnoty</a></li><li><a href="vedeni.html">Vedení</a></li><li><a href="stanice.html">Stanice</a></li><li><a href="divize.html">Divize</a></li><li><a href="historie.html">Historie</a></li></ul>
             </div>
             <div>
@@ -140,8 +140,8 @@ table.fleet td.soon { text-align: center; color: #7a5c0b; font-style: italic; }
         </div>
         <div class="foot-legal">
             <div class="wrap">
-                <span>© 2026 County of Los Santos · Los Santos County Sheriff's Department</span>
-                <span>Fiktivní šerifský úřad herního (RP) serveru, bez vazby na skutečné úřady.</span>
+                <span>© 2026 City of Los Santos · Los Santos Police Department</span>
+                <span>Fiktivní policejní sbor herního (RP) serveru, bez vazby na skutečné úřady.</span>
             </div>
         </div>
     </footer>
@@ -150,8 +150,8 @@ table.fleet td.soon { text-align: center; color: #7a5c0b; font-style: italic; }
     <script>
     // Vozový park: čtou přihlášení, upravuje Captain a výš. Obrázky se ukládají do workeru.
     (function () {
-        var RANKS = ["Trainee", "Deputy Sheriff", "Deputy Sheriff Bonus I", "Deputy Sheriff Bonus II", "Deputy Sheriff Master FTO",
-            "Sergeant", "Lieutenant", "Captain", "Area Commander", "Division Chief", "Assistant Sheriff", "Undersheriff", "Sheriff"];
+        var RANKS = ["Trainee", "Police Officer", "Police Officer Bonus I", "Police Officer Bonus II", "Police Officer Master FTO",
+            "Sergeant", "Lieutenant", "Captain", "Area Commander", "Division Chief", "Deputy Chief", "Assistant Chief", "Chief of Police"];
         var STATUS = ["V provozu", "V opravě", "Vyřazeno"];
         // Divize podle rosteru (pevný seznam)
         var DIVS = [["PATROL", "Patrol Division"], ["ASB", "Administration and Standards Bureau (ASB)"], ["TEU", "Traffic Enforcement Unit (TEU)"], ["GIU", "Gang Intelligence Unit (GIU)"],
