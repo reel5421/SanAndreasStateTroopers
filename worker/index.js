@@ -22,11 +22,23 @@ const REQUIRED_ROLE_ID = "1579511675122483350";   // role pro vstup do interní 
 const ANNOUNCE_CHANNELS = { ooc: "1546913029122171023", ic: "1579514046959460494" };
 // ID serveru se zjistí z IC kanálu přes bota (nebo nastav proměnnou GUILD_ID)
 let GUILD_ID = "";
+let guildError = "";   // proč se server nenašel (kód chyby pro login.html)
 async function resolveGuild(env) {
     if (GUILD_ID) return GUILD_ID;
     if (env.GUILD_ID && /^\d+$/.test(env.GUILD_ID)) return (GUILD_ID = env.GUILD_ID);
-    const r = await fetch(`https://discord.com/api/channels/${ANNOUNCE_CHANNELS.ic}`, { headers: { Authorization: `Bot ${env.BOT_TOKEN}` } });
-    if (r.ok) { const c = await r.json(); if (c.guild_id) GUILD_ID = c.guild_id; }
+    const headers = { Authorization: `Bot ${env.BOT_TOKEN}` };
+    guildError = '';
+    const r = await fetch(`https://discord.com/api/channels/${ANNOUNCE_CHANNELS.ic}`, { headers });
+    if (r.ok) { const c = await r.json(); if (c.guild_id) return (GUILD_ID = c.guild_id); }
+    // Kanál nejde přečíst (smazaný, bot do něj nevidí): najít server, na kterém je bot i role pro web
+    const gr = await fetch('https://discord.com/api/users/@me/guilds', { headers });
+    if (!gr.ok) { guildError = gr.status === 401 ? 'bot_token' : 'discord_down'; return ''; }
+    const guilds = await gr.json();
+    for (const g of guilds.slice(0, 10)) {
+        const rr = await fetch(`https://discord.com/api/guilds/${g.id}/roles`, { headers });
+        if (rr.ok && (await rr.json()).some(x => x.id === REQUIRED_ROLE_ID)) return (GUILD_ID = g.id);
+    }
+    guildError = guilds.length ? 'bot_role' : 'bot_no_server';
     return GUILD_ID;
 }
 const WORKER_URL = "https://sast-auth.ajvyk1976.workers.dev";
@@ -173,7 +185,8 @@ async function handleLogin(url, env) {
     const fail = (code) => Response.redirect(`${site}/login.html?error=${code}`, 302);
     const code = url.searchParams.get('code');
     if (!code) return fail('no_code');
-    if (!env.CLIENT_SECRET || !env.SESSION_SECRET) return fail('server_config');
+    if (!env.CLIENT_SECRET || !env.SESSION_SECRET || !env.BOT_TOKEN) return fail('server_config');
+    if (!(await resolveGuild(env))) return fail(guildError || 'server_config');
 
     let tokenData;
     try {
@@ -192,7 +205,6 @@ async function handleLogin(url, env) {
     } catch (_) { return fail('auth_failed'); }
     if (!tokenData || !tokenData.access_token) return fail('auth_failed');
 
-    if (!(await resolveGuild(env))) return fail('server_config');
 
     // Člen serveru? Jinak je to civilista (přihlášený přes Discord, ale bez přístupu do interního systému).
     let member = null;
