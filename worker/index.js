@@ -42,12 +42,12 @@ const RENAMES = [
     [/Los Santos County Sheriff(?:'|’|&#39;)s Department/g, 'Los Santos Police Department'], [/LOS SANTOS COUNTY SHERIFF(?:'|’|&#39;)S DEPARTMENT/g, 'LOS SANTOS POLICE DEPARTMENT'],
     [/Hvězda Los Santos County Sheriff/g, 'Znak Los Santos Police Department'], [/Sheriff, Los Santos County/g, 'Chief of Police, Los Santos Police Department'],
     [/\bLSSD\b/g, 'LSPD'], [/@lssd\.gov/g, '@lspd.gov'], [/logo\.png\?v=[23]/g, 'logo.png?v=4'],
-    [/\bUnder ?[Ss]heriff\b/g, 'Assistant Chief'], [/\bAssistant Sheriff\b/g, 'Deputy Chief'], [/\bDeputy Sheriff\b/g, 'Police Officer'], [/\bDeputy Trainee\b/g, 'Trainee'],
-    [/\bSheriff\b/g, 'Chief of Police'],
+    [/\bunder ?sheriff\b/gi, 'Assistant Chief'], [/\bassistant sheriff\b/gi, 'Deputy Chief'], [/\bdeputy sheriff\b/gi, 'Police Officer'], [/\bDeputy Trainee\b/g, 'Trainee'],
+    [/\bsheriff\b/gi, 'Chief of Police'],
     [/([Šš])erifsk(?:ý|ého|ému|ým|ém) úřad(u|em)?/g, (_, c, e) => (c === 'Š' ? 'P' : 'p') + ({ u: 'olicejního sboru', em: 'olicejním sborem' }[e] || 'olicejní sbor')],
     [/okres Los Santos/g, 'město Los Santos'], [/okresu Los Santos/g, 'města Los Santos'], [/okrese Los Santos/g, 'městě Los Santos'],
     [/Stanice šerifa/g, 'Policejní stanice'], [/stanice šerifa/g, 'policejní stanice'], [/stanici šerifa/g, 'policejní stanici'],
-    [/\bDeputies\b/g, 'Policisté'], [/\bdeputies\b/g, 'policisté'], [/\bdeputyho\b/g, 'policisty'], [/\bdeputy\b(?! sheriff)/g, 'policista'],
+    [/\bDeputies\b/g, 'Policisté'], [/\bdeputies\b/g, 'policisté'], [/\bdeputyho\b/g, 'policisty'], [/\bdeputy\b/g, 'policista'],
     [/hvězdu šerifa/g, 'policejní odznak'], [/Hvězda šerifa/g, 'Policejní odznak'],
 ];
 const RENAMED_AT = '2026-12-24T00:00:00.000Z';   // co se uložilo později, je už LSPD a nepřepisuje se
@@ -55,7 +55,7 @@ const readStored = (st) => (!st ? null : st.meta && st.meta.at >= RENAMED_AT ? s
 const rebrand = (v) => {
     if (typeof v === 'string') return RENAMES.reduce((t, [a, b]) => t.replace(a, b), v);
     if (Array.isArray(v)) return v.map(rebrand);
-    if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, rebrand(x)]));
+    if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === 'claimMin' ? x : rebrand(x)]));
     return v;
 };
 const newLogo = (u) => /\/logo\.png(\?.*)?$/.test(u) ? LOGO_URL : u;   // staré odkazy na logo -> LSPD odznak
