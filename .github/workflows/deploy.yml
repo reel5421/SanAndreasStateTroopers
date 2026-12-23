@@ -1,6 +1,6 @@
 # Po každém sloučení do main nahraje web na hosting lspd.page.gd (FTP přes TLS).
 # Potřebuje secrets FTP_USER a FTP_PASSWORD (Settings -> Secrets and variables -> Actions).
-# Na hostingu nic nemaže; původní .htaccess z WordPressu se jednou odloží jako .htaccess-wordpress.
+# Na hostingu maže jen zrušené stránky vyjmenované níže; původní .htaccess z WordPressu se jednou odloží jako .htaccess-wordpress.
 name: Nahrát web na lspd.page.gd
 on:
   push:
@@ -13,6 +13,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     env:
       FTP_USER: ${{ secrets.FTP_USER }}
       LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
@@ -44,5 +45,12 @@ jobs:
           echo 'get .htaccess -o old/.htaccess' >> backup.lftp
           lftp -f backup.lftp || echo "Na hostingu zatím není .htaccess."
           if grep -q "BEGIN WordPress" old/.htaccess 2>/dev/null; then cp old/.htaccess site/.htaccess-wordpress; fi
+          # Zrušené stránky (mirror sám nic nemaže)
+          echo 'rm -f booking.html trafficincident.html' >> run.lftp
           echo 'mirror -R --no-perms --verbose site .' >> run.lftp
-          lftp -f run.lftp
+          # Hosting občas přenos přeruší, proto až tři pokusy
+          for i in 1 2 3; do
+            if lftp -f run.lftp; then exit 0; fi
+            echo "Pokus $i se nepovedl."; sleep 10
+          done
+          echo "::error::Nahrání se nepovedlo ani na třetí pokus."; exit 1

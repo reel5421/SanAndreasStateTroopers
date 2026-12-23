@@ -132,7 +132,7 @@
 <script>
 (function(){
   var d=document.querySelector(".discord-btn"); d.href+="&state="+encodeURIComponent(location.origin);
-  var m={no_code:"Přihlášení nebylo dokončeno. Zkus to znovu.",auth_failed:"Discord přihlášení selhalo (zkontroluj CLIENT_SECRET a redirect URI).",not_in_server:"Nejsi členem LSPD Discord serveru.",bot_token:"Discord odmítl token bota. V Cloudflare je potřeba vložit nový BOT_TOKEN.",bot_no_server:"Bot není na žádném Discord serveru. Je potřeba ho znovu pozvat.",bot_role:"Bot nenašel na Discord serveru roli pro web. Je na jiném serveru, nebo byla role smazaná.",discord_down:"Discord teď neodpovídá. Zkus to za chvíli.",no_role:"Nemáš požadovanou roli LSPD.",server_config:"Worker není dokončen: chybí secret (SESSION_SECRET, CLIENT_SECRET nebo BOT_TOKEN), nebo bot není na serveru."};
+  var m={no_code:"Přihlášení nebylo dokončeno. Zkus to znovu.",auth_failed:"Discord přihlášení selhalo (zkontroluj CLIENT_SECRET a redirect URI).",not_in_server:"Nejsi členem LSPD Discord serveru.",bot_token:"Discord odmítl token bota. V Cloudflare je potřeba vložit nový BOT_TOKEN.",bot_no_server:"Bot není na Discord serveru LSPD. Je potřeba ho tam pozvat.",bot_role:"Bot nenašel na Discord serveru roli pro web. Je na jiném serveru, nebo byla role smazaná.",discord_down:"Discord teď neodpovídá. Zkus to za chvíli.",no_role:"Nemáš požadovanou roli LSPD.",server_config:"Worker není dokončen: chybí secret (SESSION_SECRET, CLIENT_SECRET nebo BOT_TOKEN), nebo bot není na serveru."};
   var e=new URLSearchParams(location.search).get("error"); if(!e) return;
   var b=document.getElementById("loginError"); b.textContent=m[e]||("Chyba přihlášení: "+e); b.style.display="block";
 })();

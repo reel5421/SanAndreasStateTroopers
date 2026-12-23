@@ -3,15 +3,15 @@
 Jeden Cloudflare Worker dělá dvě věci:
 
 1. **Přihlášení přes Discord** (`GET /?code=…`) – vydá **podepsaný token** (HMAC‑SHA256, platnost 12 h). Člen serveru s rolí SASP = příslušník (`a:1`, hodnost z rolí); kdokoli jiný = `Civilista` (`a:0`), vidí web, ale ne interní systém ani interní formuláře (403).
-2. **Proxy formulářů** (`POST /submit/<patrol|booking|traffic|complaint>`) – webhook URL jsou jen v Cloudflare, ne v kódu webu.
-   - patrol, booking, traffic vyžadují `Authorization: Bearer <token>`; stížnosti jsou veřejné.
+2. **Proxy formulářů** (`POST /submit/<patrol|complaint|recruit>`) – webhook URL jsou jen v Cloudflare, ne v kódu webu.
+   - patrol vyžaduje `Authorization: Bearer <token>`; stížnosti jsou veřejné.
    - povolené Originy (`ALLOWED_ORIGINS`), limit velikosti, whitelist polí embedu, bez `content`/pingů, jméno odesílatele se doplní z tokenu.
 
 ## Nasazení
 1. Cloudflare → Workers → `sast-auth` → Edit code → vlož `worker/index.js` → Deploy.
 2. Settings → Variables and Secrets → přidej jako **Secret**:
    `CLIENT_SECRET`, `BOT_TOKEN`, `SESSION_SECRET` (náhodný řetězec, `openssl rand -hex 32`),
-   `WEBHOOK_PATROL`, `WEBHOOK_BOOKING`, `WEBHOOK_TRAFFIC`, `WEBHOOK_COMPLAINT`, `WEBHOOK_RECRUIT` (náborové přihlášky).
+   `WEBHOOK_PATROL`, `WEBHOOK_COMPLAINT`, `WEBHOOK_RECRUIT` (náborové přihlášky), `WEBHOOK_OOC` a `WEBHOOK_IC` (oznámení; bez nich je píše bot).
 3. Proměnné z `wrangler.toml` (`ALLOWED_ORIGINS`, `AVATAR_URL`) přidej jako obyčejné Variables (nebo nasaď přes `npx wrangler deploy`).
 4. **Po úniku v chatu/kódu resetuj**: Client Secret (Developer Portal → OAuth2 → Reset Secret), Bot Token (Bot → Reset Token) a staré webhooky smaž a vytvoř nové.
 
