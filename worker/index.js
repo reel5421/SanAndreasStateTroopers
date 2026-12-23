@@ -31,6 +31,8 @@ async function resolveGuild(env) {
 }
 const WORKER_URL = "https://sast-auth.ajvyk1976.workers.dev";
 const SITE_URL = "https://lssd.site";   // adresa webu LSSD
+// Další adresy, na které se smí po přihlášení vrátit propustka (login.html pošle svou adresu ve "state").
+const LOGIN_SITES = [SITE_URL, "https://lspd.page.gd"];
 // LSSD hvězda pro Discord (avatar webhooku, ikony a náhled ve zprávách). Nový název souboru,
 // aby Discord nepoužil starou uloženou kopii loga.
 const LOGO_URL = "https://raw.githubusercontent.com/reel5421/SanAndreasStateTroopers/main/lssd-logo.png";
@@ -144,7 +146,9 @@ async function verifyTokenRaw(token, secret) {
 
 /* ---------- přihlášení přes Discord ---------- */
 async function handleLogin(url, env) {
-    const fail = (code) => Response.redirect(`${SITE_URL}/login.html?error=${code}`, 302);
+    const state = url.searchParams.get('state');
+    const site = LOGIN_SITES.includes(state) ? state : SITE_URL;
+    const fail = (code) => Response.redirect(`${site}/login.html?error=${code}`, 302);
     const code = url.searchParams.get('code');
     if (!code) return fail('no_code');
     if (!env.CLIENT_SECRET || !env.SESSION_SECRET) return fail('server_config');
@@ -220,7 +224,7 @@ async function handleLogin(url, env) {
         exp: Math.floor(Date.now() / 1000) + TOKEN_TTL_SECONDS,
     }, env.SESSION_SECRET);
 
-    return Response.redirect(`${SITE_URL}/index.html?auth=ok&token=${encodeURIComponent(token)}`, 302);
+    return Response.redirect(`${site}/index.html?auth=ok&token=${encodeURIComponent(token)}`, 302);
 }
 
 /* ---------- formuláře: kontrola a odeslání na webhook ---------- */
