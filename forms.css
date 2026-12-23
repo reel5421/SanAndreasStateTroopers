@@ -1,4 +1,4 @@
-/* LSPD — vzhled formulářů a dokumentů (patrol, booking, traffic, stížnost, oznámení, soukromá zpráva).
+/* LSPD — vzhled formulářů a dokumentů (patrol, stížnost, oznámení, soukromá zpráva).
    Stejný styl jako náborová přihláška: čistá karta, části s nadpisy, popisky ve větě. */
 :root {
     --navy: #0b1f3f; --navy-2: #16386b; --gold: #b8963a; --gold-2: #d4b765;

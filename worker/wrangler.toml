@@ -25,7 +25,7 @@ simple = { limit = 5, period = 60 }
 #   npx wrangler secret put BOT_TOKEN
 #   npx wrangler secret put SESSION_SECRET
 #   npx wrangler secret put WEBHOOK_PATROL
-#   npx wrangler secret put WEBHOOK_BOOKING
-#   npx wrangler secret put WEBHOOK_TRAFFIC
+#   npx wrangler secret put WEBHOOK_OOC
+#   npx wrangler secret put WEBHOOK_IC
 #   npx wrangler secret put WEBHOOK_COMPLAINT
 #   npx wrangler secret put WEBHOOK_RECRUIT   (náborové přihlášky z nabor.html)

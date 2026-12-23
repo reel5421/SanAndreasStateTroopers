@@ -3,12 +3,13 @@
  *
  * 1) Přihlášení (GET /?code=...): ověří člena na Discord serveru a roli LSPD, zjistí hodnost
  *    a vrátí na web PODEPSANOU propustku (token) platnou 12 hodin.
- * 2) Formuláře (POST /submit/<patrol|booking|traffic|complaint>): drží webhooky v tajných
- *    proměnných. Patrol, booking a traffic vyžadují platnou propustku; stížnost je veřejná.
+ * 2) Formuláře (POST /submit/<patrol|complaint|recruit>): drží webhooky v tajných
+ *    proměnných. Patrol vyžaduje platnou propustku příslušníka; stížnost je veřejná.
  *
  * TAJNÉ ÚDAJE se nastavují v Cloudflare (Settings → Variables and Secrets → Secret), NIKDY v kódu:
  *   CLIENT_SECRET, BOT_TOKEN, SESSION_SECRET (náhodný řetězec, např. `openssl rand -hex 32`),
- *   WEBHOOK_PATROL, WEBHOOK_BOOKING, WEBHOOK_TRAFFIC, WEBHOOK_COMPLAINT, WEBHOOK_RECRUIT (náborové přihlášky)
+ *   WEBHOOK_PATROL, WEBHOOK_COMPLAINT, WEBHOOK_RECRUIT (náborové přihlášky),
+ *   WEBHOOK_OOC a WEBHOOK_IC (oznámení; bez nich je do kanálu píše bot)
  * Proměnné (nejsou tajné): ALLOWED_ORIGINS, volitelně GUILD_ID (AVATAR_URL se už nepoužívá, logo je LOGO_URL)
  *
  * 3) Oznámení a soukromé zprávy (jen Captain a výš): GET /members, POST /announce, POST /dm.
@@ -17,9 +18,9 @@
 
 // Veřejná nastavení (identifikátory, žádná tajemství)
 const CLIENT_ID = "1579503372019699865";
-const REQUIRED_ROLE_ID = "1579511675122483350";   // role pro vstup do interní části webu
+const REQUIRED_ROLE_ID = "1512901258489499836";   // role pro vstup do interní části webu
 // Kanály pro oznámení (Captain a výš): OOC a IC
-const ANNOUNCE_CHANNELS = { ooc: "1546913029122171023", ic: "1579514046959460494" };
+const ANNOUNCE_CHANNELS = { ooc: "1512901260309692564", ic: "1512901260767006827" };
 // Discord server LSPD (Los Santos Police Department I Storm RP). Jiný server lze nastavit proměnnou GUILD_ID.
 const HOME_GUILD = "1512901258489499829";
 let GUILD_ID = "";
@@ -61,6 +62,9 @@ const RENAMES = [
     [/okres Los Santos/g, 'město Los Santos'], [/okresu Los Santos/g, 'města Los Santos'], [/okrese Los Santos/g, 'městě Los Santos'],
     [/Stanice šerifa/g, 'Policejní stanice'], [/stanice šerifa/g, 'policejní stanice'], [/stanici šerifa/g, 'policejní stanici'],
     [/\bDeputies\b/g, 'Policisté'], [/\bdeputies\b/g, 'policisté'], [/\bdeputyho\b/g, 'policisty'], [/\bdeputy\b/g, 'policista'],
+    // Zrušené formuláře (booking, dopravní přestupky) v dříve uloženém SOP
+    [/a vyplňte booking \(viz kapitola 7\)/g, 'a zatčení uveďte v zápisu patroly (viz kapitola 7)'],
+    [/\s*<div class="code-item"><strong>(?:Booking|Traffic Incident):<\/strong>[^<]*<\/div>/g, ''],
     [/hvězdu šerifa/g, 'policejní odznak'], [/Hvězda šerifa/g, 'Policejní odznak'],
 ];
 const RENAMED_AT = '2026-12-24T00:00:00.000Z';   // co se uložilo později, je už LSPD a nepřepisuje se
@@ -106,8 +110,6 @@ const TOKEN_TTL_SECONDS = 12 * 60 * 60;
 
 const FORMS = {
     patrol:    { secret: 'WEBHOOK_PATROL',    username: 'LSPD Patrol Records',   auth: true },
-    booking:   { secret: 'WEBHOOK_BOOKING',   username: 'LSPD Booking System',   auth: true },
-    traffic:   { secret: 'WEBHOOK_TRAFFIC',   username: 'LSPD Traffic Records',  auth: true },
     complaint: { secret: 'WEBHOOK_COMPLAINT', username: 'LSPD Internal Affairs', auth: false },
     // náborová přihláška: stačí přihlášení přes Discord (uchazeč ještě není příslušník), 1 přihláška za 24 h
     recruit:   { secret: 'WEBHOOK_RECRUIT',   username: 'LSPD Recruitment',      auth: 'login', cooldown: 24 * 3600 },
@@ -240,7 +242,7 @@ async function handleLogin(url, env) {
                     .filter(r => member.roles.includes(r.id) && r.id !== REQUIRED_ROLE_ID && r.name !== '@everyone' && !IGNORE_RE.test(r.name.replace(/[-=*|\u2010-\u2015\u2500-\u257F_\s]/g, '').length ? r.name.trim() : ''))
                     .sort((a, b) => b.position - a.position);
                 const rr = mine.find(r => rankKey(r.name));
-                if (rr) rank = rankName(rr.name); else if (mine.length) rank = mine[0].name.replace(/[-=*|]/g, '').trim();
+                if (rr) rank = roleTitle(rr.name); else if (mine.length) rank = roleTitle(mine[0].name) || rank;
                 isCommand = mine.some(r => isCommandRole(r.name));
             }
         } catch (_) { /* zůstane výchozí hodnost */ }
@@ -452,9 +454,10 @@ async function handleMessaging(request, url, env) {
         const channels = target === 'both' ? [ANNOUNCE_CHANNELS.ooc, ANNOUNCE_CHANNELS.ic] : [ANNOUNCE_CHANNELS[target]];
         const failed = [];
         for (const channel of channels) {
-            const r = await fetch(`https://discord.com/api/channels/${channel}/messages`, {
-                method: 'POST', headers: botHeaders(env),
-                body: JSON.stringify({ content: '@everyone', allowed_mentions: { parse: ['everyone'] }, embeds: [officialEmbed('announce', text, who, env)] }),
+            const hook = channel === ANNOUNCE_CHANNELS.ic ? env.WEBHOOK_IC : env.WEBHOOK_OOC;
+            const r = await fetch(hook || `https://discord.com/api/channels/${channel}/messages`, {
+                method: 'POST', headers: hook ? { 'Content-Type': 'application/json' } : botHeaders(env),
+                body: JSON.stringify({ ...(hook ? { username: 'Los Santos Police Department', avatar_url: LOGO_URL } : {}), content: '@everyone', allowed_mentions: { parse: ['everyone'] }, embeds: [officialEmbed('announce', text, who, env)] }),
             });
             if (!r.ok) failed.push('discord_' + r.status);
         }
@@ -615,7 +618,7 @@ async function applyRosterToDiscord(env, offset, who) {
     const rankRoles = roles.filter(r => r.id !== REQUIRED_ROLE_ID && !r.managed && rankKey(r.name) && !IGNORE_RE.test(r.name)).sort((a, b) => b.position - a.position);
     const rankIds = new Set(rankRoles.map(r => r.id));
     const byKey = {};
-    for (const r of rankRoles) { const k = rankKey(r.name); if (!byKey[k]) byKey[k] = r.id; }
+    for (const r of rankRoles) { byKey[rankKey(r.name)] = r.id; }   // více rolí stejné úrovně (Sergeant I a II): nová se dává ta nejnižší
     const members = new Map();
     let after = '0';
     for (let i = 0; i < 5; i++) {
@@ -672,7 +675,7 @@ async function applyRosterToDiscord(env, offset, who) {
         const key = rankKey(row.rank);
         const want = new Set(m.roles.filter(id => !rankIds.has(id)));
         want.add(REQUIRED_ROLE_ID);
-        if (key) { if (byKey[key]) want.add(byKey[key]); else if (!out.noRole.includes(row.rank)) out.noRole.push(row.rank); }
+        if (key) { const has = rankRoles.find(x => rankKey(x.name) === key && m.roles.includes(x.id)); if (has) want.add(has.id); else if (byKey[key]) want.add(byKey[key]); else if (!out.noRole.includes(row.rank)) out.noRole.push(row.rank); }
         const nick = rosterNick(row);
         const sameRoles = want.size === m.roles.length && m.roles.every(id => want.has(id));
         const sameNick = !nick || (m.nick || '') === nick;
@@ -738,6 +741,10 @@ const RANK_ALIASES = {
     'police officer': 'deputy sheriff', 'officer': 'deputy sheriff', 'police officer trainee': 'trainee', 'officer trainee': 'trainee',
     'police officer bonus': 'deputy sheriff bonus i', 'police officer bonus i': 'deputy sheriff bonus i', 'police officer bonus ii': 'deputy sheriff bonus ii',
     'police officer master fto': 'deputy sheriff master fto', 'officer master fto': 'deputy sheriff master fto',
+    // Role na Discordu Los Santos Police Department I Storm RP
+    'cadet': 'trainee', 'police officer i': 'deputy sheriff', 'police officer ii': 'deputy sheriff bonus i', 'police officer iii': 'deputy sheriff bonus ii', 'police officer iii i': 'deputy sheriff master fto',
+    'police sergeant i': 'sergeant', 'police sergeant ii': 'sergeant', 'police lieutenant': 'lieutenant', 'police captain': 'captain', 'police commander': 'area commander',
+    'deputy chief of police': 'assistant sheriff', 'assistant chief of police': 'undersheriff',
     'deputy trainee': 'trainee', 'deputy sheriff trainee': 'trainee', 'deputy': 'deputy sheriff', 'deputy sheriff bonus': 'deputy sheriff bonus i',
     'master fto': 'deputy sheriff master fto', 'deputy sheriff master': 'deputy sheriff master fto', 'deputy master fto': 'deputy sheriff master fto',
     'sgt': 'sergeant', 'sgt.': 'sergeant', 'ltn': 'lieutenant', 'lt': 'lieutenant', 'lt.': 'lieutenant', 'cpt': 'captain', 'capt': 'captain', 'capt.': 'captain', 'cpt.': 'captain',
@@ -752,6 +759,8 @@ const rankKey = (r) => {
     if (RANK_ORDER.includes(k)) return k;
     return RANK_ALIASES[k] || '';
 };
+// Název role bez ozdob na začátku: "❚❚│Police Captain" -> "Police Captain"
+const roleTitle = (n) => String(n || '').replace(/^[^\p{L}\d]+/u, '').replace(/[│|]+\s*$/, '').trim();
 const rankName = (r) => { const k = rankKey(r); return k ? RANK_NAMES[RANK_ORDER.indexOf(k)] : String(r || ''); };
 const rankLevel = (r) => RANK_ORDER.indexOf(rankKey(r));
 
@@ -1333,7 +1342,7 @@ async function handleInteraction(request, env, ctx) {
         try {
             const r = await fetch(`https://discord.com/api/guilds/${it.guild_id}/roles`, { headers: botHeaders(env) });
             if (r.ok) (await r.json()).filter(x => member.roles.includes(x.id)).sort((a, b) => b.position - a.position).forEach(x => {
-                if (isCommandRole(x.name)) { cmd = true; if (!rank) rank = String(x.name).trim(); }
+                if (isCommandRole(x.name)) { cmd = true; if (!rank) rank = roleTitle(x.name); }
             });
         } catch (_) { }
     }
