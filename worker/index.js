@@ -40,7 +40,7 @@ const LOGO_URL = "https://raw.githubusercontent.com/reel5421/SanAndreasStateTroo
    uložená data se tím nemění; po dalším uložení na webu už obsahují nové názvy. */
 const RENAMES = [
     [/Los Santos County Sheriff(?:'|’|&#39;)s Department/g, 'Los Santos Police Department'], [/LOS SANTOS COUNTY SHERIFF(?:'|’|&#39;)S DEPARTMENT/g, 'LOS SANTOS POLICE DEPARTMENT'],
-    [/Hvězda Los Santos County Sheriff/g, 'Odznak Los Santos Police Department'], [/Sheriff, Los Santos County/g, 'Chief of Police, Los Santos Police Department'],
+    [/Hvězda Los Santos County Sheriff/g, 'Znak Los Santos Police Department'], [/Sheriff, Los Santos County/g, 'Chief of Police, Los Santos Police Department'],
     [/\bLSSD\b/g, 'LSPD'], [/@lssd\.gov/g, '@lspd.gov'], [/logo\.png\?v=[23]/g, 'logo.png?v=4'],
     [/\bUnder ?[Ss]heriff\b/g, 'Assistant Chief'], [/\bAssistant Sheriff\b/g, 'Deputy Chief'], [/\bDeputy Sheriff\b/g, 'Police Officer'], [/\bDeputy Trainee\b/g, 'Trainee'],
     [/\bSheriff\b/g, 'Chief of Police'],
