@@ -65,6 +65,9 @@ const RENAMES = [
     // Zrušené formuláře (booking, dopravní přestupky) v dříve uloženém SOP
     [/a vyplňte booking \(viz kapitola 7\)/g, 'a zatčení uveďte v zápisu patroly (viz kapitola 7)'],
     [/\s*<div class="code-item"><strong>(?:Booking|Traffic Incident):<\/strong>[^<]*<\/div>/g, ''],
+    // Hodnosti LSSD -> hodnosti na Discordu LSPD Storm RP (jen víceslovné názvy, které nejde splést s běžným textem)
+    [/Police Officer Master FTO/g, 'Police Officer III+I'], [/Police Officer Bonus II\b/g, 'Police Officer III'], [/Police Officer Bonus I\b/g, 'Police Officer II'],
+    [/, Division Chief\b/g, ''], [/\bArea Commander\b/g, 'Commander'],
     [/hvězdu šerifa/g, 'policejní odznak'], [/Hvězda šerifa/g, 'Policejní odznak'],
 ];
 const RENAMED_AT = '2026-12-24T00:00:00.000Z';   // co se uložilo později, je už LSPD a nepřepisuje se
@@ -118,7 +121,7 @@ const FORMS = {
 // Hodnosti Captain a výš smí posílat oznámení a soukromé zprávy
 // Velitelské hodnosti (Captain a výš). Role musí mít přesně název hodnosti, např. "Captain" nebo "LSPD | Captain";
 // role jako "Police Officer" nebo "K-9 Commander" velitelská práva nedávají.
-const isCommandRole = (name) => rankLevel(name) >= RANK_ORDER.indexOf('captain');   // Captain, Area Commander, Division Chief, Deputy Chief, Assistant Chief, Chief of Police
+const isCommandRole = (name) => rankLevel(name) >= RANK_ORDER.indexOf('captain');   // Captain, Commander, Deputy Chief, Assistant Chief, Chief of Police
 // Role, které nejsou hodnost (nepočítají se do hodnosti na webu)
 const IGNORE_RE = /^$|on duty|high command|a-team|government officials/i;
 const MAX_DM_RECIPIENTS = 20;   // limit Cloudflare: 50 podpožadavků na jedno volání (1 + 2 na příjemce)
@@ -493,6 +496,8 @@ async function handleMessaging(request, url, env) {
 
 /* ---------- Roster příslušníků (čtou všichni příslušníci, upravuje Captain a výš) ---------- */
 // Úložiště: Cloudflare KV, binding ROSTER
+// Roster nového serveru. Starý roster LSSD zůstává uložený pod klíčem "roster".
+const ROSTER_KEY = 'roster:lspd';
 const ROSTER_LIMITS = { sections: 40, rows: 400, certs: 20, str: 120, info: 300 };
 const rs = (v, max) => (typeof v === 'string' ? Array.from(v, ch => (ch.charCodeAt(0) < 32 ? ' ' : ch)).join('').trim().slice(0, max) : '');
 
@@ -507,7 +512,8 @@ function cleanRoster(d) {
                 rank: rs(r.rank, ROSTER_LIMITS.str), callsign: rs(r.callsign, 40), badge: rs(r.badge, 20),
                 name: rs(r.name, ROSTER_LIMITS.str), discord: rs(r.discord, 60), shift: rs(r.shift, 60),
                 certs: (Array.isArray(r.certs) ? r.certs : []).map(c => rs(c, 12)).filter(c => certs.includes(c)),
-                joined: rs(r.joined, 30), strikes: rs(r.strikes, 10), info: rs(r.info, ROSTER_LIMITS.info),
+                role: rs(r.role, 80), phone: rs(r.phone, 30), birth: rs(r.birth, 30),
+                joined: rs(r.joined, 30), promoted: rs(r.promoted, 30), strikes: rs(r.strikes, 10), info: rs(r.info, ROSTER_LIMITS.info),
             };
         });
         total += rows.length;
@@ -570,7 +576,7 @@ async function handleRoster(request, env) {
         catch (e) { return json(502, origin, { error: 'discord_failed', detail: String(e.message || e).slice(0, 80) }); }
     }
     if (request.method === 'GET') {
-        const stored = await env.ROSTER.get('roster', 'json');
+        const stored = await env.ROSTER.get(ROSTER_KEY, 'json');
         return json(200, origin, { roster: readStored(stored), meta: stored ? stored.meta : null, canEdit: who.c === 1 });
     }
     if (request.method !== 'POST') return reply(405, origin);
@@ -587,38 +593,42 @@ async function handleRoster(request, env) {
     const data = cleanRoster(body && body.roster);
     if (!data) return json(400, origin, { error: 'bad_roster' });
 
-    const prev = await env.ROSTER.get('roster');
-    if (prev) await env.ROSTER.put('roster:prev', prev);
+    const prev = await env.ROSTER.get(ROSTER_KEY);
+    if (prev) await env.ROSTER.put(ROSTER_KEY + ':prev', prev);
     const meta = { by: `${String(who.u).slice(0, 60)} (${String(who.r).slice(0, 40)})`, at: new Date().toISOString() };
-    await env.ROSTER.put('roster', JSON.stringify({ data, meta }));
+    await env.ROSTER.put(ROSTER_KEY, JSON.stringify({ data, meta }));
     return json(200, origin, { ok: true, meta });
 }
 
 /* ---------- Bot: role a přezdívky na Discordu podle rosteru ---------- */
 // Každý v rosteru dostane roli pro web (REQUIRED_ROLE_ID) a roli své hodnosti, ostatní hodnostní role ztratí.
-// Přezdívka: "C-5 / Michael Denver / 8005". Zpracovává se po dávkách kvůli limitům Cloudflare a Discordu.
+// Přezdívka: "John-3 / Michael Denver / 7007", při nedostatku místa (32 znaků) bez odznaku. Zpracovává se po dávkách kvůli limitům Cloudflare a Discordu.
 const APPLY_BATCH = 15;
 const UNKNOWN_NICK = 'Neznámý příslušník';
 function rosterNick(r) {
-    const cs = String(r.callsign || '').trim(), bd = String(r.badge || '').trim();
+    const cs = String(r.callsign || '').replace(/\s*-\s*/, '-').trim(), bd = String(r.badge || '').trim();
     // Jméno bez volacího znaku a odznaku (kdyby je tam někdo zapsal), aby se v přezdívce neopakovaly
-    let name = String(r.name || '').replace(/^\s*[CT]\s*-?\s*\d+\s*[\/|]\s*/i, '').replace(/\s*[\/|]\s*\d*\s*$/, '').replace(/\s+/g, ' ').trim();
-    const extra = (cs ? cs.length + 3 : 0) + (bd ? bd.length + 3 : 0);
-    if (name.length + extra > 32) name = name.slice(0, Math.max(1, 32 - extra - 1)).trim() + '.';
-    return [cs, name, bd].filter(Boolean).join(' / ').slice(0, 32);
+    let name = String(r.name || '').replace(/^\s*(?:[CT]|Staff|Charles|Nora|William|John|Lincoln)\s*-?\s*\d+\s*[\/|]\s*/i, '').replace(/\s*[\/|]\s*\d*\s*$/, '').replace(/\s+/g, ' ').trim();
+    const full = [cs, name, bd].filter(Boolean).join(' / ');
+    if (full.length <= 32) return full;
+    const room = 32 - (cs ? cs.length + 3 : 0);
+    if (name.length > room) name = name.slice(0, room - 1).trim() + '.';
+    return [cs, name].filter(Boolean).join(' / ');
 }
 async function applyRosterToDiscord(env, offset, who) {
     if (!(await resolveGuild(env))) throw new Error('no_guild');
-    const stored = await env.ROSTER.get('roster', 'json');
+    const stored = await env.ROSTER.get(ROSTER_KEY, 'json');
     const rows = [];
     for (const sec of (stored && stored.data && stored.data.sections) || []) for (const r of sec.rows || []) if (r && (r.discord || r.name)) rows.push(r);
+    // Prázdný roster by všem na serveru přepsal přezdívku na "Neznámý příslušník"
+    if (!rows.length) throw new Error('empty_roster');
     const rr = await fetch(`https://discord.com/api/guilds/${GUILD_ID}/roles`, { headers: botHeaders(env) });
     if (!rr.ok) throw new Error('roles ' + rr.status);
     const roles = await rr.json();
     const rankRoles = roles.filter(r => r.id !== REQUIRED_ROLE_ID && !r.managed && rankKey(r.name) && !IGNORE_RE.test(r.name)).sort((a, b) => b.position - a.position);
     const rankIds = new Set(rankRoles.map(r => r.id));
     const byKey = {};
-    for (const r of rankRoles) { byKey[rankKey(r.name)] = r.id; }   // více rolí stejné úrovně (Sergeant I a II): nová se dává ta nejnižší
+    for (const r of rankRoles) { byKey[rankKey(r.name)] = r.id; }
     const members = new Map();
     let after = '0';
     for (let i = 0; i < 5; i++) {
@@ -646,10 +656,10 @@ async function applyRosterToDiscord(env, offset, who) {
             sec.rows = keep;
         }
         if (removed.length) {
-            const prev = await env.ROSTER.get('roster');
-            if (prev) await env.ROSTER.put('roster:prev', prev);
+            const prev = await env.ROSTER.get(ROSTER_KEY);
+            if (prev) await env.ROSTER.put(ROSTER_KEY + ':prev', prev);
             const meta = { by: who ? `${String(who.u).slice(0, 60)} (${String(who.r).slice(0, 40)})` : 'bot', at: new Date().toISOString() };
-            await env.ROSTER.put('roster', JSON.stringify({ data: stored.data, meta }));
+            await env.ROSTER.put(ROSTER_KEY, JSON.stringify({ data: stored.data, meta }));
             for (let i = rows.length - 1; i >= 0; i--) if (!findM(rows[i])) rows.splice(i, 1);
         }
     }
@@ -713,13 +723,13 @@ async function handleLeaders(request, url, env) {
     const header = request.headers.get('Authorization') || '';
     const who = contacts ? await verifyToken(header.replace(/^Bearer\s+/i, ''), env.SESSION_SECRET) : null;
     const minLevel = RANK_ORDER.indexOf(contacts ? 'sergeant' : 'captain');
-    const stored = env.ROSTER ? await env.ROSTER.get('roster', 'json') : null;
+    const stored = env.ROSTER ? await env.ROSTER.get(ROSTER_KEY, 'json') : null;
     const leaders = [];
     if (stored && stored.data && Array.isArray(stored.data.sections)) {
         for (const sec of stored.data.sections) for (const r of (sec.rows || [])) {
             const rank = rankName(String(r.rank || '').trim());
             if (!r.name || rankLevel(rank) < minLevel) continue;
-            const funcs = rankKey(rank) === 'captain' ? [r.shift, r.info].map(x => String(x || '').trim()).filter(Boolean) : [];
+            const funcs = rankKey(rank) === 'captain' ? [r.shift, r.role].map(x => String(x || '').trim()).filter(Boolean) : [];
             const item = { rank, name: String(r.name).trim(), funcs };
             if (who && r.discord) item.discord = String(r.discord).trim();
             leaders.push(item);
@@ -731,9 +741,9 @@ async function handleLeaders(request, url, env) {
 /* ---------- Zabrání a založení divize: dotazník, schválení vedením sboru (Captain a výš), správa divize jejím velitelem ---------- */
 // Hodnosti od nejnižší po nejvyšší: vnitřní klíče (z doby LSSD, jsou uložené v datech, neměnit) a zobrazované názvy LSPD
 const RANK_ORDER = ['trainee', 'deputy sheriff', 'deputy sheriff bonus i', 'deputy sheriff bonus ii', 'deputy sheriff master fto',
-    'sergeant', 'lieutenant', 'captain', 'area commander', 'division chief', 'assistant sheriff', 'undersheriff', 'sheriff'];
-const RANK_NAMES = ['Trainee', 'Police Officer', 'Police Officer Bonus I', 'Police Officer Bonus II', 'Police Officer Master FTO',
-    'Sergeant', 'Lieutenant', 'Captain', 'Area Commander', 'Division Chief', 'Deputy Chief', 'Assistant Chief', 'Chief of Police'];
+    'sergeant', 'sergeant ii', 'lieutenant', 'captain', 'area commander', 'assistant sheriff', 'undersheriff', 'sheriff'];
+const RANK_NAMES = ['Cadet', 'Police Officer I', 'Police Officer II', 'Police Officer III', 'Police Officer III+I',
+    'Sergeant I', 'Sergeant II', 'Lieutenant I', 'Captain', 'Commander', 'Deputy Chief of Police', 'Assistant Chief of Police', 'Chief of Police'];
 const CLAIMABLE = { AMD: 'sergeant', FW: 'deputy sheriff master fto', 'K-9': 'sergeant', ASB: 'captain' };
 // Zkratky a jiné zápisy hodností LSPD (jak bývají v názvech rolí na Discordu)
 const RANK_ALIASES = {
@@ -743,18 +753,18 @@ const RANK_ALIASES = {
     'police officer master fto': 'deputy sheriff master fto', 'officer master fto': 'deputy sheriff master fto',
     // Role na Discordu Los Santos Police Department I Storm RP
     'cadet': 'trainee', 'police officer i': 'deputy sheriff', 'police officer ii': 'deputy sheriff bonus i', 'police officer iii': 'deputy sheriff bonus ii', 'police officer iii i': 'deputy sheriff master fto',
-    'police sergeant i': 'sergeant', 'police sergeant ii': 'sergeant', 'police lieutenant': 'lieutenant', 'police captain': 'captain', 'police commander': 'area commander',
+    'police sergeant i': 'sergeant', 'police sergeant ii': 'sergeant ii', 'sergeant i': 'sergeant', 'police lieutenant': 'lieutenant', 'police lieutenant i': 'lieutenant', 'lieutenant i': 'lieutenant', 'commander': 'area commander', 'police captain': 'captain', 'police commander': 'area commander',
     'deputy chief of police': 'assistant sheriff', 'assistant chief of police': 'undersheriff',
     'deputy trainee': 'trainee', 'deputy sheriff trainee': 'trainee', 'deputy': 'deputy sheriff', 'deputy sheriff bonus': 'deputy sheriff bonus i',
     'master fto': 'deputy sheriff master fto', 'deputy sheriff master': 'deputy sheriff master fto', 'deputy master fto': 'deputy sheriff master fto',
     'sgt': 'sergeant', 'sgt.': 'sergeant', 'ltn': 'lieutenant', 'lt': 'lieutenant', 'lt.': 'lieutenant', 'cpt': 'captain', 'capt': 'captain', 'capt.': 'captain', 'cpt.': 'captain',
-    'div. chief': 'division chief', 'div chief': 'division chief',
+    'division chief': 'area commander', 'div. chief': 'area commander', 'div chief': 'area commander',   // hodnost LSSD, u LSPD není
     'asst. sheriff': 'assistant sheriff', 'ass. sheriff': 'assistant sheriff', 'asst sheriff': 'assistant sheriff', 'ass sheriff': 'assistant sheriff', 'under sheriff': 'undersheriff',
 };
 // Název role / hodnosti -> klíč z RANK_ORDER ('' když to není hodnost). Snese "LSPD | Captain", "[C-1] Captain", "Bonus 2".
 const rankKey = (r) => {
     let k = String(r || '').replace(/\[[^\]]*\]|\([^)]*\)/g, ' ').normalize('NFKD').toLowerCase()
-        .replace(/[^a-z0-9. ]/g, ' ').replace(/\s+/g, ' ').trim().replace(/^(lssd|lspd) /, '')
+        .replace(/[^a-z0-9. ]/g, ' ').replace(/\s+/g, ' ').trim().replace(/^(lssd|lspd) /, '').replace(/\.$/, '')
         .replace(/ 1$/, ' i').replace(/ 2$/, ' ii').replace(/ 3$/, ' iii');
     if (RANK_ORDER.includes(k)) return k;
     return RANK_ALIASES[k] || '';

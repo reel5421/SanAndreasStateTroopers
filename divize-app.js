@@ -9,8 +9,8 @@
     var list = [], canEdit = false, editing = false, saved = null, hooks = {}, mine = [], info = null, requests = [], apps = [];
     var INVITE_RE = /^https:\/\/(?:discord\.gg|(?:www\.)?discord(?:app)?\.com\/invite)\/[A-Za-z0-9-]{2,40}$/;
     var STATUSES = ["Aktivní", "Nábor otevřen", "Nábor uzavřen", "V přípravě", "Pozastaveno"];
-    var RANK_NAMES = ["Trainee", "Police Officer", "Police Officer Bonus I", "Police Officer Bonus II", "Police Officer Master FTO",
-        "Sergeant", "Lieutenant", "Captain", "Area Commander", "Division Chief", "Deputy Chief", "Assistant Chief", "Chief of Police"];
+    var RANK_NAMES = ["Cadet", "Police Officer I", "Police Officer II", "Police Officer III", "Police Officer III+I",
+        "Sergeant I", "Sergeant II", "Lieutenant I", "Captain", "Commander", "Deputy Chief of Police", "Assistant Chief of Police", "Chief of Police"];
 
     function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
     function btn(cls, text, on) { var b = el("button", "dv-btn " + (cls || ""), text); b.type = "button"; if (on) b.onclick = on; return b; }
