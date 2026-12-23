@@ -69,12 +69,8 @@ tr:hover {
             font-weight: bold;
         }
 .rank-cell { display: inline-flex; align-items: center; gap: .6rem; }
-.insig { flex: none; }
-.insig-box { display: inline-flex; align-items: center; justify-content: center; width: 50px; min-height: 24px; flex: none; }
-.insig.gold { color: #7a5c0b; fill: #7a5c0b; filter: drop-shadow(0 1px 1px rgba(16, 24, 40, 0.12)); }
-.insig.silver { color: #cfd6e2; fill: #cfd6e2; filter: drop-shadow(0 1px 1px rgba(16, 24, 40, 0.12)); }
-.insig.steel { color: #24528f; fill: #24528f; filter: drop-shadow(0 1px 1px rgba(16, 24, 40, 0.12)); }
-.insig.probation { color: #5d6879; fill: none; stroke: #8b98a9; stroke-width: 1.4; }
+.insig { flex: none; display: block; height: 26px; width: auto; }
+.insig-box { display: inline-flex; align-items: center; justify-content: center; width: 114px; min-height: 24px; flex: none; }
 .section-header {
             background-color: #f8f9fb !important;
             color: #7a5c0b;
@@ -119,7 +115,6 @@ tr:hover {
 #rosterTable.slots td.dc { color: #5d6879; font-size: .82rem; }
 #rosterTable.slots td.staff { color: #5d6879; font-size: .8rem; white-space: nowrap; }
 #rosterTable.slots td.ins { width: 64px; text-align: center; }
-#rosterTable.slots td.ins .insig-box { width: 60px; }
 #rosterTable.slots td.inf { color: #3a4656; font-size: .82rem; white-space: nowrap; }
 .shift-tag { display: inline-block; min-width: 92px; padding: .18rem .5rem; border-radius: 3px; font-weight: 700; font-size: .75rem; text-align: center; white-space: nowrap; border: 1px solid transparent; }
 .shift-tag.hq { background: #0b1f3f; color: #e9d9a8; }
@@ -129,7 +124,6 @@ tr:hover {
 #rosterTable.slots tr.empty td { color: #a3a9b4; }
 #rosterTable.slots tr.empty td.nm { font-weight: 400; font-style: italic; }
 #rosterTable.slots tr.empty .rank-pill { opacity: .5; }
-#rosterTable.slots tr.empty .insig { opacity: .35; }
 #rosterTable.slots tr.over td.cs { color: #b42318; }
 #rosterTable.slots tr.grp-gap td { padding: 0; height: 8px; background: #f8f9fb; border-bottom: 1px solid #e3e7ee; }
 .grp-head td { padding: .75rem 1rem !important; border-bottom: 0 !important; }
@@ -198,28 +192,6 @@ tr:hover {
     <div class="crumbs"><div class="wrap"><a href="index.html">Úvod</a><span aria-hidden="true">/</span><a href="interni.html">Interní systém</a><span aria-hidden="true">/</span><span aria-current="page">Personální roster</span></div></div>
     <span id="obsah"></span>
 
-    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
-<symbol id="ins-commissioner" viewBox="0 0 40 40"><polygon points="20.0,-0.2 21.8,4.6 26.8,4.8 22.9,7.9 24.2,12.8 20.0,10.0 15.8,12.8 17.1,7.9 13.2,4.8 18.2,4.6"/><polygon points="32.4,8.8 34.1,13.5 39.2,13.8 35.2,16.9 36.6,21.8 32.4,19.0 28.1,21.8 29.5,16.9 25.5,13.8 30.6,13.5"/><polygon points="27.6,23.3 29.4,28.1 34.5,28.3 30.5,31.5 31.9,36.3 27.6,33.5 23.4,36.3 24.8,31.5 20.8,28.3 25.9,28.1"/><polygon points="12.4,23.3 14.1,28.1 19.2,28.3 15.2,31.5 16.6,36.3 12.4,33.5 8.1,36.3 9.5,31.5 5.5,28.3 10.6,28.1"/><polygon points="7.6,8.8 9.4,13.5 14.5,13.8 10.5,16.9 11.9,21.8 7.6,19.0 3.4,21.8 4.8,16.9 0.8,13.8 5.9,13.5"/></symbol>
-<symbol id="ins-deputy" viewBox="0 0 40 40"><polygon points="20.0,-0.2 21.8,4.6 26.8,4.8 22.9,7.9 24.2,12.8 20.0,10.0 15.8,12.8 17.1,7.9 13.2,4.8 18.2,4.6"/><polygon points="33.0,12.8 34.8,17.6 39.8,17.8 35.9,20.9 37.2,25.8 33.0,23.0 28.8,25.8 30.1,20.9 26.2,17.8 31.2,17.6"/><polygon points="20.0,25.8 21.8,30.6 26.8,30.8 22.9,33.9 24.2,38.8 20.0,36.0 15.8,38.8 17.1,33.9 13.2,30.8 18.2,30.6"/><polygon points="7.0,12.8 8.8,17.6 13.8,17.8 9.9,20.9 11.2,25.8 7.0,23.0 2.8,25.8 4.1,20.9 0.2,17.8 5.2,17.6"/></symbol>
-<symbol id="ins-assistant" viewBox="0 0 40 40"><polygon points="20.0,-0.2 21.8,4.6 26.8,4.8 22.9,7.9 24.2,12.8 20.0,10.0 15.8,12.8 17.1,7.9 13.2,4.8 18.2,4.6"/><polygon points="31.3,19.3 33.0,24.1 38.1,24.3 34.1,27.4 35.5,32.3 31.3,29.5 27.0,32.3 28.4,27.4 24.4,24.3 29.5,24.1"/><polygon points="8.7,19.3 10.5,24.1 15.6,24.3 11.6,27.4 13.0,32.3 8.7,29.5 4.5,32.3 5.9,27.4 1.9,24.3 7.0,24.1"/></symbol>
-<symbol id="ins-colonel" viewBox="0 0 40 40"><polygon points="20.0,-1.0 22.0,4.3 27.6,4.5 23.2,8.0 24.7,13.5 20.0,10.4 15.3,13.5 16.8,8.0 12.4,4.5 18.0,4.3"/><polygon points="20.0,25.0 22.0,30.3 27.6,30.5 23.2,34.0 24.7,39.5 20.0,36.4 15.3,39.5 16.8,34.0 12.4,30.5 18.0,30.3"/></symbol>
-<symbol id="ins-ltcol" viewBox="0 0 40 40"><polygon points="20.0,8.0 23.0,15.9 31.4,16.3 24.8,21.6 27.1,29.7 20.0,25.0 12.9,29.7 15.2,21.6 8.6,16.3 17.0,15.9"/></symbol>
-<symbol id="ins-captain" viewBox="0 0 22 26"><rect x="1" y="1" width="8" height="24" rx="1.2"/><rect x="13" y="1" width="8" height="24" rx="1.2"/></symbol>
-<symbol id="ins-lieutenant" viewBox="0 0 10 26"><rect x="1" y="1" width="8" height="24" rx="1.2"/></symbol>
-<symbol id="ins-staffsgt" viewBox="0 0 32 46"><polygon points="1,10 16.0,1 31,10 31,15 16.0,6 1,15"/><polygon points="1,17 16.0,8 31,17 31,22 16.0,13 1,22"/><polygon points="1,24 16.0,15 31,24 31,29 16.0,20 1,29"/><path d="M1,32 Q16,40 31,32" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M1,38 Q16,46 31,38" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></symbol>
-<symbol id="ins-mastersgt" viewBox="0 0 32 40"><polygon points="1,10 16.0,1 31,10 31,15 16.0,6 1,15"/><polygon points="1,17 16.0,8 31,17 31,22 16.0,13 1,22"/><polygon points="1,24 16.0,15 31,24 31,29 16.0,20 1,29"/><path d="M1,32 Q16,40 31,32" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></symbol>
-<symbol id="ins-sgt" viewBox="0 0 32 30"><polygon points="1,10 16.0,1 31,10 31,15 16.0,6 1,15"/><polygon points="1,17 16.0,8 31,17 31,22 16.0,13 1,22"/><polygon points="1,24 16.0,15 31,24 31,29 16.0,20 1,29"/></symbol>
-<symbol id="ins-senior" viewBox="0 0 32 33"><polygon points="1,10 16.0,1 31,10 31,15 16.0,6 1,15"/><polygon points="1,17 16.0,8 31,17 31,22 16.0,13 1,22"/><path d="M1,25 Q16,33 31,25" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></symbol>
-<symbol id="ins-t3" viewBox="0 0 32 23"><polygon points="1,10 16.0,1 31,10 31,15 16.0,6 1,15"/><polygon points="1,17 16.0,8 31,17 31,22 16.0,13 1,22"/></symbol>
-<symbol id="lasd-star1" viewBox="0 0 12 12"><polygon points="6.0,1.2 7.2,4.7 10.9,4.8 8.0,7.0 9.1,10.6 6.0,8.5 2.9,10.6 4.0,7.0 1.1,4.8 4.8,4.7"/></symbol>
-<symbol id="lasd-star2" viewBox="0 0 24 12"><polygon points="6.0,1.2 7.2,4.7 10.9,4.8 8.0,7.0 9.1,10.6 6.0,8.5 2.9,10.6 4.0,7.0 1.1,4.8 4.8,4.7"/><polygon points="18.0,1.2 19.2,4.7 22.9,4.8 20.0,7.0 21.1,10.6 18.0,8.5 14.9,10.6 16.0,7.0 13.1,4.8 16.8,4.7"/></symbol>
-<symbol id="lasd-star3" viewBox="0 0 36 12"><polygon points="6.0,1.2 7.2,4.7 10.9,4.8 8.0,7.0 9.1,10.6 6.0,8.5 2.9,10.6 4.0,7.0 1.1,4.8 4.8,4.7"/><polygon points="18.0,1.2 19.2,4.7 22.9,4.8 20.0,7.0 21.1,10.6 18.0,8.5 14.9,10.6 16.0,7.0 13.1,4.8 16.8,4.7"/><polygon points="30.0,1.2 31.2,4.7 34.9,4.8 32.0,7.0 33.1,10.6 30.0,8.5 26.9,10.6 28.0,7.0 25.1,4.8 28.8,4.7"/></symbol>
-<symbol id="lasd-star4" viewBox="0 0 48 12"><polygon points="6.0,1.2 7.2,4.7 10.9,4.8 8.0,7.0 9.1,10.6 6.0,8.5 2.9,10.6 4.0,7.0 1.1,4.8 4.8,4.7"/><polygon points="18.0,1.2 19.2,4.7 22.9,4.8 20.0,7.0 21.1,10.6 18.0,8.5 14.9,10.6 16.0,7.0 13.1,4.8 16.8,4.7"/><polygon points="30.0,1.2 31.2,4.7 34.9,4.8 32.0,7.0 33.1,10.6 30.0,8.5 26.9,10.6 28.0,7.0 25.1,4.8 28.8,4.7"/><polygon points="42.0,1.2 43.2,4.7 46.9,4.8 44.0,7.0 45.1,10.6 42.0,8.5 38.9,10.6 40.0,7.0 37.1,4.8 40.8,4.7"/></symbol>
-<symbol id="lasd-oak" viewBox="0 0 24 26"><path d="M12 1c1.6 1.8 2.2 3 1.8 4.4 1.6-.8 3.2-.6 4.2.6-.9.6-1.4 1.4-1.4 2.6 1.4-.3 2.8.2 3.6 1.4-1 .4-1.6 1.2-1.8 2.4 1.2 0 2.2.6 2.6 1.8-1.4.4-2.4 1.4-3 2.8-1.4-.6-2.6-.4-3.6.6.2 1.4 0 2.6-.8 3.6l-.6 4.8h-2l-.6-4.8c-.8-1-1-2.2-.8-3.6-1-1-2.2-1.2-3.6-.6-.6-1.4-1.6-2.4-3-2.8.4-1.2 1.4-1.8 2.6-1.8-.2-1.2-.8-2-1.8-2.4.8-1.2 2.2-1.7 3.6-1.4 0-1.2-.5-2-1.4-2.6 1-1.2 2.6-1.4 4.2-.6C9.8 4 10.4 2.8 12 1z"/></symbol>
-<symbol id="ins-po3p1" viewBox="0 0 32 34"><polygon points="1,10 16.0,1 31,10 31,15 16.0,6 1,15"/><polygon points="1,17 16.0,8 31,17 31,22 16.0,13 1,22"/><polygon points="16,18.5 18,24 23.9,24.2 19.2,27.8 20.9,33.4 16,30.1 11.1,33.4 12.8,27.8 8.1,24.2 14,24"/></symbol>
-<symbol id="ins-sgt2" viewBox="0 0 32 38"><polygon points="1,10 16.0,1 31,10 31,15 16.0,6 1,15"/><polygon points="1,17 16.0,8 31,17 31,22 16.0,13 1,22"/><polygon points="1,24 16.0,15 31,24 31,29 16.0,20 1,29"/><path d="M1,31 Q16,41 31,31" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></symbol>
-<symbol id="ins-t2" viewBox="0 0 32 16"><polygon points="1,10 16.0,1 31,10 31,15 16.0,6 1,15"/></symbol>
-</svg>
     
     <div class="container">
         <a href="interni.html" class="btn-back">&larr; Zpět do interního systému</a>
@@ -334,11 +306,11 @@ tr:hover {
         if (!sess) return;
 
         var DEFAULT_CERTS = ["TEU", "GIU", "SWAT", "CI", "MET", "AMD", "FW", "K-9", "FTO", "IAB"];
-        // Insignie podle tabulky LSPD Sheets (Police Officer II, I a Cadet nosí jen odznak, bez insignie)
+        // Insignie: původní obrázky z tabulky LSPD Sheets (Police Officer II, I a Cadet insignii nemají)
         var INSIG = {
-            "chief of police": "lasd-star4", "assistant chief of police": "lasd-star3", "deputy chief of police": "lasd-star2", "commander": "lasd-star1",
-            "captain": "ins-captain", "lieutenant i": "ins-lieutenant", "sergeant ii": "ins-sgt2", "sergeant i": "ins-sgt",
-            "police officer iii+i": "ins-po3p1", "police officer iii": "ins-t3"
+            "chief of police": "chief", "assistant chief of police": "assistant-chief", "deputy chief of police": "deputy-chief", "commander": "commander",
+            "captain": "captain", "lieutenant i": "lieutenant", "sergeant ii": "sergeant2", "sergeant i": "sergeant1",
+            "police officer iii+i": "officer3-1", "police officer iii": "officer3"
         };
         // Pevné pozice podle tabulky LSPD Sheets | Storm RP (Departments Database). Odznak lichý = směna A, sudý = směna B.
         // calls: předpona volacího znaku a první číslo, badge: první číslo odznaku (vedení místo čísla nosí hvězdy)
@@ -384,17 +356,8 @@ tr:hover {
             return e;
         }
         function insigBox(rank) {
-            var key = rkey(rank), id = INSIG[key], box = el("span", { cls: "insig-box" });
-            if (id) {
-                var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-                svg.setAttribute("class", "insig " + (/^police officer/.test(key) ? "steel" : "gold"));
-                var m = /^lasd-star(\d)$/.exec(id);
-                if (m) { svg.setAttribute("width", String(m[1] * 14)); svg.setAttribute("height", "14"); }
-                else { svg.setAttribute("width", "24"); svg.setAttribute("height", "24"); }
-                var use = document.createElementNS("http://www.w3.org/2000/svg", "use");
-                use.setAttribute("href", "#" + id); svg.appendChild(use); box.appendChild(svg);
-            }
-            return box;
+            var id = INSIG[rkey(rank)];
+            return el("span", { cls: "insig-box" }, [id ? el("img", { cls: "insig", src: "insignie-" + id + ".png?v=1", alt: "Insignie " + rank }) : null]);
         }
 
         var rkey = function (x) { return String(x || "").toLowerCase().replace(/\.$/, "").replace(/\s+/g, " ").trim(); };
