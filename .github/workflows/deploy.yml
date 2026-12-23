@@ -13,6 +13,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     env:
       FTP_USER: ${{ secrets.FTP_USER }}
       LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
@@ -45,4 +46,9 @@ jobs:
           lftp -f backup.lftp || echo "Na hostingu zatím není .htaccess."
           if grep -q "BEGIN WordPress" old/.htaccess 2>/dev/null; then cp old/.htaccess site/.htaccess-wordpress; fi
           echo 'mirror -R --no-perms --verbose site .' >> run.lftp
-          lftp -f run.lftp
+          # Hosting občas přenos přeruší, proto až tři pokusy
+          for i in 1 2 3; do
+            if lftp -f run.lftp; then exit 0; fi
+            echo "Pokus $i se nepovedl."; sleep 10
+          done
+          echo "::error::Nahrání se nepovedlo ani na třetí pokus."; exit 1

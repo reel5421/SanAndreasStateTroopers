@@ -20,26 +20,27 @@ const CLIENT_ID = "1579503372019699865";
 const REQUIRED_ROLE_ID = "1579511675122483350";   // role pro vstup do interní části webu
 // Kanály pro oznámení (Captain a výš): OOC a IC
 const ANNOUNCE_CHANNELS = { ooc: "1546913029122171023", ic: "1579514046959460494" };
-// ID serveru se zjistí z IC kanálu přes bota (nebo nastav proměnnou GUILD_ID)
+// Discord server LSPD (Los Santos Police Department I Storm RP). Jiný server lze nastavit proměnnou GUILD_ID.
+const HOME_GUILD = "1512901258489499829";
 let GUILD_ID = "";
 let guildError = "";   // proč se server nenašel (kód chyby pro login.html)
 async function resolveGuild(env) {
     if (GUILD_ID) return GUILD_ID;
-    if (env.GUILD_ID && /^\d+$/.test(env.GUILD_ID)) return (GUILD_ID = env.GUILD_ID);
+    const id = env.GUILD_ID && /^\d+$/.test(env.GUILD_ID) ? env.GUILD_ID : HOME_GUILD;
     const headers = { Authorization: `Bot ${env.BOT_TOKEN}` };
     guildError = '';
-    const r = await fetch(`https://discord.com/api/channels/${ANNOUNCE_CHANNELS.ic}`, { headers });
-    if (r.ok) { const c = await r.json(); if (c.guild_id) return (GUILD_ID = c.guild_id); }
-    // Kanál nejde přečíst (smazaný, bot do něj nevidí): najít server, na kterém je bot i role pro web
-    const gr = await fetch('https://discord.com/api/users/@me/guilds', { headers });
-    if (!gr.ok) { guildError = gr.status === 401 ? 'bot_token' : 'discord_down'; return ''; }
-    const guilds = await gr.json();
-    for (const g of guilds.slice(0, 10)) {
-        const rr = await fetch(`https://discord.com/api/guilds/${g.id}/roles`, { headers });
-        if (rr.ok && (await rr.json()).some(x => x.id === REQUIRED_ROLE_ID)) return (GUILD_ID = g.id);
+    const r = await fetch(`https://discord.com/api/guilds/${id}/roles`, { headers });
+    if (!r.ok) { guildError = r.status === 401 ? 'bot_token' : r.status === 403 || r.status === 404 ? 'bot_no_server' : 'discord_down'; return ''; }
+    const roles = await r.json();
+    if (roles.some(x => x.id === REQUIRED_ROLE_ID)) return (GUILD_ID = id);
+    guildError = 'bot_role';
+    // Přehled rolí a kanálů pro nastavení (jen do KV, web ho nikde neukazuje)
+    if (env.ROSTER) {
+        const cr = await fetch(`https://discord.com/api/guilds/${id}/channels`, { headers });
+        const channels = cr.ok ? (await cr.json()).map(c => ({ id: c.id, name: c.name, type: c.type })) : [];
+        await env.ROSTER.put('diag:discord', JSON.stringify({ id, at: new Date().toISOString(), roles: roles.map(x => ({ id: x.id, name: x.name, pos: x.position, managed: x.managed, perms: x.permissions })), channels }), { expirationTtl: 86400 });
     }
-    guildError = guilds.length ? 'bot_role' : 'bot_no_server';
-    return GUILD_ID;
+    return '';
 }
 const WORKER_URL = "https://sast-auth.ajvyk1976.workers.dev";
 const SITE_URL = "https://lspd.page.gd";   // adresa webu LSPD
