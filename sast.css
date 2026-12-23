@@ -1,28 +1,28 @@
 /* =====================================================================
-   Los Santos County Sheriff's Department — jednotný vzhled webu
+   Los Santos Police Department — jednotný vzhled webu
    Jeden styl pro celý portál: hlavička, menu, obsah, patička, komponenty.
    ===================================================================== */
 :root {
-    /* Los Santos County Sheriff's Department: lesní zelená + zlatá hvězda (styl lasd.org) */
-    --navy-950: #08190f;
-    --navy-900: #0f3324;
-    --navy-800: #164430;
-    --navy-700: #1f5740;
-    --blue: #245c41;
-    --blue-600: #2b6447;
+    /* Los Santos Police Department: tmavě modrá + zlatá */
+    --navy-950: #060d1a;
+    --navy-900: #0b1f3f;
+    --navy-800: #12305c;
+    --navy-700: #1b4075;
+    --blue: #1d4a86;
+    --blue-600: #24528f;
     --gold: #b8963a;
     --gold-ink: #7d6220;
     --tan: #d8c9a3;
-    --olive: #2b3821;
-    --sky: #00aeef;
-    --bg: #f5f4ef;
+    --olive: #0a1730;
+    --sky: #1f5fae;
+    --bg: #f4f5f8;
     --surface: #ffffff;
-    --surface-2: #faf9f5;
-    --line: #dedbd0;
-    --line-2: #ebe8df;
-    --ink: #1b211d;
-    --ink-2: #39423c;
-    --muted: #5f6861;
+    --surface-2: #f8f9fb;
+    --line: #d9dde5;
+    --line-2: #e7eaf0;
+    --ink: #171d27;
+    --ink-2: #38414f;
+    --muted: #5b6575;
     --ok: #166534;
     --err: #b42318;
     --radius: 3px;
@@ -52,7 +52,7 @@ button, input, select, textarea { font-family: inherit; }
 .skip { position: absolute; left: -9999px; top: 0; z-index: 100; background: var(--navy-900); color: #fff; padding: 10px 16px; }
 .skip:focus { left: 12px; top: 12px; }
 
-/* ---------- Hlavička: jeden tmavý pruh jako lasd.org (logo vlevo, menu vpravo) ---------- */
+/* ---------- Hlavička: jeden tmavý pruh (logo vlevo, menu vpravo) ---------- */
 .site-header {
     position: sticky; top: 0; z-index: 50;
     display: flex; align-items: center; gap: 28px;
@@ -73,11 +73,11 @@ button, input, select, textarea { font-family: inherit; }
 .sasp-user .av { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; background: var(--navy-800); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; }
 .sasp-user .nm { font-weight: 700; color: #fff; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sasp-user .rk { font-size: .75rem; font-weight: 700; letter-spacing: .04em; color: var(--navy-900); background: var(--tan); padding: 3px 8px; border-radius: var(--radius); }
-.sasp-user .rk.civ { color: #dfe5e0; background: rgba(255, 255, 255, .12); }
+.sasp-user .rk.civ { color: #dde3ec; background: rgba(255, 255, 255, .12); }
 .sasp-user a, .sasp-user button { font: 600 .82rem var(--sans); cursor: pointer; text-decoration: none; border-radius: var(--radius); padding: 7px 12px; }
-.sasp-user .go { background: var(--gold); color: #10200f; border: 1px solid var(--gold); }
-.sasp-user .go:hover { background: #cdae58; border-color: #cdae58; color: #10200f; }
-.sasp-user .out { background: transparent; color: #dfe5e0; border: 1px solid rgba(255, 255, 255, .3); }
+.sasp-user .go { background: var(--gold); color: #0b1a33; border: 1px solid var(--gold); }
+.sasp-user .go:hover { background: #cdae58; border-color: #cdae58; color: #0b1a33; }
+.sasp-user .out { background: transparent; color: #dde3ec; border: 1px solid rgba(255, 255, 255, .3); }
 .sasp-user .out:hover { border-color: #fff; color: #fff; }
 
 /* ---------- Menu (v hlavičce, rozbalovací podmenu) ---------- */
@@ -107,7 +107,7 @@ button, input, select, textarea { font-family: inherit; }
 .crumbs .wrap { padding-top: 11px; padding-bottom: 11px; display: flex; flex-wrap: wrap; gap: 8px; }
 .crumbs a { color: var(--blue); text-decoration: none; }
 .crumbs a:hover { text-decoration: underline; }
-.crumbs span[aria-hidden] { color: #a9b0a6; }
+.crumbs span[aria-hidden] { color: #a9b0bc; }
 .crumbs [aria-current] { color: var(--ink); font-weight: 600; }
 
 /* ---------- Obsah ---------- */
@@ -138,7 +138,7 @@ p { color: inherit; }
     transition: background .15s, border-color .15s, color .15s;
 }
 .btn:hover, .card-btn:hover { background: var(--blue); border-color: var(--blue); color: #fff; }
-.btn-outline { background: transparent; color: var(--navy-900); border-color: #a9b5ab; }
+.btn-outline { background: transparent; color: var(--navy-900); border-color: #a9b3c2; }
 .btn-outline:hover { background: var(--navy-900); color: #fff; border-color: var(--navy-900); }
 
 /* karty (interní systém, uložený obsah) */
@@ -161,12 +161,12 @@ p { color: inherit; }
 .home-hero::after {
     content: ""; position: absolute; right: max(-40px, calc((100% - var(--wrap)) / 2 - 40px)); top: 50%;
     width: 420px; height: 420px; transform: translateY(-50%);
-    background: url("logo.png?v=3") center / contain no-repeat; opacity: .16;
+    background: url("logo.png?v=4") center / contain no-repeat; opacity: .16;
 }
 .home-hero .wrap { position: relative; z-index: 1; padding-top: 72px; padding-bottom: 76px; }
 .home-hero .eyebrow { font-size: .78rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--tan); }
 .home-hero h1 { font: 600 3rem/1.1 var(--serif); color: #fff; margin: 14px 0 18px; max-width: 720px; }
-.home-hero p { color: #cdd6cf; font-size: 1.12rem; max-width: 600px; }
+.home-hero p { color: #ccd5e2; font-size: 1.12rem; max-width: 600px; }
 .home-hero .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
 .home-hero .btn { background: #fff; color: var(--navy-900); border-color: #fff; }
 .home-hero .btn:hover { background: #f1ead6; border-color: #f1ead6; color: var(--navy-900); }
@@ -181,7 +181,7 @@ p { color: inherit; }
 .home-hero.has-video::after { display: none; }
 .home-hero.has-video .wrap { z-index: 2; }
 .hire-bar { display: block; background: var(--sky); color: #fff; text-align: center; padding: 20px 24px; font-size: .95rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; text-decoration: underline; text-underline-offset: 3px; }
-.hire-bar:hover { background: #0096d1; color: #fff; }
+.hire-bar:hover { background: #184c8c; color: #fff; }
 
 .home-strip { background: var(--surface); border-bottom: 1px solid var(--line); }
 .home-strip .wrap { display: grid; grid-template-columns: repeat(3, 1fr); }
@@ -231,12 +231,12 @@ th { text-align: left; }
 /* oznámení brány a editoru */
 .sasp-deny { background: #fff !important; color: var(--err) !important; border: 1px solid #f0b8b2 !important; border-left: 4px solid var(--err) !important; border-radius: var(--radius) !important; box-shadow: 0 10px 30px rgba(16, 24, 40, .18) !important; font-family: var(--sans) !important; }
 
-/* ---------- Obsahové stránky LSSD (O nás, Stanice, Pro veřejnost, Kariéra) ---------- */
+/* ---------- Obsahové stránky LSPD (O nás, Stanice, Pro veřejnost, Kariéra) ---------- */
 .page-banner { background: var(--navy-900); color: #fff; border-bottom: 1px solid var(--line); }
 .page-banner .wrap { padding-top: 44px; padding-bottom: 44px; }
 .page-banner .eyebrow { font-size: .76rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--tan); }
 .page-banner h1 { font: 600 2.5rem/1.15 var(--serif); color: #fff; margin: 10px 0 12px; }
-.page-banner p { color: #cdd6cf; font-size: 1.08rem; max-width: 760px; }
+.page-banner p { color: #ccd5e2; font-size: 1.08rem; max-width: 760px; }
 
 .subnav { background: var(--surface); border-bottom: 1px solid var(--line); }
 .subnav .wrap { display: flex; flex-wrap: wrap; gap: 0 28px; }

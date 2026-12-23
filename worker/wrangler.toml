@@ -3,8 +3,9 @@ main = "index.js"
 compatibility_date = "2026-12-07"
 
 # ALLOWED_ORIGINS a AVATAR_URL jsou v Cloudflare uložené jako Secrets (ne Variables):
+# (lspd.page.gd a lssd.site jsou povolené přímo v index.js, LOGIN_SITES)
 #   ALLOWED_ORIGINS = "https://lssd.site,http://lssd.site,https://www.lssd.site,http://www.lssd.site,http://sasp.fun:8080,http://sasp.fun,https://sasp.fun,http://www.sasp.fun:8080,http://www.sasp.fun,https://www.sasp.fun,http://46.13.78.11:5048"
-#   AVATAR_URL      = "https://raw.githubusercontent.com/reel5421/SanAndreasStateTroopers/main/logo.png"
+#   AVATAR_URL      = "https://raw.githubusercontent.com/reel5421/SanAndreasStateTroopers/main/lspd-logo.png"
 #   npx wrangler secret put ALLOWED_ORIGINS
 
 # KV pro roster, obsah stránek a divize

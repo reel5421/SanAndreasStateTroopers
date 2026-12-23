@@ -1,0 +1,47 @@
+# Po každém sloučení do main nahraje web na hosting lspd.page.gd (FTP přes TLS).
+# Potřebuje secrets FTP_USER a FTP_PASSWORD (Settings -> Secrets and variables -> Actions).
+# Na hostingu nic nemaže; původní .htaccess z WordPressu se jednou odloží jako .htaccess-wordpress.
+name: Nahrát web na lspd.page.gd
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: deploy
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      FTP_USER: ${{ secrets.FTP_USER }}
+      LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kontrola údajů
+        run: |
+          if [ -z "$FTP_USER" ] || [ -z "$LFTP_PASSWORD" ]; then
+            echo "::error::Chybí secret FTP_USER nebo FTP_PASSWORD."; exit 1
+          fi
+      - name: Nahrání
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+          mkdir site old
+          cp *.html *.js *.css *.png site/
+          cp deploy/htaccess site/.htaccess
+          cat > run.lftp <<'EOF'
+          set cmd:fail-exit yes
+          set ftp:ssl-force yes
+          set ftp:ssl-protect-data yes
+          set net:max-retries 3
+          set net:timeout 30
+          open --env-password -u $FTP_USER ftp://ftpupload.net:21
+          cd htdocs
+          EOF
+          sed -i "s/\$FTP_USER/$FTP_USER/" run.lftp
+          cp run.lftp backup.lftp
+          echo 'get .htaccess -o old/.htaccess' >> backup.lftp
+          lftp -f backup.lftp || echo "Na hostingu zatím není .htaccess."
+          if grep -q "BEGIN WordPress" old/.htaccess 2>/dev/null; then cp old/.htaccess site/.htaccess-wordpress; fi
+          echo 'mirror -R --verbose site .' >> run.lftp
+          lftp -f run.lftp

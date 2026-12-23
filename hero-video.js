@@ -1,7 +1,7 @@
 /* Úvodní stránka: video na pozadí hlavního banneru (oficiální přehrávač YouTube, bez zvuku, ve smyčce, bez titulků).
    Vkládá se skriptem, aby ho editor stránky neodstranil a aby uložený obsah zůstal čistý. */
 (function () {
-    var ID = "lus7m5aRwMk";
+    var ID = "-Tp_t2yR8x0";
     var SRC = "https://www.youtube-nocookie.com/embed/" + ID + "?autoplay=1&mute=1&loop=1&playlist=" + ID +
         "&controls=0&disablekb=1&fs=0&iv_load_policy=3&modestbranding=1&playsinline=1&rel=0&cc_load_policy=0";
 

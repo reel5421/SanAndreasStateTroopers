@@ -1,0 +1,14 @@
+# Nahrává se na hosting jako .htaccess (viz .github/workflows/deploy.yml)
+DirectoryIndex index.html index.php
+<IfModule mod_expires.c>
+  ExpiresActive Off
+</IfModule>
+<IfModule mod_headers.c>
+  # Stránky, styly a skripty se vždy ověří, aby se změny projevily hned
+  <FilesMatch "\.(html|css|js)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.(png|jpe?g|webp|svg)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+</IfModule>

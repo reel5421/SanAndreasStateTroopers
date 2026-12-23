@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LSSD — Roster & Evidence</title>
-    <link rel="icon" type="image/png" href="logo.png?v=3">
-    <link rel="apple-touch-icon" href="logo.png?v=3">
+    <title>LSPD — Roster & Evidence</title>
+    <link rel="icon" type="image/png" href="logo.png?v=4">
+    <link rel="apple-touch-icon" href="logo.png?v=4">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600&display=swap">
-    <link rel="stylesheet" href="sast.css?v=5">
+    <link rel="stylesheet" href="sast.css?v=6">
     <style>
 .search-box {
             margin-bottom: 1.5rem;
@@ -21,7 +21,7 @@
             max-width: 300px;
             padding: 0.7rem 1rem;
             background-color: #ffffff;
-            border: 1px solid #dedbd0;
+            border: 1px solid #d9dde5;
             border-radius: 6px;
             color: #16202e;
             font-size: 0.95rem;
@@ -35,7 +35,7 @@
 #rosterTable th { white-space: nowrap; }
 .table-container {
             background-color: #ffffff;
-            border: 1px solid #dedbd0;
+            border: 1px solid #d9dde5;
             border-radius: 4px;
             overflow-x: auto;
         }
@@ -47,7 +47,7 @@ table {
         }
 th, td {
             padding: 0.9rem 1rem;
-            border-bottom: 1px solid #dedbd0;
+            border-bottom: 1px solid #d9dde5;
         }
 th {
             background-color: #ffffff;
@@ -62,8 +62,8 @@ tr:hover {
         }
 .badge-shift {
             background-color: #efede6;
-            color: #2b6447;
-            border: 1px solid #dedbd0;
+            color: #24528f;
+            border: 1px solid #d9dde5;
             padding: 0.2rem 0.5rem;
             border-radius: 4px;
             font-weight: bold;
@@ -73,10 +73,10 @@ tr:hover {
 .insig-box { display: inline-flex; align-items: center; justify-content: center; width: 50px; min-height: 24px; flex: none; }
 .insig.gold { color: #7a5c0b; fill: #7a5c0b; filter: drop-shadow(0 1px 1px rgba(16, 24, 40, 0.12)); }
 .insig.silver { color: #cfd6e2; fill: #cfd6e2; filter: drop-shadow(0 1px 1px rgba(16, 24, 40, 0.12)); }
-.insig.steel { color: #2b6447; fill: #2b6447; filter: drop-shadow(0 1px 1px rgba(16, 24, 40, 0.12)); }
+.insig.steel { color: #24528f; fill: #24528f; filter: drop-shadow(0 1px 1px rgba(16, 24, 40, 0.12)); }
 .insig.probation { color: #5d6879; fill: none; stroke: #8b98a9; stroke-width: 1.4; }
 .section-header {
-            background-color: #faf9f5 !important;
+            background-color: #f8f9fb !important;
             color: #7a5c0b;
             font-weight: bold;
             text-align: center;
@@ -87,9 +87,9 @@ tr:hover {
 #rosterTable { width: 100%; }
 .toolbar { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
 .toolbar .left, .toolbar .right { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
-.rbtn { font: inherit; font-weight: 700; font-size: .85rem; cursor: pointer; border-radius: 6px; padding: .5rem .9rem; border: 1px solid #2b6447; background: #1f4d36; color: #fff; }
+.rbtn { font: inherit; font-weight: 700; font-size: .85rem; cursor: pointer; border-radius: 6px; padding: .5rem .9rem; border: 1px solid #24528f; background: #16386b; color: #fff; }
 .rbtn:hover { filter: brightness(1.15); }
-.rbtn.ghost { background: #fff; color: #1f4d36; border-color: #94a3b8; }
+.rbtn.ghost { background: #fff; color: #16386b; border-color: #94a3b8; }
 .rbtn.danger { background: #fff; color: #b42318; border-color: #b91c1c; }
 .rbtn.ok { background: #166534; border-color: #22c55e; }
 .rbtn.sm { padding: .15rem .45rem; font-size: .75rem; }
@@ -102,18 +102,18 @@ tr:hover {
 #rosterTable td.cert input { width: 16px; height: 16px; accent-color: #c59b27; }
 .chk { color: #166534; font-weight: 800; }
 .shift-pill { display: inline-block; min-width: 120px; text-align: center; padding: .15rem .7rem; border-radius: 999px; font-weight: 700; font-size: .78rem; color: #16202e; background: #e6eaf0; white-space: nowrap; }
-.editing td input[type=text], .editing td select, .sec-title-input { width: 100%; min-width: 70px; background: #ffffff; color: #16202e; border: 1px solid #dedbd0; border-radius: 4px; padding: .3rem .4rem; font: inherit; font-size: .82rem; }
+.editing td input[type=text], .editing td select, .sec-title-input { width: 100%; min-width: 70px; background: #ffffff; color: #16202e; border: 1px solid #d9dde5; border-radius: 4px; padding: .3rem .4rem; font: inherit; font-size: .82rem; }
 .sec-title-input { max-width: 360px; text-align: center; font-weight: 700; color: #7a5c0b; }
 .row-tools { white-space: nowrap; }
 .empty-note { text-align: center; color: #5d6879; padding: 1.2rem; }
-#importBox { display: none; margin-bottom: 1rem; background: #ffffff; border: 1px solid #dedbd0; border-radius: 4px; padding: 1rem; }
-#importBox textarea { width: 100%; min-height: 140px; background: #ffffff; color: #16202e; border: 1px solid #dedbd0; border-radius: 6px; padding: .6rem; font-family: monospace; font-size: .8rem; }
+#importBox { display: none; margin-bottom: 1rem; background: #ffffff; border: 1px solid #d9dde5; border-radius: 4px; padding: 1rem; }
+#importBox textarea { width: 100%; min-height: 140px; background: #ffffff; color: #16202e; border: 1px solid #d9dde5; border-radius: 6px; padding: .6rem; font-family: monospace; font-size: .8rem; }
 
-/* Pevné pozice (pohled jako tabulka LSSD) */
+/* Pevné pozice (pohled jako tabulka LSPD) */
 #rosterTable.slots { min-width: 1180px; font-size: .86rem; }
-#rosterTable.slots th { background: #0f3324; color: #d8c9a3; border-bottom: 2px solid #b8963a !important; border-bottom: 0; padding: .7rem .8rem; font-size: .72rem; }
-#rosterTable.slots td { padding: .42rem .8rem; border-bottom: 1px solid #e6e2d6; vertical-align: middle; }
-#rosterTable.slots tr.slot:hover { background: #f6f3ea; }
+#rosterTable.slots th { background: #0b1f3f; color: #d8c9a3; border-bottom: 2px solid #b8963a !important; border-bottom: 0; padding: .7rem .8rem; font-size: .72rem; }
+#rosterTable.slots td { padding: .42rem .8rem; border-bottom: 1px solid #e3e7ee; vertical-align: middle; }
+#rosterTable.slots tr.slot:hover { background: #eff3f9; }
 #rosterTable.slots td.cs { font-family: "Source Serif 4", Georgia, serif; font-weight: 700; color: #16202e; width: 80px; }
 #rosterTable.slots td.bd { font-family: "Source Serif 4", Georgia, serif; font-weight: 600; color: #5d6879; width: 70px; font-variant-numeric: tabular-nums; }
 #rosterTable.slots td.nm { font-weight: 600; color: #16202e; min-width: 170px; }
@@ -127,65 +127,65 @@ tr:hover {
 #rosterTable.slots tr.empty .rank-pill { opacity: .5; }
 #rosterTable.slots tr.empty .insig { opacity: .35; }
 #rosterTable.slots tr.over td.cs { color: #b42318; }
-#rosterTable.slots tr.grp-gap td { padding: 0; height: 8px; background: #faf9f5; border-bottom: 1px solid #e6e2d6; }
+#rosterTable.slots tr.grp-gap td { padding: 0; height: 8px; background: #f8f9fb; border-bottom: 1px solid #e3e7ee; }
 .grp-head td { padding: .75rem 1rem !important; border-bottom: 0 !important; }
 .grp-head span { font-family: "Source Serif 4", Georgia, serif; font-weight: 700; font-size: 1.05rem; letter-spacing: .04em; color: #f3ead2; }
-.grp-head.g-exec td { background: #0f3324; border-left: 4px solid #b8963a; }
-.grp-head.g-cmd td { background: #1f4d36; border-left: 4px solid #b8963a; }
-.grp-head.g-sup td { background: #2b3821; border-left: 4px solid #b8963a; }
-.grp-head.g-field td { background: #3f5a3a; border-left: 4px solid #b8963a; }
+.grp-head.g-exec td { background: #0b1f3f; border-left: 4px solid #b8963a; }
+.grp-head.g-cmd td { background: #16386b; border-left: 4px solid #b8963a; }
+.grp-head.g-sup td { background: #0a1730; border-left: 4px solid #b8963a; }
+.grp-head.g-field td { background: #3a5480; border-left: 4px solid #b8963a; }
 .grp-head.g-train td, .grp-head.g-none td { background: #5d6879; border-left: 4px solid #d8c9a3; }
 .rank-pill { display: inline-block; min-width: 190px; padding: .22rem .6rem; border-radius: 3px; font-weight: 700; font-size: .78rem; color: #fff; text-align: center; white-space: nowrap; }
-.rank-pill.g-exec { background: #0f3324; color: #e9d9a8; border: 1px solid #b8963a; }
-.rank-pill.g-cmd { background: #1f4d36; color: #f3ead2; border: 1px solid #b8963a; }
-.rank-pill.g-sup { background: #2b3821; color: #f3ead2; }
-.rank-pill.g-field { background: #efe8d6; color: #1f4d36; border: 1px solid #d8c9a3; }
-.rank-pill.g-train, .rank-pill.g-none { background: #eceae4; color: #5d6879; border: 1px solid #dedbd0; }
+.rank-pill.g-exec { background: #0b1f3f; color: #e9d9a8; border: 1px solid #b8963a; }
+.rank-pill.g-cmd { background: #16386b; color: #f3ead2; border: 1px solid #b8963a; }
+.rank-pill.g-sup { background: #0a1730; color: #f3ead2; }
+.rank-pill.g-field { background: #e8eef7; color: #16386b; border: 1px solid #d8c9a3; }
+.rank-pill.g-train, .rank-pill.g-none { background: #eceef2; color: #5d6879; border: 1px solid #d9dde5; }
 
 #rosterTable.slots tr.clickable { cursor: pointer; }
-#rosterTable.slots tr.clickable.empty:hover td.nm { color: #1f4d36; font-style: normal; font-weight: 600; }
-#rosterTable.slots tr.clickable.empty td.nm { color: #8a9a8f; }
-.pbox-wrap { position: fixed; inset: 0; background: rgba(15, 25, 20, .55); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 1rem; }
+#rosterTable.slots tr.clickable.empty:hover td.nm { color: #16386b; font-style: normal; font-weight: 600; }
+#rosterTable.slots tr.clickable.empty td.nm { color: #8a94a5; }
+.pbox-wrap { position: fixed; inset: 0; background: rgba(10, 18, 34, .6); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 1rem; }
 .pbox-wrap[hidden] { display: none; }
 .pbox, .pbox * { box-sizing: border-box; }
 .pbox-body input[type=text], .pbox-body select { width: 100%; }
 .pbox { background: #fff; width: 100%; max-width: 560px; border-radius: 6px; border-top: 4px solid #b8963a; box-shadow: 0 20px 50px rgba(0,0,0,.3); max-height: 92vh; display: flex; flex-direction: column; }
-.pbox-head { display: flex; justify-content: space-between; align-items: flex-start; padding: 1rem 1.25rem .6rem; border-bottom: 1px solid #e6e2d6; }
+.pbox-head { display: flex; justify-content: space-between; align-items: flex-start; padding: 1rem 1.25rem .6rem; border-bottom: 1px solid #e3e7ee; }
 .pbox-head small { color: #7a5c0b; font-weight: 700; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; }
-.pbox-head h3 { margin: .15rem 0 0; font-family: "Source Serif 4", Georgia, serif; color: #0f3324; font-size: 1.3rem; }
+.pbox-head h3 { margin: .15rem 0 0; font-family: "Source Serif 4", Georgia, serif; color: #0b1f3f; font-size: 1.3rem; }
 .pbox-x { background: none; border: 0; font-size: 1.6rem; line-height: 1; color: #5d6879; cursor: pointer; }
 .pbox-body { padding: 1rem 1.25rem; overflow-y: auto; display: grid; gap: .8rem; }
 .pbox-body label { display: grid; gap: .3rem; font-size: .8rem; font-weight: 700; color: #3a4656; }
 .pbox-body input[type=text], .pbox-body select { font: inherit; font-weight: 400; font-size: .92rem; padding: .55rem .7rem; border: 1px solid #cfcabb; border-radius: 4px; background: #fff; color: #16202e; }
 .pbox-body input[type=text]:focus, .pbox-body select:focus { outline: 2px solid #b8963a; outline-offset: 0; border-color: #b8963a; }
 .pbox-2 { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
-.pbox-body fieldset { border: 1px solid #e6e2d6; border-radius: 4px; padding: .5rem .75rem .7rem; }
+.pbox-body fieldset { border: 1px solid #e3e7ee; border-radius: 4px; padding: .5rem .75rem .7rem; }
 .pbox-body legend { font-size: .8rem; font-weight: 700; color: #3a4656; padding: 0 .3rem; }
 .pbox-certs { display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
 .pbox-body .pbox-cert { display: inline-flex; align-items: center; gap: .3rem; font-weight: 600; font-size: .85rem; }
 .pbox-hint { margin: 0; font-size: .78rem; color: #5d6879; }
-.pbox-foot { display: flex; gap: .5rem; padding: .8rem 1.25rem 1rem; border-top: 1px solid #e6e2d6; }
+.pbox-foot { display: flex; gap: .5rem; padding: .8rem 1.25rem 1rem; border-top: 1px solid #e3e7ee; }
 @media (max-width: 560px) { .pbox-2 { grid-template-columns: 1fr; } }
     </style>
-    <script src="sasp-embed.js?v=5"></script>
-    <script src="sasp-gate.js?v=4"></script>
+    <script src="sasp-embed.js?v=6"></script>
+    <script src="sasp-gate.js?v=5"></script>
 </head>
 <body>
     <a class="skip" href="#obsah">Přeskočit na obsah</a>
     <header class="site-header">
         <a class="brand" href="index.html">
-            <img src="logo.png?v=3" alt="Hvězda Los Santos County Sheriff">
+            <img src="logo.png?v=4" alt="Odznak Los Santos Police Department">
             <span class="brand-text">
-                <span class="brand-county">Los Santos County</span>
-                <span class="brand-name">Sheriff's Department</span>
+                <span class="brand-county">Los Santos</span>
+                <span class="brand-name">Police Department</span>
             </span>
         </a>
         <nav class="site-nav" aria-label="Hlavní navigace">
             <ul>
-                <li class="has-sub"><a href="o-nas.html">Váš LSSD</a><ul><li><a href="o-nas.html">O nás</a></li><li><a href="o-nas.html#poslani">Poslání a hodnoty</a></li><li><a href="vedeni.html">Vedení</a></li><li><a href="stanice.html">Stanice šerifa</a></li><li><a href="divize.html">Divize</a></li><li><a href="historie.html">Historie</a></li></ul></li>
+                <li class="has-sub"><a href="o-nas.html">Váš LSPD</a><ul><li><a href="o-nas.html">O nás</a></li><li><a href="o-nas.html#poslani">Poslání a hodnoty</a></li><li><a href="vedeni.html">Vedení</a></li><li><a href="stanice.html">Policejní stanice</a></li><li><a href="divize.html">Divize</a></li><li><a href="historie.html">Historie</a></li></ul></li>
                 <li class="has-sub"><a href="informace.html">Pro veřejnost</a><ul><li><a href="informace.html">Služby a informace</a></li><li><a href="informace.html#nahlaseni">Nahlášení události</a></li><li><a href="formalcomplaint.html">Podat stížnost</a></li></ul></li>
                 <li class="has-sub"><a href="media.html">Novinky</a><ul><li><a href="media.html">Novinky a tiskové zprávy</a></li><li><a href="galerie.html">Fotogalerie</a></li></ul></li>
-                <li class="has-sub"><a href="kariera.html">Kariéra</a><ul><li><a href="kariera.html">Práce u LSSD</a></li><li><a href="nabor.html">Náborová přihláška</a></li></ul></li>
+                <li class="has-sub"><a href="kariera.html">Kariéra</a><ul><li><a href="kariera.html">Práce u LSPD</a></li><li><a href="nabor.html">Náborová přihláška</a></li></ul></li>
                 <li><a href="kontakty.html">Kontakty</a></li>
             </ul>
         </nav>
@@ -220,7 +220,7 @@ tr:hover {
 
         <div class="page-title">
             <h2>Roster Sboru — Evidence Příslušníků</h2>
-            <p>Přehled příslušníků Los Santos County Sheriff's Department: hodnosti, volací znaky, odznaky, směny a certifikace.</p>
+            <p>Přehled příslušníků Los Santos Police Department: hodnosti, volací znaky, odznaky, směny a certifikace.</p>
         </div>
 
         <div id="msg" class="msg"></div>
@@ -290,15 +290,15 @@ tr:hover {
     <footer class="site-footer">
         <div class="wrap foot-grid">
             <div class="foot-brand">
-                <img src="logo.png?v=3" alt="">
+                <img src="logo.png?v=4" alt="">
                 <div>
-                    <small>County of Los Santos</small>
-                    <b>Los Santos County Sheriff's Department</b>
-                    <p>A Tradition of Service. Šerifský úřad okresu Los Santos: hlídková služba, vazba, soudní služba a pomoc veřejnosti.</p>
+                    <small>City of Los Santos</small>
+                    <b>Los Santos Police Department</b>
+                    <p>To Protect and to Serve. Policejní sbor města Los Santos: hlídková služba, vyšetřování, doprava a pomoc veřejnosti.</p>
                 </div>
             </div>
             <div>
-                <h4>Úřad šerifa</h4>
+                <h4>Policejní sbor</h4>
                 <ul><li><a href="o-nas.html">O nás</a></li><li><a href="o-nas.html#poslani">Poslání a hodnoty</a></li><li><a href="vedeni.html">Vedení</a></li><li><a href="stanice.html">Stanice</a></li><li><a href="divize.html">Divize</a></li><li><a href="historie.html">Historie</a></li></ul>
             </div>
             <div>
@@ -312,8 +312,8 @@ tr:hover {
         </div>
         <div class="foot-legal">
             <div class="wrap">
-                <span>© 2026 County of Los Santos · Los Santos County Sheriff's Department</span>
-                <span>Fiktivní šerifský úřad herního (RP) serveru, bez vazby na skutečné úřady.</span>
+                <span>© 2026 City of Los Santos · Los Santos Police Department</span>
+                <span>Fiktivní policejní sbor herního (RP) serveru, bez vazby na skutečné úřady.</span>
             </div>
         </div>
     </footer>
@@ -325,17 +325,17 @@ tr:hover {
         if (!sess) return;
 
         var DEFAULT_CERTS = ["TEU", "GIU", "SWAT", "CI", "MET", "AMD", "FW", "K-9", "FTO", "IAB"];
-        var DEFAULT_SECTIONS = ["Sheriff", "Undersheriff", "Assistant Sheriff", "Division Chief", "Area Commander", "Captain", "Lieutenant", "Sergeant",
-            "Deputy Sheriff Master FTO", "Deputy Sheriff Bonus II", "Deputy Sheriff Bonus I", "Deputy Sheriff", "Trainee"];
+        var DEFAULT_SECTIONS = ["Chief of Police", "Assistant Chief", "Deputy Chief", "Division Chief", "Area Commander", "Captain", "Lieutenant", "Sergeant",
+            "Police Officer Master FTO", "Police Officer Bonus II", "Police Officer Bonus I", "Police Officer", "Trainee"];
         var SHIFTS = [
-            ["Vedení", "#0f3324"], ["Velitel Oddělení Vespucci", "#8a6d1f"], ["2nd Velitel Oddělení Vespucci", "#8a6d1f"], ["Náčelník Stanice Vespucci", "#8a6d1f"], ["Asistent Náčelníka Stanice Vespucci", "#8a6d1f"],
-            ["Watch Commander", "#2b3821"], ["Směna A", "#2b6447"], ["Směna B", "#5b6b3a"], ["Trainee", "#5d6879"]
+            ["Vedení", "#0b1f3f"], ["Velitel Oddělení Vespucci", "#8a6d1f"], ["2nd Velitel Oddělení Vespucci", "#8a6d1f"], ["Náčelník Stanice Vespucci", "#8a6d1f"], ["Asistent Náčelníka Stanice Vespucci", "#8a6d1f"],
+            ["Watch Commander", "#0a1730"], ["Směna A", "#24528f"], ["Směna B", "#4a6a9c"], ["Trainee", "#5d6879"]
         ];
-        // Insignie hodností LSSD (Deputy Sheriff a Trainee nosí jen hvězdu, bez insignie)
+        // Insignie hodností LSPD (Police Officer a Trainee nosí jen odznak, bez insignie)
         var INSIG = {
-            "sheriff": "ins-commissioner", "undersheriff": "lasd-star4", "assistant sheriff": "lasd-star3", "division chief": "lasd-star2",
+            "chief of police": "ins-commissioner", "assistant chief": "lasd-star4", "deputy chief": "lasd-star3", "division chief": "lasd-star2",
             "area commander": "lasd-star1", "captain": "ins-captain", "lieutenant": "ins-lieutenant", "sergeant": "ins-sgt",
-            "deputy sheriff master fto": "ins-senior", "deputy sheriff bonus ii": "ins-t3", "deputy sheriff bonus i": "ins-t3"
+            "police officer master fto": "ins-senior", "police officer bonus ii": "ins-t3", "police officer bonus i": "ins-t3"
         };
 
         var roster = null, saved = null, canEdit = false, editing = false;
@@ -352,12 +352,13 @@ tr:hover {
             return e;
         }
         function shiftColor(s) { var low = (s || "").toLowerCase(); for (var i = 0; i < SHIFTS.length; i++) if (SHIFTS[i][0].toLowerCase() === low) return SHIFTS[i][1]; return "#334155"; }
-        // Insignie podle názvu hodnosti z Discordu (např. "Deputy Sheriff Bonus 2", "LSSD | Captain")
+        // Insignie podle názvu hodnosti z Discordu (např. "Police Officer Bonus 2", "LSPD | Captain")
         function insigFor(k) {
-            k = k.replace(/^lssd /, "").replace(/ 2$/, " ii").replace(/ 1$/, " i");
+            k = k.replace(/^lspd /, "").replace(/ 2$/, " ii").replace(/ 1$/, " i");
             if (INSIG[k]) return INSIG[k];
-            if (/under ?sheriff/.test(k)) return "lasd-star4";
-            if (/^(ass|asst)\.? sheriff/.test(k)) return "lasd-star3";
+            if (/^assistant chief/.test(k)) return "lasd-star4";
+            if (/^(ass|asst)\.? chief/.test(k)) return "lasd-star4";
+            if (/^deputy chief/.test(k)) return "lasd-star3";
             if (/chief/.test(k)) return "lasd-star2";
             if (/commander/.test(k)) return "lasd-star1";
             if (/^(cpt|capt)/.test(k)) return "ins-captain";
@@ -374,7 +375,7 @@ tr:hover {
             var id = INSIG[key] || insigFor(key);
             if (id) {
                 var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-                svg.setAttribute("class", "insig " + (/^deputy sheriff/.test(key) ? "steel" : "gold"));
+                svg.setAttribute("class", "insig " + (/^police officer/.test(key) ? "steel" : "gold"));
                 var m = /^lasd-star(\d)$/.exec(id);
                 if (m) { svg.setAttribute("width", String(m[1] * 14)); svg.setAttribute("height", "14"); }
                 else if (id === "ins-commissioner") { svg.setAttribute("width", "32"); svg.setAttribute("height", "32"); }
@@ -385,12 +386,12 @@ tr:hover {
             return el("span", { cls: "rank-cell" }, [box, el("span", { text: rank || "—" })]);
         }
 
-        // Pevné pozice podle tabulky LSSD: volací znak C-1 až C-100, odznak 8001 až 8100
+        // Pevné pozice podle tabulky LSPD: volací znak C-1 až C-100, odznak 8001 až 8100
         var GROUPS = [
-            { name: "Executive Staff", staff: "High Command Staff", cls: "g-exec", ranks: [["Sheriff", 1], ["Undersheriff", 1], ["Assistant Sheriff", 1], ["Division Chief", 1]] },
+            { name: "Executive Staff", staff: "High Command Staff", cls: "g-exec", ranks: [["Chief of Police", 1], ["Assistant Chief", 1], ["Deputy Chief", 1], ["Division Chief", 1]] },
             { name: "Command Staff", staff: "Command Staff", cls: "g-cmd", ranks: [["Area Commander", 1], ["Captain", 2], ["Lieutenant", 4]] },
             { name: "Supervisory Staff", staff: "Supervisory Staff", cls: "g-sup", ranks: [["Sergeant", 12]] },
-            { name: "Field Staff", staff: "Field Staff", cls: "g-field", ranks: [["Deputy Sheriff Master FTO", 10], ["Deputy Sheriff Bonus II", 17], ["Deputy Sheriff Bonus I", 29], ["Deputy Sheriff", 21]] },
+            { name: "Field Staff", staff: "Field Staff", cls: "g-field", ranks: [["Police Officer Master FTO", 10], ["Police Officer Bonus II", 17], ["Police Officer Bonus I", 29], ["Police Officer", 21]] },
             { name: "Trainees", staff: "Field Staff", cls: "g-train", ranks: [["Trainee", 0]] }
         ];
         var rkey = function (x) { return String(x || "").toLowerCase().replace(/\s+/g, " ").trim(); };
@@ -615,7 +616,7 @@ tr:hover {
 
         // Bot podle uloženého rosteru nastaví na Discordu role (hodnost + role pro web) a přezdívky "C-5 / Jméno / 8005"
         $("btnApply").onclick = async function () {
-            if (!confirm("Bot podle uloženého rosteru nastaví na Discordu všem v rosteru roli hodnosti a roli pro web a přejmenuje je na „volací znak / jméno / odznak“. Kdo má roli LSSD, ale v rosteru není, dostane přezdívku „Neznámý příslušník“. Kdo je v rosteru, ale na Discordu ho bot nenajde, bude z rosteru odebrán. Pokračovat?")) return;
+            if (!confirm("Bot podle uloženého rosteru nastaví na Discordu všem v rosteru roli hodnosti a roli pro web a přejmenuje je na „volací znak / jméno / odznak“. Kdo má roli LSPD, ale v rosteru není, dostane přezdívku „Neznámý příslušník“. Kdo je v rosteru, ale na Discordu ho bot nenajde, bude z rosteru odebrán. Pokračovat?")) return;
             var b = $("btnApply"); b.disabled = true;
             var sum = { removed: [], changed: 0, unchanged: 0, unknown: 0, notFound: [], failed: [], noRole: [] }, offset = 0, total = 0;
             var wait = function (s) { return new Promise(function (r) { setTimeout(r, s * 1000); }); };
