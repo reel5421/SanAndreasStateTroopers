@@ -150,8 +150,11 @@ table.fleet td.soon { text-align: center; color: #7a5c0b; font-style: italic; }
     <script>
     // Vozový park: čtou přihlášení, upravuje Captain a výš. Obrázky se ukládají do workeru.
     (function () {
-        var RANKS = ["Trainee", "Police Officer", "Police Officer Bonus I", "Police Officer Bonus II", "Police Officer Master FTO",
-            "Sergeant", "Lieutenant", "Captain", "Area Commander", "Division Chief", "Deputy Chief", "Assistant Chief", "Chief of Police"];
+        var RANKS = ["Cadet", "Police Officer I", "Police Officer II", "Police Officer III", "Police Officer III+I",
+            "Sergeant I", "Sergeant II", "Lieutenant I", "Captain", "Commander", "Deputy Chief of Police", "Assistant Chief of Police", "Chief of Police"];
+        // Názvy hodností z doby LSSD v uložených vozidlech
+        var OLD_RANKS = { "Trainee": ["Cadet"], "Police Officer": ["Police Officer I"], "Police Officer Bonus I": ["Police Officer II"], "Police Officer Bonus II": ["Police Officer III"], "Police Officer Master FTO": ["Police Officer III+I"],
+            "Sergeant": ["Sergeant I", "Sergeant II"], "Lieutenant": ["Lieutenant I"], "Area Commander": ["Commander"], "Division Chief": ["Commander"], "Deputy Chief": ["Deputy Chief of Police"], "Assistant Chief": ["Assistant Chief of Police"] };
         var STATUS = ["V provozu", "V opravě", "Vyřazeno"];
         // Divize podle rosteru (pevný seznam)
         var DIVS = [["PATROL", "Patrol Division"], ["ASB", "Administration and Standards Bureau (ASB)"], ["TEU", "Traffic Enforcement Unit (TEU)"], ["GIU", "Gang Intelligence Unit (GIU)"],
@@ -160,7 +163,7 @@ table.fleet td.soon { text-align: center; color: #7a5c0b; font-style: italic; }
         function withDivs(f) { f = f || {}; f.vehicles = Array.isArray(f.vehicles) ? f.vehicles : []; f.divisions = DIVS.map(function (d) { return { id: d[0], name: d[1] }; });
             f.vehicles.forEach(function (v) {
                 if (!DIVS.some(function (d) { return d[0] === v.division; })) v.division = "PATROL";
-                v.ranks = (v.ranks || []).filter(function (r, i, a) { return RANKS.indexOf(r) >= 0 && a.indexOf(r) === i; })
+                v.ranks = (v.ranks || []).reduce(function (a, r) { return a.concat(OLD_RANKS[r] || [r]); }, []).filter(function (r, i, a) { return RANKS.indexOf(r) >= 0 && a.indexOf(r) === i; })
                     .sort(function (a, b) { return RANKS.indexOf(a) - RANKS.indexOf(b); });
             });
             return f; }

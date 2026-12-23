@@ -101,7 +101,6 @@ tr:hover {
 #rosterTable th.cert, #rosterTable td.cert { text-align: center; padding: .5rem .3rem; width: 38px; }
 #rosterTable td.cert input { width: 16px; height: 16px; accent-color: #c59b27; }
 .chk { color: #166534; font-weight: 800; }
-.shift-pill { display: inline-block; min-width: 120px; text-align: center; padding: .15rem .7rem; border-radius: 999px; font-weight: 700; font-size: .78rem; color: #16202e; background: #e6eaf0; white-space: nowrap; }
 .editing td input[type=text], .editing td select, .sec-title-input { width: 100%; min-width: 70px; background: #ffffff; color: #16202e; border: 1px solid #d9dde5; border-radius: 4px; padding: .3rem .4rem; font: inherit; font-size: .82rem; }
 .sec-title-input { max-width: 360px; text-align: center; font-weight: 700; color: #7a5c0b; }
 .row-tools { white-space: nowrap; }
@@ -110,17 +109,22 @@ tr:hover {
 #importBox textarea { width: 100%; min-height: 140px; background: #ffffff; color: #16202e; border: 1px solid #d9dde5; border-radius: 6px; padding: .6rem; font-family: monospace; font-size: .8rem; }
 
 /* Pevné pozice (pohled jako tabulka LSPD) */
-#rosterTable.slots { min-width: 1180px; font-size: .86rem; }
-#rosterTable.slots th { background: #0b1f3f; color: #d8c9a3; border-bottom: 2px solid #b8963a !important; border-bottom: 0; padding: .7rem .8rem; font-size: .72rem; }
-#rosterTable.slots td { padding: .42rem .8rem; border-bottom: 1px solid #e3e7ee; vertical-align: middle; }
+#rosterTable.slots { min-width: 1560px; font-size: .86rem; }
+#rosterTable.slots th { background: #0b1f3f; color: #d8c9a3; border-bottom: 2px solid #b8963a !important; border-bottom: 0; padding: .7rem .55rem; font-size: .68rem; letter-spacing: .03em; white-space: nowrap; }
+#rosterTable.slots td { padding: .42rem .55rem; border-bottom: 1px solid #e3e7ee; vertical-align: middle; }
 #rosterTable.slots tr.slot:hover { background: #eff3f9; }
-#rosterTable.slots td.cs { font-family: "Source Serif 4", Georgia, serif; font-weight: 700; color: #16202e; width: 80px; }
+#rosterTable.slots td.cs { font-family: "Source Serif 4", Georgia, serif; font-weight: 700; color: #16202e; white-space: nowrap; }
 #rosterTable.slots td.bd { font-family: "Source Serif 4", Georgia, serif; font-weight: 600; color: #5d6879; width: 70px; font-variant-numeric: tabular-nums; }
 #rosterTable.slots td.nm { font-weight: 600; color: #16202e; min-width: 170px; }
 #rosterTable.slots td.dc { color: #5d6879; font-size: .82rem; }
 #rosterTable.slots td.staff { color: #5d6879; font-size: .8rem; white-space: nowrap; }
 #rosterTable.slots td.ins { width: 64px; text-align: center; }
 #rosterTable.slots td.ins .insig-box { width: 60px; }
+#rosterTable.slots td.inf { color: #3a4656; font-size: .82rem; white-space: nowrap; }
+.shift-tag { display: inline-block; min-width: 92px; padding: .18rem .5rem; border-radius: 3px; font-weight: 700; font-size: .75rem; text-align: center; white-space: nowrap; border: 1px solid transparent; }
+.shift-tag.hq { background: #0b1f3f; color: #e9d9a8; }
+.shift-tag.a { background: #e3ecf8; color: #16386b; border-color: #b9cbe4; }
+.shift-tag.b { background: #f4eedd; color: #7a5c0b; border-color: #ddcfa6; }
 #rosterTable.slots td.certs { color: #5d6879; font-size: .78rem; }
 #rosterTable.slots tr.empty td { color: #a3a9b4; }
 #rosterTable.slots tr.empty td.nm { font-weight: 400; font-style: italic; }
@@ -135,7 +139,7 @@ tr:hover {
 .grp-head.g-sup td { background: #0a1730; border-left: 4px solid #b8963a; }
 .grp-head.g-field td { background: #3a5480; border-left: 4px solid #b8963a; }
 .grp-head.g-train td, .grp-head.g-none td { background: #5d6879; border-left: 4px solid #d8c9a3; }
-.rank-pill { display: inline-block; min-width: 190px; padding: .22rem .6rem; border-radius: 3px; font-weight: 700; font-size: .78rem; color: #fff; text-align: center; white-space: nowrap; }
+.rank-pill { display: inline-block; min-width: 172px; padding: .22rem .6rem; border-radius: 3px; font-weight: 700; font-size: .78rem; color: #fff; text-align: center; white-space: nowrap; }
 .rank-pill.g-exec { background: #0b1f3f; color: #e9d9a8; border: 1px solid #b8963a; }
 .rank-pill.g-cmd { background: #16386b; color: #f3ead2; border: 1px solid #b8963a; }
 .rank-pill.g-sup { background: #0a1730; color: #f3ead2; }
@@ -212,6 +216,8 @@ tr:hover {
 <symbol id="lasd-star3" viewBox="0 0 36 12"><polygon points="6.0,1.2 7.2,4.7 10.9,4.8 8.0,7.0 9.1,10.6 6.0,8.5 2.9,10.6 4.0,7.0 1.1,4.8 4.8,4.7"/><polygon points="18.0,1.2 19.2,4.7 22.9,4.8 20.0,7.0 21.1,10.6 18.0,8.5 14.9,10.6 16.0,7.0 13.1,4.8 16.8,4.7"/><polygon points="30.0,1.2 31.2,4.7 34.9,4.8 32.0,7.0 33.1,10.6 30.0,8.5 26.9,10.6 28.0,7.0 25.1,4.8 28.8,4.7"/></symbol>
 <symbol id="lasd-star4" viewBox="0 0 48 12"><polygon points="6.0,1.2 7.2,4.7 10.9,4.8 8.0,7.0 9.1,10.6 6.0,8.5 2.9,10.6 4.0,7.0 1.1,4.8 4.8,4.7"/><polygon points="18.0,1.2 19.2,4.7 22.9,4.8 20.0,7.0 21.1,10.6 18.0,8.5 14.9,10.6 16.0,7.0 13.1,4.8 16.8,4.7"/><polygon points="30.0,1.2 31.2,4.7 34.9,4.8 32.0,7.0 33.1,10.6 30.0,8.5 26.9,10.6 28.0,7.0 25.1,4.8 28.8,4.7"/><polygon points="42.0,1.2 43.2,4.7 46.9,4.8 44.0,7.0 45.1,10.6 42.0,8.5 38.9,10.6 40.0,7.0 37.1,4.8 40.8,4.7"/></symbol>
 <symbol id="lasd-oak" viewBox="0 0 24 26"><path d="M12 1c1.6 1.8 2.2 3 1.8 4.4 1.6-.8 3.2-.6 4.2.6-.9.6-1.4 1.4-1.4 2.6 1.4-.3 2.8.2 3.6 1.4-1 .4-1.6 1.2-1.8 2.4 1.2 0 2.2.6 2.6 1.8-1.4.4-2.4 1.4-3 2.8-1.4-.6-2.6-.4-3.6.6.2 1.4 0 2.6-.8 3.6l-.6 4.8h-2l-.6-4.8c-.8-1-1-2.2-.8-3.6-1-1-2.2-1.2-3.6-.6-.6-1.4-1.6-2.4-3-2.8.4-1.2 1.4-1.8 2.6-1.8-.2-1.2-.8-2-1.8-2.4.8-1.2 2.2-1.7 3.6-1.4 0-1.2-.5-2-1.4-2.6 1-1.2 2.6-1.4 4.2-.6C9.8 4 10.4 2.8 12 1z"/></symbol>
+<symbol id="ins-po3p1" viewBox="0 0 32 34"><polygon points="1,10 16.0,1 31,10 31,15 16.0,6 1,15"/><polygon points="1,17 16.0,8 31,17 31,22 16.0,13 1,22"/><polygon points="16,18.5 18,24 23.9,24.2 19.2,27.8 20.9,33.4 16,30.1 11.1,33.4 12.8,27.8 8.1,24.2 14,24"/></symbol>
+<symbol id="ins-sgt2" viewBox="0 0 32 38"><polygon points="1,10 16.0,1 31,10 31,15 16.0,6 1,15"/><polygon points="1,17 16.0,8 31,17 31,22 16.0,13 1,22"/><polygon points="1,24 16.0,15 31,24 31,29 16.0,20 1,29"/><path d="M1,31 Q16,41 31,31" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></symbol>
 <symbol id="ins-t2" viewBox="0 0 32 16"><polygon points="1,10 16.0,1 31,10 31,15 16.0,6 1,15"/></symbol>
 </svg>
     
@@ -220,7 +226,7 @@ tr:hover {
 
         <div class="page-title">
             <h2>Roster Sboru — Evidence Příslušníků</h2>
-            <p>Přehled příslušníků Los Santos Police Department: hodnosti, volací znaky, odznaky, směny a certifikace.</p>
+            <p>Přehled příslušníků Los Santos Police Department: hodnosti, volací znaky, odznaky, směny a funkce.</p>
         </div>
 
         <div id="msg" class="msg"></div>
@@ -233,8 +239,7 @@ tr:hover {
             </div>
             <div class="right" id="editTools" style="display: none">
                 <button class="rbtn" id="btnEdit">Upravit tabulku</button>
-                <button class="rbtn ghost" id="btnApply" title="Bot nastaví na Discordu role hodností, roli pro web a přezdívky „C-5 / Jméno / 8005“ podle uloženého rosteru">Nastavit role a přezdívky na Discordu</button>
-                <button class="rbtn ghost" id="btnAddSection" style="display: none">+ Sekce</button>
+                <button class="rbtn ghost" id="btnApply" title="Bot nastaví na Discordu role hodností, roli pro web a přezdívky „John-3 / Jméno / 7007“ podle uloženého rosteru">Nastavit role a přezdívky na Discordu</button>
                 <button class="rbtn ghost" id="btnCerts" style="display: none">Certifikace…</button>
                 <button class="rbtn ghost" id="btnImport" style="display: none">Vložit z tabulky…</button>
                 <button class="rbtn danger" id="btnCancel" style="display: none">Zrušit</button>
@@ -243,11 +248,9 @@ tr:hover {
         </div>
 
         <div id="importBox">
-            <p class="meta" style="margin-bottom: .5rem">Vlož řádky zkopírované z Google Tabulky (sloupce oddělené tabulátorem) v pořadí:
-                <b>Hodnost, Volací znak, Číslo odznaku, Jméno, Discord, Směna</b>. Řádky se přidají do zvolené sekce.</p>
-            <textarea id="importText" placeholder="Captain&#9;State - 7&#9;3574&#9;Jméno Příjmení&#9;discord&#9;Směna A"></textarea>
+            <p class="meta" style="margin-bottom: .5rem">V tabulce LSPD Sheets, list <b>Departments Database</b>, označ celé řádky od sloupce <b>Směna</b> po <b>Poslední povýšení</b>, zkopíruj je a vlož sem. Řádky bez jména se přeskočí.</p>
+            <textarea id="importText"></textarea>
             <div style="display: flex;gap: .5rem;margin-top: .6rem;align-items: center;flex-wrap: wrap">
-                <select id="importSection" class="sec-title-input" style="max-width: 260px;text-align: left"></select>
                 <button class="rbtn" id="btnDoImport">Přidat řádky</button>
                 <button class="rbtn ghost" id="btnCloseImport">Zavřít</button>
             </div>
@@ -261,12 +264,18 @@ tr:hover {
                     <label>Discord (uživatelské jméno)<input type="text" id="pbDiscord" maxlength="40" placeholder="např. owfi__131"></label>
                     <div class="pbox-2">
                         <label>Hodnost<select id="pbRank"></select></label>
-                        <label>Směna / funkce<select id="pbShift"></select></label>
+                        <label>Místo<select id="pbPlace"></select></label>
+                    </div>
+                    <label>Role a funkce<input type="text" id="pbRole" maxlength="80"></label>
+                    <div class="pbox-2">
+                        <label>Telefonní číslo<input type="text" id="pbPhone" maxlength="30"></label>
+                        <label>Datum narození<input type="text" id="pbBirth" maxlength="20" placeholder="např. 4. 7. 1995"></label>
                     </div>
                     <div class="pbox-2">
-                        <label>Nástup<input type="text" id="pbJoined" maxlength="20" placeholder="např. 21. 12. 2026"></label>
-                        <label>Strikes<input type="text" id="pbStrikes" maxlength="10" placeholder="0"></label>
+                        <label>Den nástupu<input type="text" id="pbJoined" maxlength="20" placeholder="např. 21. 12. 2026"></label>
+                        <label>Poslední povýšení<input type="text" id="pbPromoted" maxlength="20"></label>
                     </div>
+                    <label>Strikes<input type="text" id="pbStrikes" maxlength="10" placeholder="0"></label>
                     <fieldset><legend>Certifikace</legend><div id="pbCerts" class="pbox-certs"></div></fieldset>
                     <label>Poznámka<input type="text" id="pbInfo" maxlength="120"></label>
                     <p class="pbox-hint" id="pbHint"></p>
@@ -325,89 +334,87 @@ tr:hover {
         if (!sess) return;
 
         var DEFAULT_CERTS = ["TEU", "GIU", "SWAT", "CI", "MET", "AMD", "FW", "K-9", "FTO", "IAB"];
-        var DEFAULT_SECTIONS = ["Chief of Police", "Assistant Chief", "Deputy Chief", "Division Chief", "Area Commander", "Captain", "Lieutenant", "Sergeant",
-            "Police Officer Master FTO", "Police Officer Bonus II", "Police Officer Bonus I", "Police Officer", "Trainee"];
-        var SHIFTS = [
-            ["Vedení", "#0b1f3f"], ["Velitel Oddělení Vespucci", "#8a6d1f"], ["2nd Velitel Oddělení Vespucci", "#8a6d1f"], ["Náčelník Stanice Vespucci", "#8a6d1f"], ["Asistent Náčelníka Stanice Vespucci", "#8a6d1f"],
-            ["Watch Commander", "#0a1730"], ["Směna A", "#24528f"], ["Směna B", "#4a6a9c"], ["Trainee", "#5d6879"]
-        ];
-        // Insignie hodností LSPD (Police Officer a Trainee nosí jen odznak, bez insignie)
+        // Insignie podle tabulky LSPD Sheets (Police Officer II, I a Cadet nosí jen odznak, bez insignie)
         var INSIG = {
-            "chief of police": "ins-commissioner", "assistant chief": "lasd-star4", "deputy chief": "lasd-star3", "division chief": "lasd-star2",
-            "area commander": "lasd-star1", "captain": "ins-captain", "lieutenant": "ins-lieutenant", "sergeant": "ins-sgt",
-            "police officer master fto": "ins-senior", "police officer bonus ii": "ins-t3", "police officer bonus i": "ins-t3"
+            "chief of police": "lasd-star4", "assistant chief of police": "lasd-star3", "deputy chief of police": "lasd-star2", "commander": "lasd-star1",
+            "captain": "ins-captain", "lieutenant i": "ins-lieutenant", "sergeant ii": "ins-sgt2", "sergeant i": "ins-sgt",
+            "police officer iii+i": "ins-po3p1", "police officer iii": "ins-t3"
         };
+        // Pevné pozice podle tabulky LSPD Sheets | Storm RP (Departments Database). Odznak lichý = směna A, sudý = směna B.
+        // calls: předpona volacího znaku a první číslo, badge: první číslo odznaku (vedení místo čísla nosí hvězdy)
+        var GROUPS = [
+            { name: "High Command Staff", cls: "g-exec", ranks: [
+                { rank: "Chief of Police", call: "Staff", from: 1, n: 1, shift: "Headquarters", role: "Community Relations Administrator" },
+                { rank: "Assistant Chief of Police", call: "Staff", from: 2, n: 1, shift: "Headquarters", role: "Media Relations Administrator" },
+                { rank: "Deputy Chief of Police", call: "Staff", from: 3, n: 1, shift: "Headquarters", role: "Director of Professional Standards Bureau" },
+                { rank: "Commander", call: "Charles", from: 1, n: 1, shift: "Headquarters", role: "Division Watch Commander" }] },
+            { name: "Command Staff – Captain – Lieutenant", cls: "g-cmd", ranks: [
+                { rank: "Captain", call: "Nora", from: 1, n: 2, badge: 7001, sup: "Commander", role: "Shift Commander", ab: true },
+                { rank: "Lieutenant I", call: "William", from: 1, n: 2, badge: 7003, sup: "Captain", role: "Acting Watch Commander", ab: true }] },
+            { name: "Supervisor Staff – Sergeant I – Sergeant II", cls: "g-sup", ranks: [
+                { rank: "Sergeant II", call: "John", from: 1, n: 2, badge: 7005, sup: "Lieutenant I", role: "Shift Supervisor", ab: true },
+                { rank: "Sergeant I", call: "John", from: 3, n: 6, badge: 7007, sup: "Sergeant II", role: "Supervisor", ab: true }] },
+            { name: "Patrol Staff – Police Officer III+I", cls: "g-field", ranks: [{ rank: "Police Officer III+I", call: "Lincoln", from: 1, n: 10, badge: 7013, sup: "Sergeant I", role: "Patrol Duty" }] },
+            { name: "Patrol Staff – Police Officer III", cls: "g-field", ranks: [{ rank: "Police Officer III", call: "Lincoln", from: 11, n: 20, badge: 7023, sup: "Sergeant I", role: "Patrol Duty" }] },
+            { name: "Patrol Staff – Police Officer II", cls: "g-field", ranks: [{ rank: "Police Officer II", call: "Lincoln", from: 31, n: 20, badge: 7043, sup: "Sergeant I", role: "Patrol Duty" }] },
+            { name: "Patrol Staff – Police Officer I", cls: "g-field", ranks: [{ rank: "Police Officer I", call: "Lincoln", from: 51, n: 26, badge: 7063, sup: "Sergeant I", role: "Patrol Duty" }] },
+            // Cadet v tabulce pevná místa nemá, skupina se ukáže, až v ní někdo bude
+            { name: "Cadets", cls: "g-train", ranks: [{ rank: "Cadet", n: 0, sup: "Police Officer III+I", role: "Academy" }] }
+        ];
+        var RANKS = []; GROUPS.forEach(function (g) { g.ranks.forEach(function (d) { RANKS.push(d.rank); }); });
+        var CALL_RE = /^\s*(?:[CT]|Staff|Charles|Nora|William|John|Lincoln)\s*-?\s*\d+\s*[\/|]\s*/i;
 
         var roster = null, saved = null, canEdit = false, editing = false;
         var $ = function (id) { return document.getElementById(id); };
 
         function msg(ok, text, stay) { var m = $("msg"); m.className = "msg " + (ok ? "ok" : "err"); m.textContent = text; if (ok && !stay) setTimeout(function () { m.className = "msg"; }, 4000); }
         function clone(o) { return JSON.parse(JSON.stringify(o)); }
-        function emptyRow() { return { rank: "", callsign: "", badge: "", name: "", discord: "", shift: "", certs: [], joined: "", strikes: "", info: "" }; }
-        function defaultRoster() { return { certs: DEFAULT_CERTS.slice(), sections: DEFAULT_SECTIONS.map(function (t) { return { title: t, rows: [] }; }) }; }
+        function emptyRow() { return { rank: "", callsign: "", badge: "", name: "", discord: "", shift: "", role: "", phone: "", birth: "", certs: [], joined: "", promoted: "", strikes: "", info: "" }; }
+        function defaultRoster() { return { certs: DEFAULT_CERTS.slice(), sections: RANKS.map(function (t) { return { title: t, rows: [] }; }) }; }
+        // Sekce vždy v pořadí hodností
+        function normalize(d) {
+            var secs = Array.isArray(d.sections) ? d.sections : [];
+            d.sections = RANKS.map(function (t) { return secs.filter(function (x) { return x.title === t; })[0] || { title: t, rows: [] }; }).concat(secs.filter(function (x) { return RANKS.indexOf(x.title) < 0 && x.rows.length; }));
+            return d;
+        }
         function el(tag, props, kids) {
             var e = document.createElement(tag);
             if (props) Object.keys(props).forEach(function (k) { if (k === "text") e.textContent = props[k]; else if (k === "cls") e.className = props[k]; else e.setAttribute(k, props[k]); });
             (kids || []).forEach(function (c) { if (c) e.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
             return e;
         }
-        function shiftColor(s) { var low = (s || "").toLowerCase(); for (var i = 0; i < SHIFTS.length; i++) if (SHIFTS[i][0].toLowerCase() === low) return SHIFTS[i][1]; return "#334155"; }
-        // Insignie podle názvu hodnosti z Discordu (např. "Police Officer Bonus 2", "LSPD | Captain")
-        function insigFor(k) {
-            k = k.replace(/^lspd /, "").replace(/ 2$/, " ii").replace(/ 1$/, " i");
-            if (INSIG[k]) return INSIG[k];
-            if (/^assistant chief/.test(k)) return "lasd-star4";
-            if (/^(ass|asst)\.? chief/.test(k)) return "lasd-star4";
-            if (/^deputy chief/.test(k)) return "lasd-star3";
-            if (/chief/.test(k)) return "lasd-star2";
-            if (/commander/.test(k)) return "lasd-star1";
-            if (/^(cpt|capt)/.test(k)) return "ins-captain";
-            if (/^(ltn|lt)\b/.test(k)) return "ins-lieutenant";
-            if (/^sgt/.test(k)) return "ins-sgt";
-            if (/master|fto/.test(k)) return "ins-senior";
-            if (/bonus ii/.test(k)) return "ins-t3";
-            if (/bonus/.test(k)) return "ins-t3";
-            return "";
-        }
-        function rankCell(rank) {
-            var key = (rank || "").toLowerCase().replace(/[^a-z0-9. ]/g, "").replace(/\s+/g, " ").trim();
-            var box = el("span", { cls: "insig-box" });
-            var id = INSIG[key] || insigFor(key);
+        function insigBox(rank) {
+            var key = rkey(rank), id = INSIG[key], box = el("span", { cls: "insig-box" });
             if (id) {
                 var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
                 svg.setAttribute("class", "insig " + (/^police officer/.test(key) ? "steel" : "gold"));
                 var m = /^lasd-star(\d)$/.exec(id);
                 if (m) { svg.setAttribute("width", String(m[1] * 14)); svg.setAttribute("height", "14"); }
-                else if (id === "ins-commissioner") { svg.setAttribute("width", "32"); svg.setAttribute("height", "32"); }
                 else { svg.setAttribute("width", "24"); svg.setAttribute("height", "24"); }
                 var use = document.createElementNS("http://www.w3.org/2000/svg", "use");
                 use.setAttribute("href", "#" + id); svg.appendChild(use); box.appendChild(svg);
             }
-            return el("span", { cls: "rank-cell" }, [box, el("span", { text: rank || "—" })]);
+            return box;
         }
 
-        // Pevné pozice podle tabulky LSPD: volací znak C-1 až C-100, odznak 8001 až 8100
-        var GROUPS = [
-            { name: "Executive Staff", staff: "High Command Staff", cls: "g-exec", ranks: [["Chief of Police", 1], ["Assistant Chief", 1], ["Deputy Chief", 1], ["Division Chief", 1]] },
-            { name: "Command Staff", staff: "Command Staff", cls: "g-cmd", ranks: [["Area Commander", 1], ["Captain", 2], ["Lieutenant", 4]] },
-            { name: "Supervisory Staff", staff: "Supervisory Staff", cls: "g-sup", ranks: [["Sergeant", 12]] },
-            { name: "Field Staff", staff: "Field Staff", cls: "g-field", ranks: [["Police Officer Master FTO", 10], ["Police Officer Bonus II", 17], ["Police Officer Bonus I", 29], ["Police Officer", 21]] },
-            { name: "Trainees", staff: "Field Staff", cls: "g-train", ranks: [["Trainee", 0]] }
-        ];
-        var rkey = function (x) { return String(x || "").toLowerCase().replace(/\s+/g, " ").trim(); };
+        var rkey = function (x) { return String(x || "").toLowerCase().replace(/\.$/, "").replace(/\s+/g, " ").trim(); };
+        function emptySlots(d) {
+            var out = [];
+            for (var i = 0; i < d.n; i++) {
+                var badge = d.badge ? d.badge + i : 0, letter = badge % 2 ? "A" : "B";
+                out.push({ rank: d.rank, callsign: d.call + " - " + (d.from + i), badge: badge ? String(badge) : "", shift: d.shift || "Směna " + letter,
+                    sup: d.sup || "", role: d.role + (d.ab ? " " + letter : ""), r: null });
+            }
+            return out;
+        }
         // Rozdělí příslušníky do pevných pozic jejich hodnosti. Kdo už pozici své hodnosti má, zůstane na ní.
         function buildSlots() {
-            var people = [];
+            var people = [], placed = [];
             roster.sections.forEach(function (sec) { sec.rows.forEach(function (r) { if (r.name || r.discord) people.push(r); }); });
-            var out = [], n = 0, placed = [];
-            GROUPS.forEach(function (g) {
-                var grp = { g: g, blocks: [] };
-                g.ranks.forEach(function (rk) {
-                    var mine = people.filter(function (r) { return rkey(r.rank) === rkey(rk[0]) && placed.indexOf(r) < 0; });
-                    var slots = [];
-                    for (var i = 0; i < rk[1]; i++) { n++; slots.push({ rank: rk[0], callsign: "C-" + n, badge: String(8000 + n), r: null }); }
+            var out = GROUPS.map(function (g) {
+                var blocks = g.ranks.map(function (d) {
+                    var mine = people.filter(function (r) { return rkey(r.rank) === rkey(d.rank); }), slots = emptySlots(d), rest = [];
                     mine.sort(function (a, b) { return (a.name || "").localeCompare(b.name || "", "cs"); });
-                    var rest = [];
                     mine.forEach(function (r) {
                         var hit = slots.filter(function (sl) { return !sl.r && sl.callsign === r.callsign; })[0];
                         if (hit) hit.r = r; else rest.push(r);
@@ -415,15 +422,15 @@ tr:hover {
                     rest.forEach(function (r) {
                         var free = slots.filter(function (sl) { return !sl.r; })[0];
                         if (free) free.r = r;
-                        else slots.push({ rank: rk[0], callsign: rk[0] === "Trainee" ? "T-" + (slots.length + 1) : "—", badge: "—", r: r, over: rk[0] !== "Trainee" });
+                        else slots.push({ rank: d.rank, callsign: "", badge: "", shift: "", sup: d.sup || "", role: d.role, r: r, over: d.n > 0 });
                     });
-                    slots.forEach(function (sl) { if (sl.r) { placed.push(sl.r); sl.r.callsign = sl.callsign === "—" ? "" : sl.callsign; sl.r.badge = /^\d+$/.test(sl.badge) ? sl.badge : ""; } });
-                    if (slots.length) grp.blocks.push(slots);
-                });
-                if (grp.blocks.length) out.push(grp);
-            });
+                    slots.forEach(function (sl) { if (sl.r) { placed.push(sl.r); sl.r.callsign = sl.callsign; sl.r.badge = sl.badge; sl.r.shift = sl.shift; } });
+                    return slots;
+                }).filter(function (b) { return b.length; });
+                return { g: g, blocks: blocks };
+            }).filter(function (x) { return x.blocks.length; });
             var other = people.filter(function (r) { return placed.indexOf(r) < 0; });
-            if (other.length) out.push({ g: { name: "Bez hodnosti", staff: "—", cls: "g-none" }, blocks: [other.map(function (r) { return { rank: r.rank || "—", callsign: "—", badge: "—", r: r }; })] });
+            if (other.length) out.push({ g: { name: "Bez hodnosti", cls: "g-none" }, blocks: [other.map(function (r) { return { rank: r.rank || "—", callsign: "", badge: "", shift: "", sup: "", role: "", r: r }; })] });
             return out;
         }
         function renderSlots() {
@@ -431,38 +438,37 @@ tr:hover {
             head.innerHTML = ""; body.innerHTML = "";
             $("rosterTable").classList.remove("editing");
             $("rosterTable").classList.add("slots");
-            var cols = ["Volací znak", "Odznak", "Jméno", "Discord", "Hodnost", "Skupina", "Insignie", "Směna / funkce", "Certifikace"];
+            var cols = ["Směna", "Číslo odznaku", "Volací znak", "Jméno a příjmení", "Discord", "Hodnost", "Insignie", "Telefonní číslo", "Datum narození", "Supervisor", "Role a funkce", "Den nástupu", "Poslední povýšení"];
             var tr = el("tr"); cols.forEach(function (c) { tr.appendChild(el("th", { text: c })); }); head.appendChild(tr);
             var filled = 0, total = 0;
             buildSlots().forEach(function (grp) {
                 body.appendChild(el("tr", { cls: "grp-head " + grp.g.cls }, [el("td", { colspan: cols.length }, [el("span", { text: grp.g.name })])]));
-                grp.blocks.forEach(function (slots, bi) {
-                    if (bi && grp.g.cls === "g-field") body.appendChild(el("tr", { cls: "grp-gap" }, [el("td", { colspan: cols.length })]));
+                grp.blocks.forEach(function (slots) {
                     slots.forEach(function (sl) {
-                        var r = sl.r; if (/^C-/.test(sl.callsign)) { total++; if (r) filled++; }
+                        var r = sl.r; if (sl.callsign) { total++; if (r) filled++; }
                         var row = el("tr", { cls: (r ? "slot" : "slot empty") + (sl.over ? " over" : "") + (canEdit ? " clickable" : "") });
-                        if (canEdit) { row.title = r ? "Upravit příslušníka" : "Zapsat příslušníka na " + sl.callsign; row.onclick = (function (slot) { return function () { openPerson(slot); }; })(sl); }
-                        row.appendChild(el("td", { cls: "cs", text: sl.callsign }));
-                        row.appendChild(el("td", { cls: "bd", text: sl.badge }));
-                        row.appendChild(el("td", { cls: "nm", text: r ? (r.name || "—") : (canEdit ? "+ Zapsat příslušníka" : "Volné místo") }));
-                        row.appendChild(el("td", { cls: "dc", text: r ? (r.discord || "") : "" }));
+                        if (canEdit) { row.title = r ? "Upravit příslušníka" : "Zapsat příslušníka na " + sl.callsign; row.onclick = function () { openPerson(sl); }; }
+                        var add = function (cls, text) { row.appendChild(el("td", { cls: cls, text: text })); };
+                        row.appendChild(el("td", { cls: "sh" }, [sl.shift ? el("span", { cls: "shift-tag " + (/A$/.test(sl.shift) ? "a" : /B$/.test(sl.shift) ? "b" : "hq"), text: sl.shift }) : null]));
+                        if (sl.badge || !sl.callsign) add("bd", sl.badge || "—"); else row.appendChild(el("td", { cls: "bd" }, [insigBox(sl.rank)]));
+                        add("cs", sl.callsign || (sl.over ? "Bez místa" : "—"));
+                        add("nm", r ? (r.name || "—") : (canEdit ? "+ Zapsat příslušníka" : "Volné místo"));
+                        add("dc", r ? (r.discord || "") : "");
                         row.appendChild(el("td", {}, [el("span", { cls: "rank-pill " + grp.g.cls, text: sl.rank })]));
-                        row.appendChild(el("td", { cls: "staff", text: grp.g.staff }));
-                        var ins = rankCell(sl.rank).firstChild; row.appendChild(el("td", { cls: "ins" }, [ins]));
-                        var sh = el("td");
-                        if (r && r.shift) { var pill = el("span", { cls: "shift-pill", text: r.shift }); pill.style.background = shiftColor(r.shift); pill.style.color = "#fff"; sh.appendChild(pill); }
-                        row.appendChild(sh);
-                        row.appendChild(el("td", { cls: "certs", text: r && r.certs && r.certs.length ? r.certs.join(" · ") : "" }));
+                        row.appendChild(el("td", { cls: "ins" }, [insigBox(sl.rank)]));
+                        add("inf", r ? (r.phone || "") : ""); add("inf", r ? (r.birth || "") : "");
+                        add("staff", sl.sup || "—"); add("staff", (r && r.role) || sl.role);
+                        add("inf", r ? (r.joined || "") : ""); add("inf", r ? (r.promoted || "") : "");
                         body.appendChild(row);
                     });
                 });
             });
-            $("slotInfo").textContent = "Obsazeno " + filled + " z " + total + " pozic C-1 až C-" + total;
+            $("slotInfo").textContent = "Obsazeno " + filled + " z " + total + " míst";
             applySearch();
         }
 
-        var COLS = [["rank", "Hodnost"], ["callsign", "Volací znak"], ["badge", "Odznak"], ["name", "Jméno"], ["discord", "Discord"], ["shift", "Směna"]];
-        var TAIL = [["joined", "Nástup"], ["strikes", "Strikes"], ["info", "Dodatečné info"]];
+        var COLS = [["name", "Jméno a příjmení"], ["discord", "Discord"], ["phone", "Telefonní číslo"], ["birth", "Datum narození"], ["role", "Role a funkce"], ["joined", "Den nástupu"], ["promoted", "Poslední povýšení"]];
+        var TAIL = [["strikes", "Strikes"], ["info", "Poznámka"]];
 
         function render() {
             if (!editing) return renderSlots();
@@ -483,19 +489,10 @@ tr:hover {
                 var h = el("tr", { cls: "section-header" });
                 var td = el("td", { colspan: ncol });
                 if (editing) {
-                    var ti = el("input", { type: "text", cls: "sec-title-input" }); ti.value = sec.title;
-                    ti.addEventListener("input", function () { sec.title = ti.value; });
-                    td.appendChild(ti);
-                    td.appendChild(el("span", { text: " " }));
-                    var up = el("button", { cls: "rbtn ghost sm", title: "Posunout sekci nahoru", text: "↑" });
-                    up.onclick = function () { if (si > 0) { roster.sections.splice(si - 1, 0, roster.sections.splice(si, 1)[0]); render(); } };
-                    var dn = el("button", { cls: "rbtn ghost sm", title: "Posunout sekci dolů", text: "↓" });
-                    dn.onclick = function () { if (si < roster.sections.length - 1) { roster.sections.splice(si + 1, 0, roster.sections.splice(si, 1)[0]); render(); } };
+                    td.appendChild(el("span", { text: (sec.title || "Bez hodnosti") + "  " }));
                     var add = el("button", { cls: "rbtn sm", text: "+ Řádek" });
                     add.onclick = function () { var r = emptyRow(); r.rank = sec.title; sec.rows.push(r); render(); };
-                    var del = el("button", { cls: "rbtn danger sm", text: "Smazat sekci" });
-                    del.onclick = function () { if (confirm("Smazat sekci „" + sec.title + "“ i se všemi řádky?")) { roster.sections.splice(si, 1); render(); } };
-                    [up, dn, add, del].forEach(function (b) { td.appendChild(b); td.appendChild(document.createTextNode(" ")); });
+                    td.appendChild(add);
                 } else td.textContent = sec.title;
                 h.appendChild(td); body.appendChild(h);
 
@@ -507,20 +504,10 @@ tr:hover {
                     COLS.forEach(function (c) {
                         var cell = el("td");
                         if (editing) {
-                            if (c[0] === "shift") {
-                                var sel = el("select");
-                                var opts = [""].concat(SHIFTS.map(function (x) { return x[0]; }));
-                                if (r.shift && opts.indexOf(r.shift) < 0) opts.push(r.shift);
-                                opts.forEach(function (o) { var op = el("option", { value: o, text: o || "—" }); if (o === r.shift) op.selected = true; sel.appendChild(op); });
-                                sel.onchange = function () { r.shift = sel.value; };
-                                cell.appendChild(sel);
-                            } else {
-                                var inp = el("input", { type: "text" }); inp.value = r[c[0]] || "";
-                                inp.addEventListener("input", function () { r[c[0]] = inp.value; });
-                                cell.appendChild(inp);
-                            }
-                        } else if (c[0] === "rank") cell.appendChild(rankCell(r.rank));
-                        else if (c[0] === "shift") { if (r.shift) { var p = el("span", { cls: "shift-pill", text: r.shift }); p.style.background = shiftColor(r.shift); cell.appendChild(p); } else cell.textContent = "—"; }
+                            var inp = el("input", { type: "text" }); inp.value = r[c[0]] || "";
+                            inp.addEventListener("input", function () { r[c[0]] = inp.value; });
+                            cell.appendChild(inp);
+                        }
                         else cell.textContent = r[c[0]] || "—";
                         row.appendChild(cell);
                     });
@@ -546,10 +533,10 @@ tr:hover {
                         up.onclick = function () { if (ri > 0) { sec.rows.splice(ri - 1, 0, sec.rows.splice(ri, 1)[0]); render(); } };
                         var dn = el("button", { cls: "rbtn ghost sm", text: "↓", title: "Dolů" });
                         dn.onclick = function () { if (ri < sec.rows.length - 1) { sec.rows.splice(ri + 1, 0, sec.rows.splice(ri, 1)[0]); render(); } };
-                        var mv = el("select", { title: "Přesunout do sekce" });
+                        var mv = el("select", { title: "Změnit hodnost" });
                         roster.sections.forEach(function (s2, i2) { var o = el("option", { value: i2, text: "→ " + (s2.title || "sekce " + (i2 + 1)) }); if (i2 === si) o.selected = true; mv.appendChild(o); });
                         mv.style.maxWidth = "120px";
-                        mv.onchange = function () { var t = +mv.value; if (t !== si) { roster.sections[t].rows.push(sec.rows.splice(ri, 1)[0]); render(); } };
+                        mv.onchange = function () { var t = +mv.value; if (t !== si) { r.rank = roster.sections[t].title; r.callsign = ""; roster.sections[t].rows.push(sec.rows.splice(ri, 1)[0]); render(); } };
                         var del = el("button", { cls: "rbtn danger sm", text: "✕", title: "Smazat řádek" });
                         del.onclick = function () { if (confirm("Smazat řádek " + (r.name || r.callsign || "") + "?")) { sec.rows.splice(ri, 1); render(); } };
                         [up, dn, mv, del].forEach(function (b) { tools.appendChild(b); tools.appendChild(document.createTextNode(" ")); });
@@ -577,14 +564,13 @@ tr:hover {
             editing = on;
             $("btnEdit").style.display = on ? "none" : "";
             $("btnApply").style.display = on ? "none" : "";
-            ["btnAddSection", "btnCerts", "btnImport", "btnCancel", "btnSave"].forEach(function (id) { $(id).style.display = on ? "" : "none"; });
+            ["btnCerts", "btnImport", "btnCancel", "btnSave"].forEach(function (id) { $(id).style.display = on ? "" : "none"; });
             if (!on) $("importBox").style.display = "none";
             render();
         }
 
         $("btnEdit").onclick = function () { saved = clone(roster); setEditing(true); };
         $("btnCancel").onclick = function () { if (confirm("Zahodit neuložené změny?")) { roster = clone(saved); setEditing(false); } };
-        $("btnAddSection").onclick = function () { var t = prompt("Název nové sekce (např. Sergeant):"); if (t) { roster.sections.push({ title: t.trim(), rows: [] }); render(); } };
         $("btnCerts").onclick = function () {
             var t = prompt("Certifikace oddělené čárkou (zkratky, max. 20):", roster.certs.join(", "));
             if (t === null) return;
@@ -593,28 +579,27 @@ tr:hover {
             roster.sections.forEach(function (s) { s.rows.forEach(function (r) { r.certs = (r.certs || []).filter(function (c) { return list.indexOf(c) >= 0; }); }); });
             render();
         };
-        $("btnImport").onclick = function () {
-            var sel = $("importSection"); sel.innerHTML = "";
-            roster.sections.forEach(function (s, i) { sel.appendChild(el("option", { value: i, text: s.title || ("sekce " + (i + 1)) })); });
-            $("importBox").style.display = "block";
-        };
+        $("btnImport").onclick = function () { $("importBox").style.display = "block"; $("importText").focus(); };
         $("btnCloseImport").onclick = function () { $("importBox").style.display = "none"; };
+        // Řádky zkopírované přímo z listu Departments Database. Sloupce se hledají podle hodnosti, takže nezáleží na tom, kde výběr začíná.
         $("btnDoImport").onclick = function () {
-            var sec = roster.sections[+$("importSection").value]; if (!sec) return;
-            var n = 0;
+            var n = 0, skipped = 0;
             $("importText").value.split(/\r?\n/).forEach(function (line) {
                 if (!line.trim()) return;
-                var c = line.split("\t").map(function (x) { return x.trim(); });
-                var r = emptyRow();
-                r.rank = (c[0] || "").replace(/[★☆⭐*^>]+/g, "").trim(); r.callsign = c[1] || ""; r.badge = (c[2] || "").replace(/[^\dA-Za-z-]/g, "");
-                r.name = c[3] || ""; r.discord = c[4] || ""; r.shift = c[5] || "";
-                if (r.name || r.callsign || r.badge) { sec.rows.push(r); n++; }
+                var c = line.split("\t").map(function (x) { x = x.trim(); return /^(x{2,}|n\/a)$/i.test(x) ? "" : x; });
+                var h = -1, rank = "";
+                c.some(function (x, i) { return i >= 4 && RANKS.some(function (k) { if (rkey(k) === rkey(x)) { h = i; rank = k; return true; } return false; }); });
+                if (h < 0) { skipped++; return; }
+                var at = function (d) { return c[h + d] || ""; }, r = emptyRow();
+                r.rank = rank; r.callsign = at(-4); r.name = at(-3); r.discord = at(-2).replace(/^@/, ""); r.phone = at(3); r.birth = at(4); r.joined = at(9); r.promoted = at(10);
+                if (!r.name) { skipped++; return; }
+                sectionFor(rank).rows.push(r); n++;
             });
             $("importText").value = ""; $("importBox").style.display = "none";
-            render(); msg(true, "Přidáno řádků: " + n + ". Nezapomeň uložit.");
+            render(); msg(n > 0, "Přidáno příslušníků: " + n + (skipped ? ", přeskočeno řádků bez jména nebo hodnosti: " + skipped : "") + "." + (n ? " Nezapomeň uložit." : ""));
         };
 
-        // Bot podle uloženého rosteru nastaví na Discordu role (hodnost + role pro web) a přezdívky "C-5 / Jméno / 8005"
+        // Bot podle uloženého rosteru nastaví na Discordu role (hodnost + role pro web) a přezdívky "John-3 / Jméno / 7007"
         $("btnApply").onclick = async function () {
             if (!confirm("Bot podle uloženého rosteru nastaví na Discordu všem v rosteru roli hodnosti a roli pro web a přejmenuje je na „volací znak / jméno / odznak“. Kdo má roli LSPD, ale v rosteru není, dostane přezdívku „Neznámý příslušník“. Kdo je v rosteru, ale na Discordu ho bot nenajde, bude z rosteru odebrán. Pokračovat?")) return;
             var b = $("btnApply"); b.disabled = true;
@@ -626,7 +611,7 @@ tr:hover {
                     var res = await fetch(window.SASP_API + "/roster?apply=1", { method: "POST", headers: SASP.authHeaders(), body: JSON.stringify({ offset: offset }) });
                     SASP.check401(res);
                     var d = await res.json().catch(function () { return {}; });
-                    if (!res.ok) { msg(false, res.status === 403 ? "Tohle může spustit jen Captain a výše." : "Discord se nepodařilo upravit (" + (d.detail || res.status) + "). Zkontroluj, že bot má oprávnění Manage Roles a Manage Nicknames."); return; }
+                    if (!res.ok) { msg(false, d.detail === "empty_roster" ? "Roster je prázdný. Nejdřív do něj zapiš příslušníky, jinak by bot přejmenoval všechny na „Neznámý příslušník“." : res.status === 403 ? "Tohle může spustit jen Captain a výše." : "Discord se nepodařilo upravit (" + (d.detail || res.status) + "). Zkontroluj, že bot má oprávnění Manage Roles a Manage Nicknames."); return; }
                     total = d.total;
                     sum.changed += d.changed.length; sum.unchanged += d.unchanged; sum.unknown += d.unknown || 0;
                     sum.notFound = sum.notFound.concat(d.notFound); sum.removed = sum.removed.concat(d.removed || []); sum.failed = sum.failed.concat(d.failed);
@@ -644,40 +629,51 @@ tr:hover {
                 if (sum.removed.length) {
                     var rr = await fetch(window.SASP_API + "/roster", { headers: SASP.authHeaders() });
                     var rd = await rr.json().catch(function () { return {}; });
-                    if (rr.ok && rd.roster) { roster = rd.roster; if (!Array.isArray(roster.certs)) roster.certs = DEFAULT_CERTS.slice(); showMeta(rd.meta); render(); }
+                    if (rr.ok && rd.roster) { roster = normalize(rd.roster); if (!Array.isArray(roster.certs)) roster.certs = DEFAULT_CERTS.slice(); showMeta(rd.meta); render(); }
                 }
             } catch (e) { msg(false, "Discord se nepodařilo upravit. Zkontroluj připojení."); }
             finally { b.disabled = false; b.textContent = "Nastavit role a přezdívky na Discordu"; }
         };
 
         // Zápis a úprava příslušníka přímo z tabulky (klik na řádek)
-        var editSlot = null, removeArmed = false;
+        var editSlot = null, removeArmed = false, places = [];
         function fillSelect(sel, list, val) {
             sel.innerHTML = "";
             list.forEach(function (o) { var op = el("option", { value: o, text: o || "—" }); if (o === val) op.selected = true; sel.appendChild(op); });
         }
+        // Volná místa vybrané hodnosti (a místo, na kterém příslušník už je)
+        function fillPlaces(current) {
+            var rank = $("pbRank").value, sel = $("pbPlace"), all = [];
+            buildSlots().forEach(function (g) { g.blocks.forEach(function (b) { all = all.concat(b); }); });
+            places = all.filter(function (x) { return x.rank === rank && x.callsign && (!x.r || x.r === editSlot.r); });
+            sel.innerHTML = "";
+            places.forEach(function (x) { var o = el("option", { value: x.callsign, text: x.callsign + (x.badge ? " · " + x.badge : "") + " · " + x.shift }); if (x.callsign === current) o.selected = true; sel.appendChild(o); });
+            if (!places.length) sel.appendChild(el("option", { value: "", text: rank === "Cadet" ? "Cadet nemá pevné místo" : "Všechna místa jsou obsazená" }));
+            placeRole();
+        }
+        function placeRole() { var p = places.filter(function (x) { return x.callsign === $("pbPlace").value; })[0]; $("pbRole").placeholder = p ? p.role : ""; }
         function openPerson(sl) {
             if (editing) return;
             editSlot = sl; removeArmed = false;
             var r = sl.r || {};
-            $("pbSlot").textContent = (/^[CT]-/.test(sl.callsign) ? sl.callsign + " · odznak " + sl.badge : "Bez pozice") + " · " + sl.rank;
+            $("pbSlot").textContent = [sl.callsign || "Bez místa", sl.badge && "odznak " + sl.badge, sl.shift, sl.rank].filter(Boolean).join(" · ");
             $("pbTitle").textContent = sl.r ? "Upravit příslušníka" : "Zapsat příslušníka";
-            $("pbName").value = r.name || ""; $("pbDiscord").value = r.discord || "";
-            $("pbJoined").value = r.joined || ""; $("pbStrikes").value = r.strikes || ""; $("pbInfo").value = r.info || "";
-            var ranks = []; GROUPS.forEach(function (g) { g.ranks.forEach(function (x) { ranks.push(x[0]); }); });
-            fillSelect($("pbRank"), ranks, ranks.indexOf(sl.rank) >= 0 ? sl.rank : ranks[0]);
-            fillSelect($("pbShift"), [""].concat(SHIFTS.map(function (x) { return x[0]; })), r.shift || "");
+            [["pbName", "name"], ["pbDiscord", "discord"], ["pbPhone", "phone"], ["pbBirth", "birth"], ["pbRole", "role"], ["pbJoined", "joined"], ["pbPromoted", "promoted"], ["pbStrikes", "strikes"], ["pbInfo", "info"]]
+                .forEach(function (f) { $(f[0]).value = r[f[1]] || ""; });
+            fillSelect($("pbRank"), RANKS, RANKS.indexOf(sl.rank) >= 0 ? sl.rank : "Police Officer I");
+            fillPlaces(sl.callsign);
             var cc = $("pbCerts"); cc.innerHTML = "";
             roster.certs.forEach(function (c) {
                 var cb = el("input", { type: "checkbox", value: c }); cb.checked = (r.certs || []).indexOf(c) >= 0;
                 cc.appendChild(el("label", { cls: "pbox-cert" }, [cb, " " + c]));
             });
             $("pbRemove").style.display = sl.r ? "" : "none"; $("pbRemove").textContent = "Odebrat z rosteru";
-            $("pbHint").textContent = "Při změně hodnosti se příslušník přesune na první volnou pozici nové hodnosti a dostane její volací znak a odznak.";
+            $("pbHint").textContent = "Místo určuje volací znak, číslo odznaku a směnu. Když necháš roli prázdnou, použije se ta z tabulky.";
             $("personBox").hidden = false; $("pbName").focus();
         }
         function closePerson() { $("personBox").hidden = true; editSlot = null; }
         $("pbClose").onclick = closePerson; $("pbCancel").onclick = closePerson;
+        $("pbRank").onchange = function () { fillPlaces(""); }; $("pbPlace").onchange = placeRole;
         $("personBox").addEventListener("keydown", function (e) { if (e.key === "Escape") closePerson(); });
         async function persist(okText) {
             buildSlots();
@@ -695,15 +691,15 @@ tr:hover {
         }
         function removeRow(r) { roster.sections.forEach(function (sec) { var i = sec.rows.indexOf(r); if (i >= 0) sec.rows.splice(i, 1); }); }
         $("pbSave").onclick = async function () {
-            var name = $("pbName").value.replace(/^\s*[CT]\s*-?\s*\d+\s*[\/|]\s*/i, "").replace(/\s*[\/|]\s*\d*\s*$/, "").replace(/\s+/g, " ").trim(), disc = $("pbDiscord").value.trim().replace(/^@/, "");
+            var name = $("pbName").value.replace(CALL_RE, "").replace(/\s*[\/|]\s*\d*\s*$/, "").replace(/\s+/g, " ").trim(), disc = $("pbDiscord").value.trim().replace(/^@/, "");
             if (!name) { $("pbHint").textContent = "Vyplň jméno a příjmení."; $("pbName").focus(); return; }
             var backup = clone(roster);
             var sl = editSlot, rank = $("pbRank").value, r = sl.r;
             if (!r) { r = emptyRow(); sectionFor(rank).rows.push(r); }
             else if (rank !== r.rank) { removeRow(r); sectionFor(rank).rows.push(r); }
-            if (rank !== sl.rank || !/^C-/.test(sl.callsign)) { r.callsign = ""; r.badge = ""; } else { r.callsign = sl.callsign; r.badge = sl.badge; }
-            r.rank = rank; r.name = name; r.discord = disc; r.shift = $("pbShift").value;
-            r.joined = $("pbJoined").value.trim(); r.strikes = $("pbStrikes").value.trim(); r.info = $("pbInfo").value.trim();
+            r.callsign = $("pbPlace").value; r.badge = "";   // odznak a směnu doplní buildSlots podle místa
+            r.rank = rank; r.name = name; r.discord = disc; r.role = $("pbRole").value.trim(); r.phone = $("pbPhone").value.trim(); r.birth = $("pbBirth").value.trim();
+            r.joined = $("pbJoined").value.trim(); r.promoted = $("pbPromoted").value.trim(); r.strikes = $("pbStrikes").value.trim(); r.info = $("pbInfo").value.trim();
             r.certs = Array.prototype.map.call($("pbCerts").querySelectorAll("input:checked"), function (x) { return x.value; });
             var b = $("pbSave"); b.disabled = true; b.textContent = "Ukládám…";
             try {
@@ -755,7 +751,7 @@ tr:hover {
                     msg(false, data.error === "no_storage" ? "Roster zatím není nastavený (chybí úložiště ve workeru)." : "Roster se nepodařilo načíst.");
                     return;
                 }
-                roster = data.roster || defaultRoster();
+                roster = normalize(data.roster || defaultRoster());
                 if (!Array.isArray(roster.certs)) roster.certs = DEFAULT_CERTS.slice();
                 canEdit = !!data.canEdit;
                 showMeta(data.meta);
