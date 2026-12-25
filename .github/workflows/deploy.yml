@@ -54,7 +54,8 @@ jobs:
           echo 'mirror -R --no-perms --overwrite --verbose --exclude-glob *.png site .' >> run.lftp
           # Hosting obrázky po nahrání sám zmenšuje, takže podle velikosti se porovnat nedají.
           # Nahrají se jen chybějící a ty, které se změnily od minulého nahrání (při ručním spuštění všechny).
-          # Když se zmenšování na hostingu zasekne, soubor je zamčený (chyba 553, web vrací 403) a pomůže jen nový název obrázku.
+          # Nahrání obrázku nad 16 kB se občas přeruší a nedokončený soubor zůstane na hostingu zamčený (chyba 553, web vrací 403).
+          # Pak pomůže jen nový název obrázku, nejlépe se souborem pod 16 kB.
           if git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
             changed=$(git diff --name-only --no-renames --diff-filter=AM "$BEFORE" HEAD -- '*.png')
           else
