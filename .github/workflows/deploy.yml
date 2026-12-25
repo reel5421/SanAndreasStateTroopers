@@ -54,13 +54,10 @@ jobs:
           echo 'mirror -R --no-perms --overwrite --verbose --exclude-glob *.png site .' >> run.lftp
           # Hosting obrázky po nahrání sám zmenšuje, takže podle velikosti se porovnat nedají.
           # Nahrají se jen chybějící a ty, které se změnily od minulého nahrání (při ručním spuštění všechny).
-          echo 'set cmd:fail-exit no' >> run.lftp
-          echo 'glob chmod 644 *.png' >> run.lftp
-          echo 'cls -l *.png' >> run.lftp
-          echo 'set cmd:fail-exit yes' >> run.lftp
+          # Když se zmenšování na hostingu zasekne, soubor je zamčený (chyba 553, web vrací 403) a pomůže jen nový název obrázku.
           echo 'mirror -R --no-perms --only-missing --verbose --include-glob *.png site .' >> run.lftp
           if git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-            changed=$(git diff --name-only --diff-filter=AM "$BEFORE" HEAD -- '*.png')
+            changed=$(git diff --name-only --no-renames --diff-filter=AM "$BEFORE" HEAD -- '*.png')
           else
             changed=$(ls *.png)
           fi
