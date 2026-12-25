@@ -47,7 +47,10 @@ jobs:
           if grep -q "BEGIN WordPress" old/.htaccess 2>/dev/null; then cp old/.htaccess site/.htaccess-wordpress; fi
           # Zrušené stránky (mirror sám nic nemaže)
           echo 'rm -f booking.html trafficincident.html' >> run.lftp
-          echo 'mirror -R --no-perms --verbose site .' >> run.lftp
+          # Hosting občas odmítne zápis hned po smazání souboru (553), proto se soubory přepisují bez mazání
+          # a obrázky se nahrají, jen když chybí nebo mají jinou velikost.
+          echo 'mirror -R --no-perms --overwrite --verbose --exclude-glob *.png site .' >> run.lftp
+          echo 'mirror -R --no-perms --overwrite --ignore-time --verbose --include-glob *.png site .' >> run.lftp
           # Hosting občas přenos přeruší, proto až tři pokusy
           for i in 1 2 3; do
             if lftp -f run.lftp; then exit 0; fi
