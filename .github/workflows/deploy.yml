@@ -55,7 +55,6 @@ jobs:
           # Hosting obrázky po nahrání sám zmenšuje, takže podle velikosti se porovnat nedají.
           # Nahrají se jen chybějící a ty, které se změnily od minulého nahrání (při ručním spuštění všechny).
           # Když se zmenšování na hostingu zasekne, soubor je zamčený (chyba 553, web vrací 403) a pomůže jen nový název obrázku.
-          echo 'mirror -R --no-perms --only-missing --verbose --include-glob *.png site .' >> run.lftp
           if git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
             changed=$(git diff --name-only --no-renames --diff-filter=AM "$BEFORE" HEAD -- '*.png')
           else
@@ -64,6 +63,8 @@ jobs:
           for f in $changed; do
             if [ -f "site/$f" ]; then echo "put site/$f" >> run.lftp; fi
           done
+          # Až po změněných, aby se stejný obrázek nenahrál dvakrát hned po sobě
+          echo 'mirror -R --no-perms --only-missing --verbose --include-glob *.png site .' >> run.lftp
           # Hosting občas přenos přeruší, proto až tři pokusy
           for i in 1 2 3; do
             if lftp -f run.lftp; then exit 0; fi
