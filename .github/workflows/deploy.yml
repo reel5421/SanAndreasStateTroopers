@@ -17,8 +17,11 @@ jobs:
     env:
       FTP_USER: ${{ secrets.FTP_USER }}
       LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+      BEFORE: ${{ github.event.before }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0   # kvůli zjištění, které obrázky se změnily
       - name: Kontrola údajů
         run: |
           if [ -z "$FTP_USER" ] || [ -z "$LFTP_PASSWORD" ]; then
@@ -47,10 +50,23 @@ jobs:
           if grep -q "BEGIN WordPress" old/.htaccess 2>/dev/null; then cp old/.htaccess site/.htaccess-wordpress; fi
           # Zrušené stránky (mirror sám nic nemaže)
           echo 'rm -f booking.html trafficincident.html' >> run.lftp
-          # Hosting občas odmítne zápis hned po smazání souboru (553), proto se soubory přepisují bez mazání
-          # a obrázky se nahrají, jen když chybí nebo mají jinou velikost.
+          # Soubory se přepisují bez předchozího smazání (hosting zápis hned po smazání občas odmítne, chyba 553).
           echo 'mirror -R --no-perms --overwrite --verbose --exclude-glob *.png site .' >> run.lftp
-          echo 'mirror -R --no-perms --overwrite --ignore-time --verbose --include-glob *.png site .' >> run.lftp
+          # Hosting obrázky po nahrání sám zmenšuje, takže podle velikosti se porovnat nedají.
+          # Nahrají se jen chybějící a ty, které se změnily od minulého nahrání (při ručním spuštění všechny).
+          echo 'set cmd:fail-exit no' >> run.lftp
+          echo 'glob chmod 644 *.png' >> run.lftp
+          echo 'cls -l *.png' >> run.lftp
+          echo 'set cmd:fail-exit yes' >> run.lftp
+          echo 'mirror -R --no-perms --only-missing --verbose --include-glob *.png site .' >> run.lftp
+          if git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            changed=$(git diff --name-only --diff-filter=AM "$BEFORE" HEAD -- '*.png')
+          else
+            changed=$(ls *.png)
+          fi
+          for f in $changed; do
+            if [ -f "site/$f" ]; then echo "put site/$f" >> run.lftp; fi
+          done
           # Hosting občas přenos přeruší, proto až tři pokusy
           for i in 1 2 3; do
             if lftp -f run.lftp; then exit 0; fi
