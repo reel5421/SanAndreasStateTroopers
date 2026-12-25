@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LSPD — Standard Operating Procedure (SOP)</title>
+    <title>LSPD — Manual a SOP</title>
     <link rel="icon" type="image/png" href="logo.png?v=4">
     <link rel="apple-touch-icon" href="logo.png?v=4">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,101 +11,56 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600&display=swap">
     <link rel="stylesheet" href="sast.css?v=6">
     <style>
-.sop-card {
-            background-color: #ffffff;
-            border: 1px solid #d9dde5;
-            border-radius: 4px;
-            padding: 2rem;
-            margin-bottom: 2rem;
-        }
-.sop-card h3 {
-            color: #24528f;
-            font-size: 1.4rem;
-            border-bottom: 1px solid #d9dde5;
-            padding-bottom: 0.6rem;
-            margin-bottom: 1.2rem;
-        }
-.sop-card h4 {
-            color: #7a5c0b;
-            font-size: 1.1rem;
-            margin-top: 1.2rem;
-            margin-bottom: 0.5rem;
-        }
-.sop-card ul, .sop-card ol {
-            padding-left: 1.5rem;
-            margin-bottom: 1rem;
-        }
-.sop-card li {
-            margin-bottom: 0.5rem;
-            color: #16202e;
-        }
-.highlight-box {
-            background-color: #ffffff;
-            border-left: 4px solid #a8842c;
-            padding: 1rem;
-            border-radius: 4px;
-            margin: 1rem 0;
-            color: #5d6879;
-        }
-.alert-box {
-            background-color: rgba(248, 81, 73, 0.1);
-            border-left: 4px solid #d9534f;
-            padding: 1rem;
-            border-radius: 4px;
-            margin: 1rem 0;
-            color: #b42318;
-        }
-.code-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 1rem;
-            margin-top: 1rem;
-        }
-.code-item {
-            background-color: #f4f5f8;
-            border: 1px solid #d9dde5;
-            padding: 0.8rem 1rem;
-            border-radius: 6px;
-        }
-.code-item strong {
-            color: #7a5c0b;
-        }
-.law-item {
-            background-color: #f4f5f8;
-            border: 1px solid #d9dde5;
-            padding: 0.8rem 1rem;
-            border-radius: 6px;
-            margin-bottom: 0.8rem;
-        }
-.law-item strong {
-            color: #24528f;
-        }
-.law-price {
-            color: #166534;
-            font-weight: bold;
-        }
-.doc-meta { display: grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap: .8rem; margin-bottom: 2rem; }
-.doc-meta div { background: #f8f9fb; border: 1px solid #d9dde5; border-radius: 4px; padding: .8rem 1rem; font-size: .9rem; color: #5d6879; }
-.doc-meta strong { display: block; color: #7a5c0b; font-size: .72rem; letter-spacing: 1px; text-transform: uppercase; margin-bottom: .2rem; }
-.toc { display: grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap: .6rem; margin-top: 1rem; }
-.toc a { display: flex; gap: .7rem; align-items: center; padding: .7rem 1rem; background: #f8f9fb; border: 1px solid #d9dde5; border-radius: 4px; color: #16202e; text-decoration: none; font-weight: 600; font-size: .92rem; transition: border-color .18s,color .18s; }
-.toc a:hover { border-color: #a8842c; color: #7a5c0b; }
-.toc a span { color: #7a5c0b; font-weight: 800; min-width: 2rem; }
-.chapter-no { display: inline-block; background: linear-gradient(135deg,#a8842c,#a8842c); color: #0b0e14; font-weight: 800; font-size: .75rem; letter-spacing: 1px; padding: .2rem .6rem; border-radius: 6px; margin-right: .6rem; vertical-align: middle; }
-.sec { margin-top: 1.6rem; padding-top: 1.2rem; border-top: 1px dashed #d9dde5; }
-.sec:first-of-type { border-top: none; padding-top: 0; margin-top: 1rem; }
-.sec-id { color: #7a5c0b; font-weight: 800; margin-right: .4rem; }
-.sec h4 { margin-top: 0 !important; }
-.tag { display: inline-block; font-size: .68rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; padding: .12rem .5rem; border-radius: 5px; margin-right: .4rem; background: #16386b; color: #fff; vertical-align: middle; }
-.tag.proc { background: #e8f5ec; color: #166534; }
-.rank-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: .92rem; }
-.rank-table th, .rank-table td { padding: .55rem .8rem; text-align: left; border-bottom: 1px solid #d9dde5; }
-.rank-table th { color: #7a5c0b; font-size: .74rem; letter-spacing: 1px; text-transform: uppercase; background: #f8f9fb; }
+.doc-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 40px; }
+.doc-meta div { padding: 14px 18px; font-size: .92rem; color: var(--ink); }
+.doc-meta strong { display: block; color: var(--muted); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 2px; }
+.manual { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 56px; align-items: start; }
+.toc { position: sticky; top: 104px; max-height: calc(100vh - 124px); overflow-y: auto; font-size: .87rem; line-height: 1.4; padding-right: 10px; }
+.toc a { display: block; color: var(--ink-2); text-decoration: none; }
+.toc a:hover { color: var(--navy-900); text-decoration: underline; }
+.toc .toc-vol { font-weight: 700; color: var(--navy-900); margin-top: 16px; }
+.toc .toc-vol:first-child { margin-top: 0; }
+.toc .toc-vol span { display: block; font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--gold-ink); }
+.toc-secs { margin-top: 5px; padding-left: 12px; border-left: 1px solid var(--line); }
+.toc-secs a { display: flex; gap: 10px; padding: 3px 0; }
+.toc-secs span { flex: none; width: 3em; color: var(--muted); font-variant-numeric: tabular-nums; }
+.manual .lsec, .manual .sec { scroll-margin-top: 108px; }
+.sec { margin-top: 30px; }
+.sec h3 { display: flex; gap: 14px; font-size: 1.15rem; margin-bottom: 10px; }
+.sec-id { flex: none; color: var(--gold-ink); font-variant-numeric: tabular-nums; }
+.manual p { margin-bottom: 12px; max-width: 76ch; }
+.manual .lsec > h4 { font-size: 1.05rem; margin: 26px 0 10px; }
+.manual ul, .manual ol { padding-left: 1.4rem; margin-bottom: 14px; max-width: 76ch; }
+.manual li { margin-bottom: 6px; }
+.tag { display: inline-block; font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 1px 7px; margin-right: 8px; border: 1px solid var(--navy-800); border-radius: var(--radius); background: var(--navy-800); color: #fff; }
+.tag.proc { background: none; color: var(--navy-800); }
+.highlight-box, .alert-box { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 14px 18px; margin: 14px 0; max-width: 76ch; }
+.alert-box { background: #fdf3f2; border-color: #efc7c3; color: #7a1a11; }
+.miranda { font: italic 400 1.12rem/1.65 var(--serif); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 24px; margin: 14px 0; max-width: 76ch; }
+.rank-table { width: 100%; margin: 14px 0 18px; font-size: .93rem; background: var(--surface); border: 1px solid var(--line); }
+.rank-table th, .rank-table td { padding: 10px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line-2); overflow-wrap: break-word; }
+.rank-table th { background: var(--surface-2); color: var(--muted); font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; overflow-wrap: normal; }
+.rank-table td:first-child { font-weight: 600; color: var(--navy-900); }
+.code-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0 28px; margin-bottom: 8px; }
+.code-item { padding: 7px 0; border-bottom: 1px solid var(--line); font-size: .93rem; }
+.code-item strong { color: var(--navy-900); }
+.code-panic, .code-panic strong { color: var(--err); font-weight: 700; }
+@media (max-width: 960px) {
+    .manual { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+    .toc { position: static; max-height: none; padding: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+    .toc-secs { display: none; }
+    .toc .toc-vol { margin-top: 0; padding: 7px 0; }
+}
+@media (max-width: 640px) {
+    .rank-table { font-size: .84rem; }
+    .rank-table th, .rank-table td { padding: 9px 7px; }
+    .rank-table th { font-size: .68rem; letter-spacing: 0; }
+}
     </style>
     <script src="sasp-embed.js?v=6"></script>
     <script src="sasp-gate.js?v=5"></script>
     <script src="config.js"></script>
-    <script src="sasp-edit.js?v=6"></script>
+    <script src="sasp-edit.js?v=7"></script>
 </head>
 <body>
     <a class="skip" href="#obsah">Přeskočit na obsah</a>
@@ -136,94 +91,282 @@
         <a href="interni.html" class="btn-back">&larr; Zpět do interního systému</a>
 
         <div class="page-title">
-            <h2>LSPD Policy Manual (SPM)</h2>
-            <p>Standard Operating Procedure — závazný soubor politik a postupů pro všechny příslušníky Los Santos Police Department.</p>
+            <h2>LSPD Manual</h2>
+            <p>Standard Operating Procedure. Závazný soubor politik a postupů pro všechny příslušníky Los Santos Police Department.</p>
         </div>
 
         <div class="doc-meta">
-            <div><strong>Dokument</strong>SPM 100.1 — Standard Operating Procedure</div>
-            <div><strong>Platí pro</strong>Všechny hodnosti, Chief of Police až Cadet</div>
-            <div><strong>Odpovědné oddělení (OPI)</strong>Administration and Standards Bureau</div>
+            <div><strong>Dokument</strong>LSPD Manual, svazky 0 až 5</div>
+            <div><strong>Platí pro</strong>Všechny hodnosti, Chief of Police až Police Cadet</div>
+            <div><strong>Odpovědný útvar</strong>Administration and Standards Bureau</div>
             <div><strong>Revize</strong>Prosinec 2026</div>
         </div>
 
-        <div class="sop-card">
-            <h3>Předmluva</h3>
-            <p>Los Santos Police Department (LSPD) je policejní sbor města Los Santos. Odpovídá za hlídkovou službu, vyšetřování trestné činnosti a obecné vymáhání práva na celém území města. Tento manuál dává příslušníkům v terénu jednotné politiky a postupy, aby bylo vymáhání práva <strong>spravedlivé, nestranné a jednotné</strong>.</p>
-            <p>Základním měřítkem každého zásahu je <strong>odborný úsudek</strong> a respekt k ústavním a zákonným právům každého člověka. Žádný předpis nedokáže popsat všechny situace. Kde manuál mlčí, jedná příslušník tak, aby obstál před nadřízeným, vnitřním šetřením i veřejností.</p>
-            <p><em>Pojmy:</em> <strong>Politika</strong> říká, co je příslušník povinen dodržet. <strong>Postup</strong> říká, jak to provést. <strong>Supervisor</strong> je příslušník v hodnosti Sergeant a výše, který je právě ve službě.</p>
-
-            <h4>Obsah</h4>
+        <div class="manual">
             <div class="toc">
-                <a href="#k1"><span>1</span> Hlídková služba a obecné zásady</a>
-                <a href="#k2"><span>2</span> Radiokomunikace a 10-kódy</a>
-                <a href="#k3"><span>3</span> Dopravní kontrola (Traffic Enforcement)</a>
-                <a href="#k4"><span>4</span> Pronásledování a PIT manévr</a>
-                <a href="#k5"><span>5</span> Zatýkání a práva Miranda</a>
-                <a href="#k6"><span>6</span> Použití síly (Use of Force)</a>
-                <a href="#k7"><span>7</span> Dokumentace a hlášení</a>
-                <a href="#k8"><span>8</span> Chování, odpovědnost a vnitřní šetření</a>
-                <a href="#p1"><span>A</span> Příloha — Trestní a Dopravní zákoník</a>
+                <a class="toc-vol" href="#v0"><span>Svazek 0</span>Obecná ustanovení</a>
+                <div class="toc-secs"><a href="#s0-010"><span>0/010</span>Účel a závaznost</a><a href="#s0-020"><span>0/020</span>Výklad a odchylky</a><a href="#s0-030"><span>0/030</span>Pojmy</a><a href="#s0-040"><span>0/040</span>Změny manuálu</a></div>
+                <a class="toc-vol" href="#v1"><span>Svazek 1</span>Politika</a>
+                <div class="toc-secs"><a href="#s1-110"><span>1/110</span>Poslání a motto</a><a href="#s1-120"><span>1/120</span>Základní hodnoty</a><a href="#s1-210"><span>1/210</span>Chování příslušníka</a><a href="#s1-230"><span>1/230</span>Nestranné vymáhání práva</a><a href="#s1-240"><span>1/240</span>Zastavení osob a vozidel</a></div>
+                <a class="toc-vol" href="#v1b"><span>Svazek 1</span>Použití síly</a>
+                <div class="toc-secs"><a href="#s1-310"><span>1/310</span>Úcta k lidskému životu</a><a href="#s1-320"><span>1/320</span>Deeskalace</a><a href="#s1-330"><span>1/330</span>Posouzení přiměřenosti</a><a href="#s1-340"><span>1/340</span>Prostředky síly</a><a href="#s1-350"><span>1/350</span>Smrtící síla</a><a href="#s1-360"><span>1/360</span>Střelné zbraně</a><a href="#s1-370"><span>1/370</span>První pomoc, zákrok a hlášení</a></div>
+                <a class="toc-vol" href="#v2"><span>Svazek 2</span>Organizace a funkce</a>
+                <div class="toc-secs"><a href="#s2-110"><span>2/110</span>Řetězec velení</a><a href="#s2-120"><span>2/120</span>Funkce ve službě</a><a href="#s2-130"><span>2/130</span>Velení na místě události</a><a href="#s2-210"><span>2/210</span>Divize a útvary</a></div>
+                <a class="toc-vol" href="#v3"><span>Svazek 3</span>Řízení a kázeň</a>
+                <div class="toc-secs"><a href="#s3-110"><span>3/110</span>Uniforma a výstroj</a><a href="#s3-120"><span>3/120</span>Služební vozidla</a><a href="#s3-130"><span>3/130</span>Záznam z kamery (Body Worn Video)</a><a href="#s3-210"><span>3/210</span>Stížnosti a vnitřní šetření</a><a href="#s3-220"><span>3/220</span>Disciplinární opatření</a></div>
+                <a class="toc-vol" href="#v4"><span>Svazek 4</span>Výkon služby</a>
+                <div class="toc-secs"><a href="#s4-110"><span>4/110</span>Nástup a ukončení služby</a><a href="#s4-120"><span>4/120</span>Rádiový provoz</a><a href="#s4-122"><span>4/122</span>Kód 6: hlídka na místě</a><a href="#s4-125"><span>4/125</span>Přivolání pomoci</a><a href="#s4-130"><span>4/130</span>Jízda k události</a><a href="#s4-140"><span>4/140</span>Místo činu</a><a href="#s4-150"><span>4/150</span>Barikádovaná osoba a rukojmí</a></div>
+                <a class="toc-vol" href="#v4b"><span>Svazek 4</span>Doprava a pronásledování</a>
+                <div class="toc-secs"><a href="#s4-205"><span>4/205</span>Dopravní kontrola (10-11)</a><a href="#s4-207"><span>4/207</span>Rizikové zastavení (Kód 5)</a><a href="#s4-210"><span>4/210</span>Zahájení pronásledování (10-80)</a><a href="#s4-212"><span>4/212</span>Role jednotek</a><a href="#s4-214"><span>4/214</span>Sledování ze vzduchu</a><a href="#s4-216"><span>4/216</span>Ukončení pronásledování</a><a href="#s4-218"><span>4/218</span>PIT manévr</a><a href="#s4-220"><span>4/220</span>Pěší pronásledování (10-70)</a></div>
+                <a class="toc-vol" href="#v4c"><span>Svazek 4</span>Zatčení, prohlídky a síla</a>
+                <div class="toc-secs"><a href="#s4-230"><span>4/230</span>Zatčení</a><a href="#s4-232"><span>4/232</span>Práva Miranda</a><a href="#s4-234"><span>4/234</span>Prohlídky</a><a href="#s4-236"><span>4/236</span>Převoz a péče o zadržené</a><a href="#s4-245"><span>4/245</span>Hlášení a šetření použití síly</a></div>
+                <a class="toc-vol" href="#v5"><span>Svazek 5</span>Dokumentace</a>
+                <div class="toc-secs"><a href="#s5-010"><span>5/010</span>Povinnost dokumentovat</a><a href="#s5-020"><span>5/020</span>Obsah hlášení</a><a href="#s5-030"><span>5/030</span>Formuláře</a></div>
+                <a class="toc-vol" href="#pa"><span>Příloha A</span>Rádiové kódy</a>
+                <a class="toc-vol" href="#pb"><span>Příloha B</span>Výňatek z trestního zákoníku (SACC)</a>
             </div>
-        </div>
-
-        <div class="sop-card" id="k1">
-            <h3><span class="chapter-no">KAPITOLA 1</span>Hlídková služba a obecné zásady</h3>
-            <div class="sec">
-                <h4><span class="sec-id">1.1</span>Účel a působnost</h4>
-                <p><span class="tag">Politika</span>Příslušníci LSPD zajišťují bezpečnost občanů, vymáhání práva a plynulý a bezpečný silniční provoz. Manuál platí pro všechny příslušníky bez ohledu na hodnost nebo divizi (Patrol Division, SWAT, Traffic Enforcement Bureau a další).</p>
-            </div>
-            <div class="sec">
-                <h4><span class="sec-id">1.2</span>Základní kodex</h4>
-                <ul>
-                    <li><strong>Profesionalita:</strong> Jednejte s chladnou hlavou, věcně a s respektem vůči veřejnosti i kolegům.</li>
-                    <li><strong>Dodržování zákonů:</strong> Striktně dodržujte platný Trestní a Dopravní zákoník, vnitřní předpisy a služební přísahu.</li>
-                    <li><strong>Nestrannost:</strong> Vymáhání práva nesmí být ovlivněno původem, vzhledem ani postavením osoby.</li>
-                    <li><strong>Čestnost:</strong> Příslušník neuvádí vědomě nepravdivé údaje v hlášení, na rádiu ani při výpovědi.</li>
-                </ul>
-            </div>
-            <div class="sec">
-                <h4><span class="sec-id">1.3</span>Výstroj a uniforma</h4>
-                <p><span class="tag proc">Postup</span>Do služby nastupujte výhradně v řádné uniformě odpovídající vaší hodnosti a s předepsanou výbavou: zbraň, taser, pouta, vesta a rádio. Vybavení musí být funkční a nabité před každým výjezdem. Odznak (Badge) se nosí viditelně.</p>
-            </div>
-            <div class="sec">
-                <h4><span class="sec-id">1.4</span>Nástup a ukončení služby</h4>
-                <ol>
-                    <li>Po nástupu nahlaste na rádiu <strong>10-8</strong> a svůj volací znak (např. 1-Adam-12).</li>
-                    <li>Zkontrolujte přidělené služební vozidlo (majáky, rádio, výbava) a nahlaste případné závady Supervisorovi.</li>
-                    <li>Po skončení služby nahlaste <strong>10-7</strong>, odevzdejte hlášení a vozidlo vraťte na určené místo.</li>
-                </ol>
-            </div>
-            <div class="sec">
-                <h4><span class="sec-id">1.5</span>Řetězec velení</h4>
-                <p><span class="tag">Politika</span>Příkazy se předávají v řetězci velení. Příslušník plní zákonné příkazy nadřízeného. Zjevně protiprávní příkaz nesmí plnit a musí ho nahlásit Internal Affairs.</p>
-                <table class="rank-table">
-                    <thead><tr><th>Skupina</th><th>Hodnosti</th></tr></thead>
-                    <tbody>
-                        <tr><td>High Command Staff</td><td>Chief of Police, Assistant Chief of Police, Deputy Chief of Police, Commander</td></tr>
-                        <tr><td>Command Staff</td><td>Captain, Lieutenant I</td></tr>
-                        <tr><td>Supervisoři</td><td>Sergeant II, Sergeant I</td></tr>
-                        <tr><td>Policisté</td><td>Police Officer III+I, Police Officer III, Police Officer II, Police Officer I</td></tr>
-                        <tr><td>Nováčci</td><td>Cadet</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <div class="sop-card" id="k2">
-            <h3><span class="chapter-no">KAPITOLA 2</span>Radiokomunikace a 10-kódy</h3>
-            <div class="sec">
-                <h4><span class="sec-id">2.1</span>Zásady vysílání</h4>
-                <p><span class="tag">Politika</span>Komunikace na rádiu musí být stručná, věcná a srozumitelná. Rádio je určeno pro služební sdělení. Prioritu má vždy nouzové hlášení.</p>
-                <ul>
-                    <li>Nejdříve volejte, počkejte na odpověď a teprve potom sdělujte obsah.</li>
-                    <li>Při probíhajícím pronásledování nebo nouzi ostatní jednotky mlčí.</li>
-                    <li>Uvádějte volací znak, polohu (10-20) a povahu události.</li>
-                </ul>
-            </div>
-            <div class="sec">
-                <h4><span class="sec-id">2.2</span>Tabulka kódů</h4>
-                <h4 style="margin-top: 0;">10-kódy</h4>
+            <div class="manual-body">
+            <section class="lsec" id="v0">
+                <div class="section-label">Svazek 0</div>
+                <h2>Obecná ustanovení</h2>
+                <p class="lead">Co je manuál, koho zavazuje a jak se čte.</p>
+                <div class="sec" id="s0-010">
+                    <h3><span class="sec-id">0/010</span>Účel a závaznost</h3>
+                    <p><span class="tag">Politika</span>Manuál je hlavní vnitřní předpis Los Santos Police Department. Zavazuje všechny příslušníky bez ohledu na hodnost, divizi i to, zda jsou právě v uniformě. Neznalost manuálu příslušníka neomlouvá.</p>
+                </div>
+                <div class="sec" id="s0-020">
+                    <h3><span class="sec-id">0/020</span>Výklad a odchylky</h3>
+                    <p>Žádný předpis nepopíše všechny situace. Kde manuál mlčí, rozhoduje příslušník podle poslání sboru, zákona a zdravého úsudku tak, aby obstál před nadřízeným, vnitřním šetřením i veřejností.</p><p>Od postupu se lze odchýlit, jen když to vyžaduje bezpečnost osob. Příslušník pak musí umět konkrétně vysvětlit, proč to udělal, a uvést to v hlášení.</p>
+                </div>
+                <div class="sec" id="s0-030">
+                    <h3><span class="sec-id">0/030</span>Pojmy</h3>
+                    <table class="rank-table"><thead><tr><th>Pojem</th><th>Význam</th></tr></thead><tbody><tr><td>Politika</td><td>Pravidlo, které příslušník musí dodržet.</td></tr><tr><td>Postup</td><td>Způsob, jak se pravidlo provádí v terénu.</td></tr><tr><td>Supervisor</td><td>Příslušník v hodnosti Sergeant nebo vyšší, který je právě ve službě.</td></tr><tr><td>Watch Commander</td><td>Příslušník, který řídí celou směnu. Není-li určen, je jím nejvýše postavený příslušník ve službě.</td></tr><tr><td>Incident Commander</td><td>Příslušník, který velí na místě konkrétní události.</td></tr><tr><td>Důvodné podezření</td><td>Konkrétní a popsatelné skutečnosti, podle kterých osoba páchá, spáchala nebo se chystá spáchat protiprávní čin. Pouhý pocit nestačí.</td></tr><tr><td>Důvod k zatčení</td><td>Skutečnosti, které by rozumného policistu vedly k závěru, že čin spáchala právě tato osoba.</td></tr></tbody></table>
+                </div>
+                <div class="sec" id="s0-040">
+                    <h3><span class="sec-id">0/040</span>Změny manuálu</h3>
+                    <p>Manuál spravuje Administration and Standards Bureau (ASB) a změny schvaluje velení sboru. Platí vždy znění zveřejněné na této stránce.</p>
+                </div>
+            </section>
+            <section class="lsec" id="v1">
+                <div class="section-label">Svazek 1</div>
+                <h2>Politika</h2>
+                <p class="lead">Hodnoty sboru a hranice, které platí při každém zásahu.</p>
+                <div class="sec" id="s1-110">
+                    <h3><span class="sec-id">1/110</span>Poslání a motto</h3>
+                    <p>Posláním LSPD je chránit životy a majetek obyvatel Los Santos, předcházet trestné činnosti a vymáhat zákon s respektem ke každému člověku. Heslo sboru zní <strong>To Protect and to Serve</strong>, tedy chránit a sloužit.</p>
+                </div>
+                <div class="sec" id="s1-120">
+                    <h3><span class="sec-id">1/120</span>Základní hodnoty</h3>
+                    <ul><li><strong>Služba komunitě:</strong> Sloužíme všem obyvatelům města stejně.</li><li><strong>Úcta k zákonu:</strong> Zákon vymáháme čestně a sami ho dodržujeme.</li><li><strong>Odpovědné vedení:</strong> Každý příslušník jde příkladem bez ohledu na hodnost.</li><li><strong>Integrita:</strong> Slova odpovídají činům a chyby přiznáváme.</li><li><strong>Respekt k lidem:</strong> S každým jednáme důstojně, i s pachatelem.</li><li><strong>Neustálé zlepšování:</strong> Z každého zásahu si bereme poučení.</li></ul>
+                </div>
+                <div class="sec" id="s1-210">
+                    <h3><span class="sec-id">1/210</span>Chování příslušníka</h3>
+                    <p><span class="tag">Politika</span>Příslušník odpovídá za své jednání ve službě i mimo ni, pokud jím může poškodit dobré jméno sboru.</p><ul><li>Jedná klidně, věcně a slušně, i když je provokován.</li><li>Na požádání sdělí své jméno a číslo odznaku, pokud to neohrozí probíhající zásah.</li><li>Nepřijímá dary ani výhody a odznak nepoužívá k osobnímu prospěchu.</li><li>Neslouží pod vlivem alkoholu ani drog.</li><li>Neuvádí vědomě nepravdu v hlášení, na rádiu ani při výpovědi.</li></ul>
+                </div>
+                <div class="sec" id="s1-230">
+                    <h3><span class="sec-id">1/230</span>Nestranné vymáhání práva</h3>
+                    <p><span class="tag">Politika</span>Původ, barva pleti, vzhled, pohlaví, vyznání ani společenské postavení osoby nesmí být důvodem k zastavení, prohlídce nebo zatčení. Výjimkou je použití těchto znaků jako součásti konkrétního popisu hledané osoby.</p>
+                </div>
+                <div class="sec" id="s1-240">
+                    <h3><span class="sec-id">1/240</span>Zastavení osob a vozidel</h3>
+                    <p><span class="tag">Politika</span>Osobu lze zastavit jen na základě důvodného podezření nebo zjištěného přestupku.</p><ul><li>Důvod zastavení sdělte osobě co nejdříve, jakmile to bezpečnost dovolí.</li><li>Zastavení trvá jen po dobu nutnou k vyřízení jeho důvodu. Prodloužit ho lze jen při novém podezření.</li><li>Drobný přestupek nepoužívejte jako záminku k prověřování jiného činu, pokud k němu nemáte konkrétní informace o závažné trestné činnosti.</li><li>Samotný útěk před policistou k zadržení nestačí. Je to jen jedna z okolností, které posuzujete.</li></ul>
+                </div>
+            </section>
+            <section class="lsec" id="v1b">
+                <div class="section-label">Svazek 1</div>
+                <h2>Použití síly</h2>
+                <p class="lead">Politika použití síly, střelných zbraní a povinností po zásahu.</p>
+                <div class="sec" id="s1-310">
+                    <h3><span class="sec-id">1/310</span>Úcta k lidskému životu</h3>
+                    <p><span class="tag">Politika</span>Úcta k lidskému životu je hlavní zásadou při každém použití síly. Příslušník použije jen takovou sílu, která je <strong>objektivně přiměřená</strong> okolnostem, a kdykoli je to bezpečné, dá přednost deeskalaci. Jakmile odpor ustane, ustává i síla.</p>
+                </div>
+                <div class="sec" id="s1-320">
+                    <h3><span class="sec-id">1/320</span>Deeskalace</h3>
+                    <p>Při každém střetu používejte šest prvků, jejichž anglická počáteční písmena tvoří slovo PATROL:</p><table class="rank-table"><thead><tr><th>Prvek</th><th>Co znamená</th></tr></thead><tbody><tr><td><strong>P</strong>lanning</td><td>Domluvte si role a taktiku ještě před příjezdem na místo.</td></tr><tr><td><strong>A</strong>ssessment</td><td>Průběžně vyhodnocujte situaci. Osoba nemusí odporovat úmyslně, může být zmatená nebo zraněná.</td></tr><tr><td><strong>T</strong>ime</td><td>Pokud nehrozí bezprostřední nebezpečí, získejte čas na rozhovor a příjezd posil.</td></tr><tr><td><strong>R</strong>edeployment</td><td>Ustupte, kryjte se nebo osobu uzavřete v prostoru. Odstup dává více možností.</td></tr><tr><td><strong>O</strong>ther resources</td><td>Vyžádejte si další hlídky, SWAT, K-9 nebo vzdušnou podporu.</td></tr><tr><td><strong>L</strong>ines of communication</td><td>S osobou mluví jeden policista. Příkazy jsou krátké a jasné.</td></tr></tbody></table>
+                </div>
+                <div class="sec" id="s1-330">
+                    <h3><span class="sec-id">1/330</span>Posouzení přiměřenosti</h3>
+                    <p>Přiměřenost se posuzuje pohledem rozumného policisty na místě, ne podle toho, co vyšlo najevo později. Rozhoduje zejména:</p><ul><li>závažnost činu a míra ohrožení policistů a veřejnosti,</li><li>aktivní odpor nebo pokus o útěk,</li><li>přístup osoby ke zbrani,</li><li>počet osob a policistů, jejich fyzické možnosti a prostředí,</li><li>čas na rozhodnutí a dostupnost jiného řešení,</li><li>zda jde o zranitelnou osobu, například dítě, seniora nebo zraněného.</li></ul>
+                </div>
+                <div class="sec" id="s1-340">
+                    <h3><span class="sec-id">1/340</span>Prostředky síly</h3>
+                    <p>Prostředky netvoří žebřík, po kterém se musí postupovat. Zvolte ten, který odpovídá situaci. Pokud nefunguje, změňte taktiku.</p><table class="rank-table"><thead><tr><th>Prostředek</th><th>Kdy ho lze použít</th></tr></thead><tbody><tr><td>Verbální výzvy</td><td>Vždy, když to situace dovolí. Představte se jako policista a upozorněte, že můžete použít sílu.</td></tr><tr><td>Fyzická síla (hmaty, chvaty, poutání)</td><td>K překonání odporu, provedení zatčení, zabránění útěku a k obraně.</td></tr><tr><td>Méně smrtící prostředky (taser, obušek, slzotvorný plyn)</td><td>Při bezprostřední hrozbě násilí. Nepoužívají se proti osobě, která odporuje jen pasivně nebo pouze neuposlechla výzvu. Slovní výhrůžka sama nestačí.</td></tr><tr><td>Smrtící síla</td><td>Jen za podmínek oddílu <a href="#s1-350">1/350</a>.</td></tr></tbody></table>
+                </div>
+                <div class="sec" id="s1-350">
+                    <h3><span class="sec-id">1/350</span>Smrtící síla</h3>
+                    <p><span class="tag">Politika</span>Smrtící sílu lze použít, jen když je podle rozumného přesvědčení příslušníka nezbytná:</p><ol><li>k obraně před bezprostřední hrozbou smrti nebo vážného zranění policisty či jiné osoby, nebo</li><li>k zadržení prchajícího pachatele závažného násilného činu, který by bez okamžitého dopadení pravděpodobně někoho zabil nebo vážně zranil.</li></ol><ul><li>Pokud to jde, před výstřelem vyzvěte osobu a varujte ji.</li><li>Zvažte, kdo je za cílem a v okolí.</li><li>Smrtící sílu nelze použít proti osobě, která ohrožuje jen sama sebe.</li><li>Smrtící sílu nelze použít k ochraně majetku.</li></ul>
+                </div>
+                <div class="sec" id="s1-360">
+                    <h3><span class="sec-id">1/360</span>Střelné zbraně</h3>
+                    <ul><li>Zbraň tasíte, jen když máte rozumný důvod se domnívat, že ji můžete potřebovat. Jakmile důvod pomine, zbraň zajistěte.</li><li>Úmyslné namíření zbraně na osobu uveďte v hlášení.</li><li>Varovné výstřely jsou zakázány, s výjimkou mimořádné situace, kdy mohou smrtící síle předejít a nikoho neohrozí.</li></ul><div class="alert-box"><strong>Střelba na jedoucí vozidlo je zakázána</strong>, pokud osádka neohrožuje někoho smrtící silou jinak než samotným vozidlem. Před přijíždějícím vozidlem ustupte z dráhy. Z jedoucího vozidla se střílí jen v naléhavé situaci za podmínek oddílu 1/350.</div>
+                </div>
+                <div class="sec" id="s1-370">
+                    <h3><span class="sec-id">1/370</span>První pomoc, zákrok a hlášení</h3>
+                    <ul><li>Po každém použití síly ihned přivolejte záchranku ke zraněným (<strong>10-52</strong>) a do jejího příjezdu poskytněte první pomoc.</li><li>Pokud vidíte kolegu používat zjevně nepřiměřenou sílu, <strong>musíte zasáhnout</strong> a věc ihned oznámit nadřízenému. Kdo nezasáhne, nese odpovědnost také.</li><li>Odveta vůči tomu, kdo nepřiměřenou sílu nahlásil, je závažným porušením kázně.</li><li>Postup hlášení a šetření popisuje oddíl <a href="#s4-245">4/245</a>.</li></ul>
+                </div>
+            </section>
+            <section class="lsec" id="v2">
+                <div class="section-label">Svazek 2</div>
+                <h2>Organizace a funkce</h2>
+                <p class="lead">Kdo komu velí a co má která složka na starosti.</p>
+                <div class="sec" id="s2-110">
+                    <h3><span class="sec-id">2/110</span>Řetězec velení</h3>
+                    <p><span class="tag">Politika</span>Příkazy a žádosti se předávají řetězcem velení. Příslušník plní zákonné příkazy nadřízeného. Zjevně protiprávní příkaz plnit nesmí a oznámí ho IAB.</p><table class="rank-table"><thead><tr><th>Skupina</th><th>Hodnosti</th></tr></thead><tbody><tr><td>High Command Staff</td><td>Chief of Police, Assistant Chief of Police, Deputy Chief of Police, Commander</td></tr><tr><td>Command Staff</td><td>Captain, Lieutenant</td></tr><tr><td>Supervisoři</td><td>Sergeant II, Sergeant I</td></tr><tr><td>Police Officeři</td><td>Police Officer III+I, Police Officer III, Police Officer II</td></tr><tr><td>Nováčci</td><td>Police Officer I, Police Cadet</td></tr></tbody></table>
+                </div>
+                <div class="sec" id="s2-120">
+                    <h3><span class="sec-id">2/120</span>Funkce ve službě</h3>
+                    <ul><li><strong>Watch Commander</strong> řídí směnu, rozděluje síly a dohlíží na pronásledování a vážné události.</li><li><strong>Field Supervisor</strong> vyjíždí k závažným událostem, přebírá velení na místě a prověřuje použití síly.</li><li><strong>Field Training Officer</strong> vede nováčka v terénu, hodnotí ho a odpovídá za jeho postup.</li><li><strong>Nováček</strong> slouží pod dohledem FTO nebo jiného zkušeného příslušníka.</li></ul>
+                </div>
+                <div class="sec" id="s2-130">
+                    <h3><span class="sec-id">2/130</span>Velení na místě události</h3>
+                    <p><span class="tag proc">Postup</span>Do příjezdu Supervisora velí policista, který dorazil první. Supervisor se po příjezdu na rádiu ohlásí jako Incident Commander a velení přebírá. Na místě velí vždy jen jedna osoba.</p>
+                </div>
+                <div class="sec" id="s2-210">
+                    <h3><span class="sec-id">2/210</span>Divize a útvary</h3>
+                    <table class="rank-table"><thead><tr><th>Útvar</th><th>Působnost</th></tr></thead><tbody><tr><td>Patrol Division</td><td>Hlídková služba a první reakce na události ve městě.</td></tr><tr><td>Traffic Enforcement Unit (TEU)</td><td>Dopravní dohled a závažné nehody.</td></tr><tr><td>Criminal Investigations (CI)</td><td>Vyšetřování závažných trestných činů, stopy a výslechy.</td></tr><tr><td>Gang Intelligence Unit (GIU)</td><td>Informace o gangech a organizovaném zločinu.</td></tr><tr><td>Special Weapons and Tactics (SWAT)</td><td>Rukojmí, barikádovaní pachatelé a rizikové zatykače.</td></tr><tr><td>Metro Division (MET)</td><td>Posílení služby při rozsáhlých akcích a zvýšené kriminalitě.</td></tr><tr><td>K-9 Unit (K-9)</td><td>Psovodi, pátrání po osobách, drogách a výbušninách.</td></tr><tr><td>Air &amp; Marine Division (AMD)</td><td>Vzdušná a námořní podpora.</td></tr><tr><td>Fish &amp; Wildlife (FW)</td><td>Ochrana přírody, lov a rybolov.</td></tr><tr><td>Field Training Officer (FTO)</td><td>Výcvik nových příslušníků v terénu.</td></tr><tr><td>Internal Affairs Bureau (IAB)</td><td>Stížnosti a vnitřní šetření.</td></tr><tr><td>Administration and Standards Bureau (ASB)</td><td>Personální agenda, nábor, standardy a tento manuál.</td></tr></tbody></table><p>Aktuální velitele najdete na stránce <a href="divize.html">Divize</a>.</p>
+                </div>
+            </section>
+            <section class="lsec" id="v3">
+                <div class="section-label">Svazek 3</div>
+                <h2>Řízení a kázeň</h2>
+                <p class="lead">Výstroj, záznam zásahů, stížnosti a disciplinární opatření.</p>
+                <div class="sec" id="s3-110">
+                    <h3><span class="sec-id">3/110</span>Uniforma a výstroj</h3>
+                    <p><span class="tag">Politika</span>Do služby se nastupuje v řádné uniformě odpovídající hodnosti a s viditelným odznakem.</p><ul><li>Povinná výbava je služební zbraň, taser, pouta, vesta a rádio.</li><li>Výbavu zkontrolujte před každým výjezdem.</li><li>V civilním oděvu slouží jen příslušníci, kterým to povaha práce vyžaduje a schválil to nadřízený.</li></ul>
+                </div>
+                <div class="sec" id="s3-120">
+                    <h3><span class="sec-id">3/120</span>Služební vozidla</h3>
+                    <ul><li>Používejte jen vozidla přidělená vaší hodnosti a divizi, viz <a href="vozidla.html">Vozový park</a>.</li><li>Vozidlo neopouštějte odemčené a s klíči.</li><li>Závadu nebo poškození ihned nahlaste Supervisorovi.</li></ul>
+                </div>
+                <div class="sec" id="s3-130">
+                    <h3><span class="sec-id">3/130</span>Záznam z kamery (Body Worn Video)</h3>
+                    <p><span class="tag">Politika</span>Kdo je vybaven kamerou nebo jiným záznamem, zapne ho před začátkem každého zásahu a vypne až po jeho skončení.</p><ul><li>Zaznamenává se zejména zastavení, jízda v Kódu 3, pronásledování, prohlídka, zatčení, převoz a použití síly.</li><li>Pokud záznam chybí nebo je neúplný, uveďte důvod v hlášení.</li><li>Záznam se nesmí upravovat, mazat ani zveřejňovat bez souhlasu velení.</li><li>Nenatáčejí se porady, šatny ani informátoři a u obětí se dbá na jejich soukromí.</li></ul>
+                </div>
+                <div class="sec" id="s3-210">
+                    <h3><span class="sec-id">3/210</span>Stížnosti a vnitřní šetření</h3>
+                    <p><span class="tag">Politika</span>Stížnost může podat kdokoli a nikdo ho od toho nesmí odrazovat. Stížnosti vyšetřuje <strong>Internal Affairs Bureau (IAB)</strong>.</p><ul><li>Veřejnost odkažte na stránku <a href="formalcomplaint.html">Podat stížnost</a>.</li><li>Vyšetřovaný příslušník spolupracuje a vypovídá pravdivě.</li><li>Nikdo nevyšetřuje vlastní jednání ani věc, u které byl sám zapojen.</li></ul>
+                </div>
+                <div class="sec" id="s3-220">
+                    <h3><span class="sec-id">3/220</span>Disciplinární opatření</h3>
+                    <p>Opatření odpovídá závažnosti, následkům a předchozí kázni příslušníka. Rozhoduje o něm velení.</p><ul><li>Písemné napomenutí nebo strike.</li><li>Pozastavení služby nebo snížení hodnosti.</li><li>Propuštění ze sboru a předání věci k trestnímu stíhání.</li></ul>
+                </div>
+            </section>
+            <section class="lsec" id="v4">
+                <div class="section-label">Svazek 4</div>
+                <h2>Výkon služby</h2>
+                <p class="lead">Postupy pro hlídku v terénu od nástupu až po předání zadrženého.</p>
+                <div class="sec" id="s4-110">
+                    <h3><span class="sec-id">4/110</span>Nástup a ukončení služby</h3>
+                    <ol><li>Po nástupu nahlaste na rádiu <strong>10-8</strong> a svůj volací znak (Lincoln-X).</li><li>Zkontrolujte vozidlo, tedy majáky, rádio a výbavu, a závady nahlaste Supervisorovi.</li><li>Začátek patroly nahlaste kódem <strong>10-41</strong>, její konec kódem <strong>10-42</strong>.</li><li>Po službě nahlaste <strong>10-7</strong>, odevzdejte hlášení a vraťte vozidlo.</li></ol>
+                </div>
+                <div class="sec" id="s4-120">
+                    <h3><span class="sec-id">4/120</span>Rádiový provoz</h3>
+                    <p><span class="tag">Politika</span>Hlášení je stručné, věcné a srozumitelné. Přednost má vždy nouze. Kódy obsahuje <a href="#pa">příloha A</a>.</p><ul><li>Nejdříve volejte, počkejte na odpověď a teprve potom sdělte obsah.</li><li>V hlášení zazní, <strong>kdo jste, kde jste, co máte a co potřebujete</strong>.</li><li>Při pronásledování nebo nouzi ostatní jednotky mlčí.</li></ul>
+                </div>
+                <div class="sec" id="s4-122">
+                    <h3><span class="sec-id">4/122</span>Kód 6: hlídka na místě</h3>
+                    <p><span class="tag proc">Postup</span>Při každém opuštění vozidla kvůli zásahu nahlaste <strong>Kód 6</strong> s přesnou polohou. Ostatní hlídky tak vědí, kde vás hledat, když se neozvete. Po vyřešení nahlaste <strong>Kód 4</strong>.</p>
+                </div>
+                <div class="sec" id="s4-125">
+                    <h3><span class="sec-id">4/125</span>Přivolání pomoci</h3>
+                    <table class="rank-table"><thead><tr><th>Stupeň</th><th>Kdy ho použít</th><th>Reakce ostatních</th></tr></thead><tbody><tr><td>Posila (10-32)</td><td>Potřebujete další hlídku, situace je pod kontrolou.</td><td>Vyjíždí nejbližší volná hlídka.</td></tr><tr><td>Zásahové jednotky (Kód 11)</td><td>Situace přesahuje možnosti hlídky.</td><td>Vyjíždějí jednotky určené Supervisorem.</td></tr><tr><td>Panic button (10-99)</td><td>Policista je v bezprostředním ohrožení života.</td><td>Reagují všechny dostupné jednotky v Kódu 3.</td></tr></tbody></table><p>Kdo vyhlásil nouzi, zůstává podle možností na rádiu. Po zvládnutí situace vyhlaste Kód 4, aby další jednotky zbytečně nejely.</p>
+                </div>
+                <div class="sec" id="s4-130">
+                    <h3><span class="sec-id">4/130</span>Jízda k události</h3>
+                    <ul><li>V <strong>Kódu 3</strong> jezděte jen při ohrožení života, probíhajícím násilném činu, pronásledování nebo volání o pomoc.</li><li>Majáky a siréna vám nedávají právo ohrozit ostatní. Na každé křižovatce zpomalte a ověřte, že je volná.</li><li>Před příjezdem k probíhajícímu činu zvažte vypnutí sirény, abyste pachatele nevarovali.</li></ul>
+                </div>
+                <div class="sec" id="s4-140">
+                    <h3><span class="sec-id">4/140</span>Místo činu</h3>
+                    <ol><li>Zajistěte bezpečnost a zjistěte, zda na místě není pachatel.</li><li>Poskytněte první pomoc a přivolejte záchranku (<strong>10-52</strong>).</li><li>Místo uzavřete a pouštějte na něj jen osoby, které tam mají úkol.</li><li>Oddělte svědky a zapište si jejich totožnost.</li><li>Stop se zbytečně nedotýkejte. U závažných činů předejte místo Criminal Investigations.</li></ol>
+                </div>
+                <div class="sec" id="s4-150">
+                    <h3><span class="sec-id">4/150</span>Barikádovaná osoba a rukojmí</h3>
+                    <p><span class="tag proc">Postup</span>Pokud se podezřelý opevní, je pravděpodobně ozbrojený a odmítá vyjít, nevstupujte dovnitř. Uzavřete okolí, odveďte civilisty, vyžádejte Supervisora a SWAT a navažte rozhovor. Okamžitý vstup je možný jen tehdy, když uvnitř někdo bezprostředně umírá nebo je vražděn.</p>
+                </div>
+            </section>
+            <section class="lsec" id="v4b">
+                <div class="section-label">Svazek 4</div>
+                <h2>Doprava a pronásledování</h2>
+                <p class="lead">Kontrola vozidel, pronásledování a zákroky proti ujíždějícím.</p>
+                <div class="sec" id="s4-205">
+                    <h3><span class="sec-id">4/205</span>Dopravní kontrola (10-11)</h3>
+                    <ol><li><strong>Nahlášení:</strong> Na rádiu uveďte polohu, SPZ, popis vozidla a počet osob.</li><li><strong>Zastavení:</strong> Zapněte majáky, vyberte bezpečné místo a své vozidlo postavte mírně vyosené.</li><li><strong>Přístup:</strong> Sledujte ruce osádky a zkontrolujte zadní sedadla. Nestůjte mezi vozidly.</li><li><strong>Rozhovor:</strong> Pozdravte, představte se, sdělte důvod zastavení a vyžádejte si doklady.</li><li><strong>Ověření:</strong> V MDT prověřte řidiče (10-29) i vozidlo (10-28).</li><li><strong>Ukončení:</strong> Uložte sankci nebo napomenutí, vysvětlete ho a kontrolu ukončete na rádiu.</li></ol>
+                </div>
+                <div class="sec" id="s4-207">
+                    <h3><span class="sec-id">4/207</span>Rizikové zastavení (Kód 5)</h3>
+                    <p><span class="tag proc">Postup</span>Rizikové zastavení použijte u odcizeného vozidla, vozidla použitého při závažném činu nebo u ozbrojené osádky.</p><ol><li>Nezastavujte sami. Vyžádejte posily a podle možností vzdušnou jednotku.</li><li>Zůstaňte v krytu svého vozidla. K podezřelému vozidlu nechoďte.</li><li>Příkazy dává jediný policista. Osoby vystupují po jedné, s rukama viditelně nahoře.</li><li>Každou osobu spoutejte a prohledejte, teprve potom zkontrolujte vozidlo.</li></ol>
+                </div>
+                <div class="sec" id="s4-210">
+                    <h3><span class="sec-id">4/210</span>Zahájení pronásledování (10-80)</h3>
+                    <p><span class="tag">Politika</span>Pronásledovat lze vozidlo, jehož osádka je důvodně podezřelá z trestného činu, nebo řidiče, který jeví známky opilosti či vlivu drog. Závažnost činu musí převážit nad rizikem jízdy.</p><div class="alert-box">Pronásledování se nezahajuje <strong>pouze</strong> kvůli dopravnímu přestupku, samotnému nezastavení na výzvu ani kvůli bezohledné jízdě, kterou vyvolal až pokus o zastavení. V takovém případě zapište SPZ a popis a řidiče dohledejte později.</div><p>Před zahájením i během jízdy posuzujte závažnost činu, rychlost, provoz, chodce, počasí, okolí, kvalitu spojení a možnost dopadnout řidiče později.</p><p><span class="tag proc">Postup</span>Nahlaste 10-80, volací znak, důvod, polohu a směr, popis vozidla, počet osob a případné zbraně.</p>
+                </div>
+                <div class="sec" id="s4-212">
+                    <h3><span class="sec-id">4/212</span>Role jednotek</h3>
+                    <p><span class="tag">Politika</span>Pronásledování vede primární jednotka, sekundární jednotka a Supervisor. Další vozidla se připojí jen na jejich pokyn. Ostatní sledují rádio a nejedou v Kódu 3.</p><table class="rank-table"><thead><tr><th>Role</th><th>Úkol</th></tr></thead><tbody><tr><td>Primary Unit</td><td>Jede první, drží bezpečný odstup a řídí pronásledování do příchodu Supervisora.</td></tr><tr><td>Secondary Unit</td><td>Jede druhá a přebírá hlášení na rádiu.</td></tr><tr><td>Supervisor</td><td>Jako Incident Commander určuje počet vozidel a taktiku a může jízdu kdykoli ukončit.</td></tr><tr><td>Air Unit (AMD)</td><td>Po příletu přebírá sledování a hlášení polohy.</td></tr></tbody></table><p>Neoznačené vozidlo pronásledování nevede. Motocykl předá první místo označenému vozidlu, jakmile dorazí.</p>
+                </div>
+                <div class="sec" id="s4-214">
+                    <h3><span class="sec-id">4/214</span>Sledování ze vzduchu</h3>
+                    <p><span class="tag proc">Postup</span>Jakmile vzdušná jednotka vozidlo vidí, pozemní hlídky zpomalí a drží se mimo dohled řidiče, ale nablízku. Cílem je, aby řidič přestal riskovat. Znovu se přiblíží jen na pokyn Supervisora.</p>
+                </div>
+                <div class="sec" id="s4-216">
+                    <h3><span class="sec-id">4/216</span>Ukončení pronásledování</h3>
+                    <p>Pronásledování ukončete, pokud:</p><ul><li>riziko pro okolí převáží nad významem dopadení,</li><li>řidiče lze bezpečně dopadnout později,</li><li>vozidlo zmizelo z dohledu (<strong>10-0</strong>) nebo selhalo spojení,</li><li>to nařídí Supervisor nebo Watch Commander.</li></ul><p>Ukončit jízdu může každý zapojený policista a nikdo mu to nesmí vyčítat. Po ukončení vypněte majáky i sirénu a vozidlo dál nesledujte.</p>
+                </div>
+                <div class="sec" id="s4-218">
+                    <h3><span class="sec-id">4/218</span>PIT manévr</h3>
+                    <ul><li>O provedení PIT manévru není nutné předem žádat velení ani Supervisora na rádiu.</li><li>Každý policista posoudí situaci samostatně podle vlastního uvážení a aktuálního rizika.</li><li>Před manévrem zvažte rychlost, chodce, protijedoucí vozidla a prostor kolem.</li></ul><div class="alert-box"><strong>Osobní odpovědnost:</strong> Kdo se rozhodne PIT manévr provést, nese plnou služební i právní odpovědnost za následky, například za škodu civilistům, zničené služební vozidlo nebo ohrožení života. Neuvážené použití řeší vnitřní šetření.</div><div class="highlight-box"><strong>Striktní zákaz:</strong> PIT manévr se nesmí provádět na motocykly a čtyřkolky.</div>
+                </div>
+                <div class="sec" id="s4-220">
+                    <h3><span class="sec-id">4/220</span>Pěší pronásledování (10-70)</h3>
+                    <ul><li>Nahlaste volací znak, polohu a směr, důvod, popis osoby a zda je ozbrojená.</li><li>Zůstaňte s parťákem tak blízko, abyste si mohli pomoct. Pronásledování o samotě se nedoporučuje.</li><li>Ozbrojenou osobu, osobu mimo dohled nebo osobu, která vběhla do budovy, <strong>nehoňte, ale uzavřete okolí</strong> a počkejte na posily, K-9 nebo vzdušnou jednotku.</li><li>Skončete při zranění, ztrátě spojení nebo ztrátě přehledu o situaci.</li></ul>
+                </div>
+            </section>
+            <section class="lsec" id="v4c">
+                <div class="section-label">Svazek 4</div>
+                <h2>Zatčení, prohlídky a síla</h2>
+                <p class="lead">Omezení svobody, práva zadrženého a hlášení použité síly.</p>
+                <div class="sec" id="s4-230">
+                    <h3><span class="sec-id">4/230</span>Zatčení</h3>
+                    <p><span class="tag">Politika</span>Zatknout lze osobu, u které máte důvod k zatčení, osobu přistiženou při činu nebo osobu, na kterou je vydán zatykač.</p><ol><li>Oznamte osobě, že je zatčena a proč.</li><li>Osobu spoutejte s rukama za zády a pouta zajistěte.</li><li>Proveďte prohlídku osoby.</li><li>Nahlaste zajištění (<strong>10-95</strong>) a případně vyžádejte převoz.</li><li>Přečtěte práva podle oddílu <a href="#s4-232">4/232</a>.</li><li>Zatčení uveďte v zápisu patroly.</li></ol>
+                </div>
+                <div class="sec" id="s4-232">
+                    <h3><span class="sec-id">4/232</span>Práva Miranda</h3>
+                    <p><span class="tag">Politika</span>Práva se čtou před každým výslechem zadržené osoby, nejpozději před jejím umístěním do cely.</p><div class="miranda">„Máte právo nevypovídat. Cokoli řeknete, může být a bude použito proti vám u soudu. Máte právo poradit se s advokátem a mít ho přítomného během výslechu. Pokud si nemůžete dovolit advokáta, bude vám před výslechem ustanoven, pokud si to budete přát. Rozumíte těmto právům, která vám byla právě přečtena? Přejete si s námi nyní hovořit?“</div><ul><li>Pokud osoba odmítne vypovídat, výslech končí.</li><li>Pokud požádá o advokáta, dál se neptejte, dokud advokát nedorazí.</li><li>Uveďte v hlášení, kdy byla práva přečtena a co osoba odpověděla.</li></ul>
+                </div>
+                <div class="sec" id="s4-234">
+                    <h3><span class="sec-id">4/234</span>Prohlídky</h3>
+                    <table class="rank-table"><thead><tr><th>Druh</th><th>Podmínka</th></tr></thead><tbody><tr><td>Bezpečnostní prohlídka přes oděv</td><td>Důvodné podezření, že je zastavená osoba ozbrojená. Hledají se jen zbraně.</td></tr><tr><td>Prohlídka po zatčení</td><td>Provádí se u každé zatčené osoby.</td></tr><tr><td>Prohlídka vozidla</td><td>Souhlas řidiče, nebo konkrétní důvod věřit, že jsou ve vozidle důkazy či nelegální věci.</td></tr><tr><td>Prohlídka obydlí</td><td>Soudní příkaz, souhlas, bezprostřední ohrožení života nebo pronásledování pachatele, který dovnitř vběhl.</td></tr></tbody></table><p>Zabavené věci zapište a uložte jako důkaz. Nikdy si je nenechávejte.</p>
+                </div>
+                <div class="sec" id="s4-236">
+                    <h3><span class="sec-id">4/236</span>Převoz a péče o zadržené</h3>
+                    <ul><li>Před převozem i po něm prohledejte zadní část vozidla.</li><li>Zadrženého připoutejte a nenechávejte ho bez dozoru.</li><li>Převoz nahlaste kódem <strong>10-15</strong>, do věznice <strong>10-65</strong>.</li><li>Spoutanou osobu nenechávejte ležet na břiše.</li><li>Zraněného nejdříve ošetří záchranná služba (<strong>10-52</strong>).</li></ul>
+                </div>
+                <div class="sec" id="s4-245">
+                    <h3><span class="sec-id">4/245</span>Hlášení a šetření použití síly</h3>
+                    <p><span class="tag">Politika</span>Každé použití síly nad rámec výzev a běžného poutání se bez odkladu hlásí Supervisorovi a zapíše do hlášení.</p><table class="rank-table"><thead><tr><th>Kategorie</th><th>Co do ní patří</th><th>Kdo šetří</th></tr></thead><tbody><tr><td>Kategorické použití síly</td><td>Výstřel na osobu, smrt nebo zranění vyžadující hospitalizaci.</td><td>Internal Affairs Bureau</td></tr><tr><td>Nekategorické, úroveň I</td><td>Vážnější zranění bez hospitalizace, tvrzení o nepřiměřené síle nebo rozporné výpovědi.</td><td>Supervisor, který nebyl zapojen, a kontrola velení</td></tr><tr><td>Nekategorické, úroveň II</td><td>Ostatní případy, například zásah taserem nebo obuškem bez vážného zranění.</td><td>Supervisor, který nebyl zapojen</td></tr></tbody></table><p>Zapojení policisté sdělí prvnímu Supervisorovi, jaká síla byla použita, zda se střílelo a kam, kdo je zraněn a kde jsou podezřelí, zbraně a svědci. Poté se až do výslechu oddělí a o události spolu nemluví.</p>
+                </div>
+            </section>
+            <section class="lsec" id="v5">
+                <div class="section-label">Svazek 5</div>
+                <h2>Dokumentace</h2>
+                <p class="lead">Co se zapisuje a jak má vypadat dobré hlášení.</p>
+                <div class="sec" id="s5-010">
+                    <h3><span class="sec-id">5/010</span>Povinnost dokumentovat</h3>
+                    <p><span class="tag">Politika</span>Zaznamenává se každá patrola, zatčení, dopravní událost, pronásledování a použití síly. Hlášení se odevzdává do konce služby.</p>
+                </div>
+                <div class="sec" id="s5-020">
+                    <h3><span class="sec-id">5/020</span>Obsah hlášení</h3>
+                    <ul><li>Kdo, co, kdy, kde, jak a proč.</li><li>Důvod zastavení, prohlídky nebo zatčení popsaný konkrétními skutečnostmi.</li><li>Použitá síla popsaná vlastními slovy, krok za krokem.</li><li>Zranění, škody, důkazy, svědci a záznam z kamery.</li></ul><p>Hlášení odděluje, co jste sami viděli, od toho, co vám někdo řekl. Vědomě nepravdivé hlášení je důvodem k propuštění.</p>
+                </div>
+                <div class="sec" id="s5-030">
+                    <h3><span class="sec-id">5/030</span>Formuláře</h3>
+                    <table class="rank-table"><thead><tr><th>Formulář</th><th>Použití</th></tr></thead><tbody><tr><td><a href="patrol.html">Zápis patroly</a></td><td>Průběh hlídky včetně zatčení, dopravních událostí a použití síly.</td></tr><tr><td><a href="formalcomplaint.html">Formální stížnost</a></td><td>Stížnost na příslušníka, kterou řeší IAB.</td></tr></tbody></table>
+                </div>
+            </section>
+            <section class="lsec" id="pa">
+                <div class="section-label">Příloha A</div>
+                <h2>Rádiové kódy</h2>
+                <h4>10-kódy</h4>
                 <div class="code-grid">
                     <div class="code-item"><strong>10-0:</strong> Ztracen vizuál</div>
                     <div class="code-item"><strong>10-1:</strong> Změna frekvence</div>
@@ -283,7 +426,7 @@
                     <div class="code-item"><strong>10-95:</strong> Zajištění suspecta</div>
                     <div class="code-item"><strong>10-97:</strong> Na cestě XXXX</div>
                     <div class="code-item"><strong>10-98:</strong> Pokračování v patrole</div>
-                    <div class="code-item" style="border-color: #d9534f;"><strong style="color: #b42318;">10-99:</strong> Panic button</div>
+                    <div class="code-item code-panic"><strong>10-99:</strong> Panic button</div>
                 </div>
                 <h4>Kódy (Kód) — způsob jízdy a situace</h4>
                 <div class="code-grid">
@@ -304,221 +447,14 @@
                     <div class="code-item"><strong>Signal 100:</strong> Ticho na vysílačce</div>
                     <div class="code-item"><strong>Signal 11:</strong> Měřený úsek</div>
                 </div>
-            </div>
-            <div class="sec">
-                <h4><span class="sec-id">2.3</span>Nouzové hlášení (10-99)</h4>
-                <p><span class="tag proc">Postup</span>Při ohrožení života příslušníka vysílejte <strong>10-99</strong> s polohou. Všechny dostupné jednotky okamžitě reagují. Příslušník, který nouzi vyhlásil, zůstává na rádiu, pokud to dovolí situace.</p>
-            </div>
-        </div>
-
-        <div class="sop-card" id="k3">
-            <h3><span class="chapter-no">KAPITOLA 3</span>Dopravní kontrola (Traffic Enforcement)</h3>
-            <div class="sec">
-                <h4><span class="sec-id">3.1</span>Politika</h4>
-                <p><span class="tag">Politika</span>Dopravní kontrola se provádí z důvodu zjištěného nebo důvodně podezřelého porušení předpisů. Cílem je bezpečné zastavení, spravedlivé řešení a ochrana všech zúčastněných. Dohled nad provozem ve městě patří k základním úkolům LSPD.</p>
-            </div>
-            <div class="sec">
-                <h4><span class="sec-id">3.2</span>Standardní dopravní kontrola (10-11)</h4>
-                <ol>
-                    <li><strong>Nahlášení:</strong> Nahlaste na rádiu svou pozici, SPZ vozidla a počet osob (10-11).</li>
-                    <li><strong>Zastavení:</strong> Použijte majáky a zastavte vozidlo na bezpečném místě. Svůj vůz postavte mírně vyosený (ochrana před nárazem zezadu a z boku).</li>
-                    <li><strong>Přístup k vozidlu:</strong> Přistupujte opatrně, sledujte dění uvnitř vozu a zkontrolujte zadní sedadla.</li>
-                    <li><strong>Komunikace:</strong> Pozdravte, představte se, uveďte důvod zastavení a vyžádejte si doklady totožnosti.</li>
-                    <li><strong>Kontrola v MDT:</strong> Ověřte řidiče a vozidlo v policejní databázi.</li>
-                    <li><strong>Uzavření:</strong> Uložte sankci, napomenutí nebo kontrolu ukončete a nahlaste ukončení stopu na rádiu.</li>
-                </ol>
-            </div>
-            <div class="sec">
-                <h4><span class="sec-id">3.3</span>Vysoce rizikové zastavení (High-Risk Stop)</h4>
-                <p><span class="tag proc">Postup</span>Pokud je vozidlo hlášeno jako odcizené, použité při trestném činu nebo jsou jeho pasažéři ozbrojení, neprovádíte standardní kontrolu. Vyžádejte si posily, ke kontaktu s vozidlem přistupujte až po příjezdu dalších jednotek a osoby vyzývejte z krytu vozidla. Velení přebírá nejvýše postavený Supervisor na místě.</p>
-            </div>
-            <div class="sec">
-                <h4><span class="sec-id">3.4</span>Bezpečnost na místě události</h4>
-                <ul>
-                    <li>Vždy zajistěte místo majáky a podle možností zabezpečte místo dopravně.</li>
-                    <li>Stůjte mimo jízdní dráhu a nikdy nestůjte mezi vozidly.</li>
-                    <li>U nehody poskytněte první pomoc a vyžádejte si EMS dříve, než začnete s dokumentací.</li>
-                </ul>
+            </section>
+            <section class="lsec" id="pb">
+                <div class="section-label">Příloha B</div>
+                <h2>Výňatek z trestního zákoníku (SACC)</h2>
+                <p>LSPD používá paragrafy San Andreas Criminal Code (SACC). Toto je výňatek pro hlídkovou službu.</p><h4>Dopravní přestupky</h4><table class="rank-table"><thead><tr><th>SACC</th><th>Čin</th><th>Pokuta</th><th>Další trest</th></tr></thead><tbody><tr><td>§ 50</td><td>Překročení rychlosti (Unsafe Speed)</td><td>$500 – $2,000</td><td>neuveden</td></tr><tr><td>§ 57</td><td>Obecné ohrožení (Public Endangerment)</td><td>$3,000</td><td>Odtah vozidla</td></tr><tr><td>§ 49</td><td>Řízení pod vlivem návykových látek (DUI)</td><td>$3,000 – $7,000</td><td>Odebrání řidičského průkazu</td></tr><tr><td>§ 74 x § 75</td><td>Útěk / neuposlechnutí výzvy (Evading LEO)</td><td>$5,000</td><td>1 – 3 roky</td></tr></tbody></table><h4>Trestné činy proti pořádku a úřadům</h4><table class="rank-table"><thead><tr><th>SACC</th><th>Čin</th><th>Pokuta</th><th>Další trest</th></tr></thead><tbody><tr><td>§ 76</td><td>Maření výkonu úřední povinnosti (Resisting Arrest)</td><td>$15,000</td><td>1 rok</td></tr><tr><td>§ 77</td><td>Zneužití tísňové linky</td><td>$10,000</td><td>neuveden</td></tr><tr><td>§ 21(b)(c)</td><td>Napadení policisty (Battery on Peace Officer)</td><td>$20,000</td><td>1 – 5 let podle zranění</td></tr><tr><td>§ 18.1</td><td>Pokus o vraždu policisty</td><td>neuvedena</td><td>5 – 9 let</td></tr></tbody></table><h4>Zbraně a nebezpečné látky</h4><table class="rank-table"><thead><tr><th>SACC</th><th>Čin</th><th>Pokuta</th><th>Další trest</th></tr></thead><tbody><tr><td>§ 59(a)(b)</td><td>Nedovolené ozbrojování</td><td>$5,000 – $10,000</td><td>1 – 15 let podle závažnosti</td></tr><tr><td>§ 57(b)</td><td>Obecné ohrožení střelnou zbraní</td><td>neuvedena</td><td>1 – 5 let</td></tr><tr><td>§ 65(a)(b)(c)</td><td>Dealing a prodej</td><td>$10,000 – $800,000</td><td>1 – 30 let podle závažnosti</td></tr></tbody></table>
+            </section>
             </div>
         </div>
-
-        <div class="sop-card" id="k4">
-            <h3><span class="chapter-no">KAPITOLA 4</span>Pronásledování a PIT manévr</h3>
-            <div class="sec">
-                <h4><span class="sec-id">4.1</span>Zahájení pronásledování (10-80)</h4>
-                <p><span class="tag">Politika</span>Pronásledování je přípustné jen tehdy, když nebezpečí hrozící z ujíždějícího řidiče převyšuje riziko samotné jízdy. Bezpečnost veřejnosti a příslušníků má vždy přednost před dopadením.</p>
-                <p><span class="tag proc">Postup</span>Nahlaste 10-80, svůj volací znak, polohu, směr jízdy, popis vozidla a důvod pronásledování.</p>
-            </div>
-            <div class="sec">
-                <h4><span class="sec-id">4.2</span>Role jednotek</h4>
-                <ul>
-                    <li><strong>Primary Unit:</strong> Vozidlo, které zahájilo pronásledování. Určuje směr jízdy a hlásí změny.</li>
-                    <li><strong>Secondary Unit:</strong> Druhé vozidlo v pořadí. Přebírá hlášení do rádia, aby se první vůz mohl plně soustředit na řízení.</li>
-                    <li><strong>Supervisor:</strong> Sleduje průběh pronásledování a může ho kdykoli ukončit.</li>
-                </ul>
-            </div>
-            <div class="sec">
-                <h4><span class="sec-id">4.3</span>Ukončení pronásledování</h4>
-                <p><span class="tag proc">Postup</span>Pronásledování se ukončí, pokud:</p>
-                <ul>
-                    <li>riziko pro okolí je zjevně vyšší než význam dopadení,</li>
-                    <li>jednotka ztratí vozidlo z dohledu nebo ztratí kontrolu nad vozem,</li>
-                    <li>to nařídí Supervisor.</li>
-                </ul>
-            </div>
-            <div class="sec">
-                <h4><span class="sec-id">4.4</span>PIT manévr — pravidla a odpovědnost</h4>
-                <ul>
-                    <li>O provedení PIT manévru není nutné předem žádat velení ani Supervisora na rádiu.</li>
-                    <li>Každý policista posoudí situaci samostatně na základě vlastního uvážení a vyhodnocení aktuálního rizika.</li>
-                </ul>
-                <div class="alert-box">
-                    <strong>Osobní odpovědnost:</strong> Policista, který se rozhodne PIT manévr provést, nese plnou služební i právní odpovědnost za případné následky (např. škoda způsobená civilistům, zničení služebního auta, nepřiměřené ohrožení na životě). Při neuváženém použití čelí vnitřnímu vyšetřování a interním trestům.
-                </div>
-                <div class="highlight-box">
-                    <strong>Striktní zákaz:</strong> Je přísně zakázáno provádět PIT manévr na motocykly a čtyřkolky!
-                </div>
-            </div>
-        </div>
-
-        <div class="sop-card" id="k5">
-            <h3><span class="chapter-no">KAPITOLA 5</span>Zatýkání a práva Miranda</h3>
-            <div class="sec">
-                <h4><span class="sec-id">5.1</span>Politika zatýkání</h4>
-                <p><span class="tag">Politika</span>Zatčení lze provést na základě důvodného podezření ze spáchání trestného činu, nebo při spáchání přestupku před očima příslušníka. Zatčená osoba je zacházena důstojně a bez zbytečného násilí.</p>
-            </div>
-            <div class="sec">
-                <h4><span class="sec-id">5.2</span>Postup při zatčení</h4>
-                <ol>
-                    <li>Oznamte osobě, že je zatčena, a důvod zatčení.</li>
-                    <li>Osobu spoutejte a proveďte bezpečnostní prohlídku (zbraně, nebezpečné předměty).</li>
-                    <li>Nahlaste zatčení na rádiu a vyžádejte transport, pokud ho neprovádíte sami.</li>
-                    <li>Přečtěte práva Miranda (viz 5.3), pokud bude následovat výslech.</li>
-                    <li>Osobu předejte do cely a zatčení uveďte v zápisu patroly (viz kapitola 7).</li>
-                </ol>
-            </div>
-            <div class="sec">
-                <h4><span class="sec-id">5.3</span>Práva Miranda</h4>
-                <p>Před jakýmkoliv formálním výslechem nebo eskortou do cely je nutné podezřelému přečíst práva:</p>
-                <div class="highlight-box" style="border-left-color: #24528f; font-style: italic; font-size: 1.05rem; color: #16202e;">
-                    "Máte právo nevypovídat. Cokoli řeknete, může být a bude použito proti vám u soudu.
-                    Máte právo poradit se s advokátem a mít ho přítomného během výslechu.
-                    Pokud si nemůžete dovolit advokáta, bude vám před výslechem ustanoven, pokud si to budete přát.
-                    Rozumíte těmto právům, která vám byla právě přečtena? Přejete si s námi nyní hovořit?"
-                </div>
-            </div>
-            <div class="sec">
-                <h4><span class="sec-id">5.4</span>Transport a péče o zadržené</h4>
-                <p><span class="tag proc">Postup</span>Zadržená osoba je po celou dobu pod dohledem. Před přepravou prohledejte vozidlo i osobu a zajistěte zadrženému bezpečné připoutání. Při zjevné zdravotní potřebě volejte EMS.</p>
-            </div>
-        </div>
-
-        <div class="sop-card" id="k6">
-            <h3><span class="chapter-no">KAPITOLA 6</span>Použití síly (Use of Force)</h3>
-            <div class="sec">
-                <h4><span class="sec-id">6.1</span>Politika</h4>
-                <p><span class="tag">Politika</span>Příslušníci LSPD používají sílu jen v takové míře, která je <strong>nezbytná a přiměřená</strong> odporu, kterému čelí. Jakmile odpor ustane, ustává i použití síly.</p>
-            </div>
-            <div class="sec">
-                <h4><span class="sec-id">6.2</span>Stupně použití síly</h4>
-                <ol>
-                    <li><strong>Verbální výzvy:</strong> Využití domluvy a přikázání.</li>
-                    <li><strong>Fyzická síla:</strong> Hmaty, chvaty, poutání.</li>
-                    <li><strong>Méně než smrtící prostředky:</strong> Taser, obušek, slzotvorný plyn.</li>
-                    <li><strong>Smrtící síla:</strong> Použití palné zbraně, výhradně při přímém ohrožení života policisty nebo třetích osob.</li>
-                </ol>
-            </div>
-            <div class="sec">
-                <h4><span class="sec-id">6.3</span>Povinnost zasáhnout a hlásit</h4>
-                <ul>
-                    <li>Příslušník, který je svědkem nepřiměřeného použití síly kolegou, je povinen zasáhnout a incident nahlásit.</li>
-                    <li>Každé použití síly nad rámec verbálních výzev a poutání se hlásí Supervisorovi a zaznamená se v hlášení.</li>
-                    <li>Po použití smrtící síly vždy následuje vnitřní šetření (Internal Affairs).</li>
-                </ul>
-            </div>
-        </div>
-
-        <div class="sop-card" id="k7">
-            <h3><span class="chapter-no">KAPITOLA 7</span>Dokumentace a hlášení</h3>
-            <div class="sec">
-                <h4><span class="sec-id">7.1</span>Politika</h4>
-                <p><span class="tag">Politika</span>Každá patrola, zatčení, dopravní incident a použití síly musí být zaznamenáno. Hlášení je věcné, pravdivé a odevzdané do konce služby.</p>
-            </div>
-            <div class="sec">
-                <h4><span class="sec-id">7.2</span>Formuláře</h4>
-                <div class="code-grid">
-                    <div class="code-item"><strong>Zápis patroly:</strong> Zaznamenání průběhu hlídky.</div>
-                    <div class="code-item"><strong>Formální stížnost:</strong> Stížnosti na příslušníky předávané Internal Affairs.</div>
-                </div>
-            </div>
-        </div>
-
-        <div class="sop-card" id="k8">
-            <h3><span class="chapter-no">KAPITOLA 8</span>Chování, odpovědnost a vnitřní šetření</h3>
-            <div class="sec">
-                <h4><span class="sec-id">8.1</span>Politika</h4>
-                <p><span class="tag">Politika</span>Příslušník odpovídá za své jednání ve službě i mimo ni, pokud jím poškodí dobré jméno sboru. Nekázeň, zneužití pravomocí a lživé hlášení jsou důvodem k disciplinárnímu řízení.</p>
-            </div>
-            <div class="sec">
-                <h4><span class="sec-id">8.2</span>Vnitřní šetření</h4>
-                <p><span class="tag proc">Postup</span>Stížnosti a podezření na porušení předpisů vyšetřuje <strong>Internal Affairs</strong>. Příslušník je povinen s vyšetřovateli spolupracovat a pravdivě vypovídat. Standardy výkonu služby a evidenci opatření vede <strong>Administration and Standards Bureau</strong>.</p>
-            </div>
-            <div class="sec">
-                <h4><span class="sec-id">8.3</span>Možné následky</h4>
-                <ul>
-                    <li>Písemné napomenutí nebo strike.</li>
-                    <li>Pozastavení služby nebo snížení hodnosti.</li>
-                    <li>Propuštění ze sboru a předání věci k trestnímu stíhání.</li>
-                </ul>
-                <p style="color: #5d6879; font-size: .9rem;">Konkrétní míru opatření stanoví velení podle závažnosti a okolností.</p>
-            </div>
-        </div>
-
-        <div class="sop-card" id="p1">
-            <h3><span class="chapter-no">PŘÍLOHA A</span>Výňatek z Trestního a Dopravního Zákoníku (California Model)</h3>
-            <p style="margin-bottom: 1rem;">Pro potřeby hlídkové služby používá LSPD paragrafy vycházející z kalifornské legislativy (Penal Code = PC, Vehicle Code = VC).</p>
-
-            <h4>A. Dopravní přestupky (Vehicle Code – VC)</h4>
-            <div class="law-item">
-                <strong>CVC § 22350 – Překročení rychlosti (Unsafe Speed):</strong> <span class="law-price">Pokuta $500 – $1,500</span>
-            </div>
-            <div class="law-item">
-                <strong>CVC § 23103 – Bezohledná jízda (Reckless Driving):</strong> <span class="law-price">Pokuta $2,000</span> + odtah vozidla
-            </div>
-            <div class="law-item">
-                <strong>CVC § 23152 – Řízení pod vlivem návykových látek (DUI):</strong> <span class="law-price">Pokuta $3,000</span> + odebrání řidičského průkazu
-            </div>
-            <div class="law-item">
-                <strong>CVC § 2800.1 – Ujíždění policii / Neuposlechnutí výzvy (Evading LEO):</strong> <span class="law-price">Pokuta $5,000</span> + 20–40 měsíců
-            </div>
-
-            <h4>B. Trestné činy proti pořádku a úřadům (Penal Code – PC)</h4>
-            <div class="law-item">
-                <strong>PC § 148(a) – Maření výkonu úřední osoby / Resisting Arrest:</strong> <span class="law-price">Pokuta $1,500</span> + 15 měsíců
-            </div>
-            <div class="law-item">
-                <strong>PC § 148.5 – Podání falešného/lživého oznámení:</strong> <span class="law-price">Pokuta $2,000</span> + 15 měsíců
-            </div>
-            <div class="law-item">
-                <strong>PC § 243(b) – Napadení policisty (Battery on Peace Officer):</strong> <span class="law-price">Pokuta $5,000</span> + 35 měsíců
-            </div>
-            <div class="law-item">
-                <strong>PC § 664 / 187 – Pokus o vraždu policisty:</strong> <span class="law-price">Pokuta $15,000</span> + 90–120 měsíců
-            </div>
-
-            <h4>C. Zbraně a Nebezpečné látky (Penal Code – PC)</h4>
-            <div class="law-item">
-                <strong>PC § 25400 – Držení nelegální/skryté zbraně (Concealed Firearm):</strong> <span class="law-price">Pokuta $4,000</span> + 25 měsíců
-            </div>
-            <div class="law-item">
-                <strong>PC § 246.3 – Nebezpečná střelba na veřejnosti:</strong> <span class="law-price">Pokuta $5,000</span> + 30 měsíců
-            </div>
-            <div class="law-item">
-                <strong>PC § 11351 – Držení omamných látek za účelem prodeje:</strong> <span class="law-price">Pokuta $5,000 – $15,000</span> + 30–60 měsíců
-            </div>
-    
-        </div>
-
     </div>
 
     </main>

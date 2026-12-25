@@ -7,7 +7,9 @@
     var name = (location.pathname.split("/").pop() || "index.html").replace(/\.html$/, "") || "index";
     if (PAGES.indexOf(name) < 0 || !window.SASP_API || !window.SASP) return;
     var KEY = "page-" + name;
-    var REBUILT_SINCE = "2026-12-23T11:00:00.000Z", REBUILT = ["index", "o-nas", "historie", "stanice"];
+    // Přestavěné stránky: uložená úprava starší než tento čas se ignoruje a platí nový text ze souboru
+    var LSPD_SINCE = "2026-12-23T11:00:00.000Z";
+    var REBUILT = { "index": LSPD_SINCE, "o-nas": LSPD_SINCE, "historie": LSPD_SINCE, "stanice": LSPD_SINCE, "sop": "2026-12-25T21:30:00.000Z" };
     function rebrand(h) {
         return String(h).replace(/San Andreas State Troopers/g, "Los Santos Police Department")
             .replace(/SAN ANDREAS STATE TROOPERS/g, "LOS SANTOS POLICE DEPARTMENT")
@@ -76,7 +78,7 @@
     }
 
     /* ---------- hlavní logika ---------- */
-    var BLOCK_SEL = ".leader-card,.card,.timeline-item,.sop-card,.section-group,.soon-box,.tile,.station,.statement,.creed,.notice,.values > div,.steps > div,.facts-row > div,.home-strip .wrap > div,li,tr,blockquote,figure,.lsec,.home-block";
+    var BLOCK_SEL = ".leader-card,.card,.timeline-item,.sop-card,.sec,.section-group,.soon-box,.tile,.station,.statement,.creed,.notice,.values > div,.steps > div,.facts-row > div,.home-strip .wrap > div,li,tr,blockquote,figure,.lsec,.home-block";
 
     function start() {
         var full = document.querySelector("main[data-editable]"), legacy = document.querySelector(".container, .main-container");
@@ -89,7 +91,7 @@
         function setup(d) {
         var saved = d.data && d.data.html ? d.data.html : null, meta = d.meta || null;
         // Přechod SAST -> LSSD -> LSPD: staré uložené verze přestavěných stránek se ignorují, u ostatních se přejmenuje sbor
-        if (saved && REBUILT.indexOf(name) >= 0 && !(meta && meta.at && meta.at >= REBUILT_SINCE)) saved = null;
+        if (saved && REBUILT[name] && !(meta && meta.at && meta.at >= REBUILT[name])) saved = null;
         if (saved) saved = rebrand(saved);
         // Starší uložené verze (jen vnitřek kontejneru, bez samotného .container/.main-container) patří do kontejneru
         var region = full || legacy, original = region.innerHTML;
