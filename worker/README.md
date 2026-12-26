@@ -43,4 +43,5 @@ V KV je pod `device:<otisk>` jen otisk klíče. Zařízení se zapomene tlačít
 Každá změna se uloží do KV (`log:…`) a pošle na webhook v secretu **WEBHOOK_LOGS**. Stránku `logy.html` (`GET /logs`) vidí jen Chief of Police a účty v `LOG_VIEWERS`.
 - Úpravy na webu a rozhodnutí tlačítky na Discordu zapisuje worker (`addLog`). Nová funkce, která něco ukládá, ho musí zavolat také.
 - Změny v kódu zapisuje `.github/workflows/deploy.yml` po nahrání webu (`POST /logs/deploy`, ověřeno podepsaným tokenem GitHubu).
+- Commit s textem `[bez zprávy na Discord]` v popisu se zapíše jen na stránku Web logs.
 - Text soukromých zpráv a adresy webhooků se do logu nepíší.

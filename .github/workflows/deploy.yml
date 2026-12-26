@@ -88,9 +88,11 @@ jobs:
           for c in git("log", "--format=%s%x1f%an%x1f%b%x1e", f"{before}..HEAD").split("\x1e"):
               if c.strip():
                   title, author, body = c.strip("\n").split("\x1f")
-                  commits.append({"title": title, "author": author, "claude": "Co-Authored-By: Claude" in body or author == "Claude"})
+                  commits.append({"title": title, "author": author, "claude": "co-authored-by: claude" in body.lower() or author == "Claude",
+                                  "quiet": "[bez zprávy na Discord]" in body})
           files = git("diff", "--name-only", before, "HEAD").split("\n")
-          print(json.dumps({"ok": result == "success", "commits": commits[:20], "files": [f for f in files if f][:100]}))
+          print(json.dumps({"ok": result == "success", "commits": commits[:20], "files": [f for f in files if f][:100],
+                            "quiet": bool(commits) and all(c["quiet"] for c in commits)}))
           EOF
           token=$(curl -fsS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=lspd-web-logs" | jq -r .value)
           curl -fsS -X POST -H "Authorization: Bearer $token" -H "Content-Type: application/json" --data-binary @log.json https://sast-auth.ajvyk1976.workers.dev/logs/deploy
