@@ -3,9 +3,43 @@
     var LOGO = "https://sast-auth.ajvyk1976.workers.dev/lspd-logo.png";
     var p2 = function (n) { return String(n).padStart(2, '0'); };
 
+    // keepalive: požadavek doběhne, i když se mezitím odejde na jinou stránku
+    function api(path, body, token) {
+        var h = { "Content-Type": "application/json" };
+        if (token) h.Authorization = "Bearer " + token;
+        return fetch((window.SASP_API || "https://sast-auth.ajvyk1976.workers.dev") + path, { method: "POST", headers: h, body: JSON.stringify(body), keepalive: true });
+    }
+
     window.SASP = {
         // ---- Relace (podepsaný token z Workeru; platnost 12 h) ----
-        token: function () { try { return sessionStorage.getItem("sasp_token") || ""; } catch (e) { return ""; } },
+        // Zařízení si pamatuje vlastní náhodný klíč (sasp_device). Tím si samo vyžádá nový token, bez přihlašování přes Discord.
+        token: function () { try { return localStorage.getItem("sasp_token") || ""; } catch (e) { return ""; } },
+        setToken: function (t) { try { if (t) localStorage.setItem("sasp_token", t); else localStorage.removeItem("sasp_token"); } catch (e) {} },
+        device: function () { try { return localStorage.getItem("sasp_device") || ""; } catch (e) { return ""; } },
+        // Hned po přihlášení přes Discord: zaregistruje toto zařízení
+        rememberDevice: function () {
+            var d = Array.from(crypto.getRandomValues(new Uint8Array(32)), function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+            var old = SASP.device();
+            try { localStorage.setItem("sasp_device", d); } catch (e) { return; }
+            if (old) api("/session/logout", { device: old });
+            api("/session/device", { device: d }, SASP.token());
+        },
+        // Nový token pro zapamatované zařízení. Vrací Promise: "ok", "unknown" (musí se přihlásit) nebo "error" (zkusit později)
+        renew: function () {
+            var d = SASP.device();
+            if (!d) return Promise.resolve("unknown");
+            return api("/session", { device: d }).then(function (r) {
+                if (r.status === 401) { try { if (SASP.device() === d) localStorage.removeItem("sasp_device"); } catch (e) {} return "unknown"; }
+                if (!r.ok) return "error";
+                return r.json().then(function (j) { if (SASP.device() !== d) return "unknown"; SASP.setToken(j.token); return "ok"; });
+            }).catch(function () { return "error"; });
+        },
+        // Přihlašovací stránka; zapamatované zařízení se tam přihlásí samo a vrátí se zpět
+        toLogin: function () {
+            SASP.setToken("");
+            try { sessionStorage.setItem("sasp_back", (location.pathname.split("/").pop() || "index.html") + location.hash); } catch (e) {}
+            location.replace("login.html");
+        },
         session: function () {
             var t = SASP.token(); if (!t) return null;
             try {
@@ -16,8 +50,15 @@
                 return d;
             } catch (e) { return null; }
         },
-        logout: function () { try { sessionStorage.clear(); } catch (e) {} location.href = "login.html"; },
-        requireLogin: function () { var s = SASP.session(); if (!s) SASP.logout(); return s; },
+        // Odhlášení tlačítkem: zařízení se zapomene i v databázi
+        logout: function () {
+            var d = SASP.device();
+            SASP.setToken("");
+            try { localStorage.removeItem("sasp_device"); sessionStorage.clear(); } catch (e) {}
+            if (d) api("/session/logout", { device: d });
+            location.href = "login.html";
+        },
+        requireLogin: function () { var s = SASP.session(); if (!s) SASP.toLogin(); return s; },
         requireOfficer: function () {
             var s = SASP.requireLogin();
             if (s && s.a === 0) { location.replace("index.html?denied=1"); return null; }
@@ -28,10 +69,16 @@
             if (s && s.c !== 1) { location.replace("interni.html?denied=command"); return null; }
             return s;
         },
+        // Web logs: Chief of Police a vybrané účty (rozhoduje worker)
+        requireLogs: function () {
+            var s = SASP.requireLogin();
+            if (s && s.l !== 1) { location.replace("index.html"); return null; }
+            return s;
+        },
         authHeaders: function () {
             return { "Content-Type": "application/json", "Authorization": "Bearer " + SASP.token() };
         },
-        check401: function (res) { if (res && res.status === 401) SASP.logout(); },
+        check401: function (res) { if (res && res.status === 401) SASP.toLogin(); },
 
         logo: LOGO,
         NAVY: 0xB8963A,   // dřívější modrá, dnes zlatá LSPD
@@ -76,4 +123,12 @@
             return e;
         }
     };
+
+    // Token se obnovuje dopředu, aby rozepsaný formulář neskončil na přihlašovací stránce
+    function refresh() {
+        var s = SASP.session();
+        if (s && SASP.device() && s.exp * 1000 - Date.now() < 6 * 3600 * 1000) SASP.renew();
+    }
+    refresh();
+    setInterval(refresh, 30 * 60 * 1000);
 })();

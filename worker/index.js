@@ -9,10 +9,12 @@
  * TAJNÉ ÚDAJE se nastavují v Cloudflare (Settings → Variables and Secrets → Secret), NIKDY v kódu:
  *   CLIENT_SECRET, BOT_TOKEN, SESSION_SECRET (náhodný řetězec, např. `openssl rand -hex 32`),
  *   WEBHOOK_PATROL, WEBHOOK_COMPLAINT, WEBHOOK_RECRUIT (náborové přihlášky),
- *   WEBHOOK_OOC a WEBHOOK_IC (oznámení; bez nich je do kanálu píše bot)
+ *   WEBHOOK_OOC a WEBHOOK_IC (oznámení; bez nich je do kanálu píše bot),
+ *   WEBHOOK_LOGS (web logs: všechny změny na webu)
  * Proměnné (nejsou tajné): ALLOWED_ORIGINS, volitelně GUILD_ID (AVATAR_URL se už nepoužívá, logo je LOGO_URL)
  *
  * 3) Oznámení a soukromé zprávy (jen Captain a výš): GET /members, POST /announce, POST /dm.
+ * 5) Zapamatované zařízení (POST /session, /session/device, /session/logout) a web logs (GET /logs, POST /logs/deploy).
  * 4) Roster (GET /roster pro příslušníky, POST /roster jen Captain a výš) — KV binding ROSTER.
  */
 
@@ -123,6 +125,9 @@ const FORMS = {
 // Velitelské hodnosti (Captain a výš). Role musí mít přesně název hodnosti, např. "Captain" nebo "LSPD | Captain";
 // role jako "Police Officer" nebo "K-9 Commander" velitelská práva nedávají.
 const isCommandRole = (name) => rankLevel(name) >= RANK_ORDER.indexOf('captain');   // Captain, Commander, Deputy Chief, Assistant Chief, Chief of Police
+// Web logs vidí jen Chief of Police a tyto Discord účty
+const isChiefRole = (name) => rankKey(name) === 'sheriff';
+const LOG_VIEWERS = ['780112312132567050'];
 // Role, které nejsou hodnost (nepočítají se do hodnosti na webu)
 const IGNORE_RE = /^$|on duty|high command|a-team|government officials/i;
 const MAX_DM_RECIPIENTS = 20;   // limit Cloudflare: 50 podpožadavků na jedno volání (1 + 2 na příjemce)
@@ -147,16 +152,16 @@ async function signToken(payload, secret) {
 /** Ověří propustku a obnoví práva (příslušník / velení) podle aktuálních rolí na Discordu.
     Když někomu role seberete, přijde o přístup do minuty, ne až po vypršení propustky (12 h). */
 let ENV = null;
-const LIVE = new Map();   // id -> { at, a, c }
+const LIVE = new Map();   // id -> { at, a, c, l }
 async function verifyToken(token, secret) {
     const p = await verifyTokenRaw(token, secret);
     if (!p || !ENV || !ENV.BOT_TOKEN || !/^\d{5,25}$/.test(String(p.id || ''))) return p;
     const hit = LIVE.get(p.id);
-    if (hit && Date.now() - hit.at < 60_000) { p.a = hit.a; p.c = hit.c; return p; }
+    if (hit && Date.now() - hit.at < 60_000) { p.a = hit.a; p.c = hit.c; p.l = hit.l; return p; }
     try {
         if (!(await resolveGuild(ENV))) return p;
         const r = await fetch(`https://discord.com/api/guilds/${GUILD_ID}/members/${p.id}`, { headers: { Authorization: `Bot ${ENV.BOT_TOKEN}` } });
-        let a = 0, c = 0;
+        let a = 0, c = 0, l = LOG_VIEWERS.includes(p.id) ? 1 : 0;
         if (r.ok) {
             const m = await r.json();
             const roles = Array.isArray(m.roles) ? m.roles : [];
@@ -164,11 +169,13 @@ async function verifyToken(token, secret) {
             if (a) {
                 const rr = await fetch(`https://discord.com/api/guilds/${GUILD_ID}/roles`, { headers: { Authorization: `Bot ${ENV.BOT_TOKEN}` } });
                 if (!rr.ok) return p;
-                c = (await rr.json()).some(x => roles.includes(x.id) && isCommandRole(x.name)) ? 1 : 0;
+                const mine = (await rr.json()).filter(x => roles.includes(x.id));
+                c = mine.some(x => isCommandRole(x.name)) ? 1 : 0;
+                if (mine.some(x => isChiefRole(x.name))) l = 1;
             }
         } else if (r.status !== 404) return p;   // Discord nedostupný: platí propustka
-        LIVE.set(p.id, { at: Date.now(), a, c });
-        p.a = a; p.c = c;
+        LIVE.set(p.id, { at: Date.now(), a, c, l });
+        p.a = a; p.c = c; p.l = l;
     } catch (_) { }
     return p;
 }
@@ -186,6 +193,43 @@ async function verifyTokenRaw(token, secret) {
 }
 
 /* ---------- přihlášení přes Discord ---------- */
+// Údaje do propustky podle člena Discord serveru: jméno, hodnost, práva a profilovka
+async function memberProfile(member, env) {
+    const isOfficer = Array.isArray(member.roles) && member.roles.includes(REQUIRED_ROLE_ID);
+
+    // Nejvyšší hodnost podle rolí na serveru (přes bota) – jen pro příslušníky
+    let rank = 'Civilista';
+    let isCommand = false, isChief = false;
+    if (isOfficer) {
+        rank = 'Příslušník LSPD';
+        try {
+            const rolesRes = await fetch(`https://discord.com/api/guilds/${GUILD_ID}/roles`, {
+                headers: { Authorization: `Bot ${env.BOT_TOKEN}` },
+            });
+            if (rolesRes.ok) {
+                const all = await rolesRes.json();
+                const mine = all
+                    .filter(r => member.roles.includes(r.id) && r.id !== REQUIRED_ROLE_ID && r.name !== '@everyone' && !IGNORE_RE.test(r.name.replace(/[-=*|\u2010-\u2015\u2500-\u257F_\s]/g, '').length ? r.name.trim() : ''))
+                    .sort((a, b) => b.position - a.position);
+                const rr = mine.find(r => rankKey(r.name));
+                if (rr) rank = roleTitle(rr.name); else if (mine.length) rank = roleTitle(mine[0].name) || rank;
+                isCommand = mine.some(r => isCommandRole(r.name));
+                isChief = mine.some(r => isChiefRole(r.name));
+            }
+        } catch (_) { /* zůstane výchozí hodnost */ }
+    }
+
+    const name = member.nick || (member.user && (member.user.global_name || member.user.username)) || 'Neznámý příslušník';
+    // Profilovka z Discordu (serverová, jinak globální, jinak výchozí)
+    const uid = member.user && member.user.id;
+    let avatar = '';
+    if (uid && member.avatar) avatar = `https://cdn.discordapp.com/guilds/${GUILD_ID}/users/${uid}/avatars/${member.avatar}.png?size=128`;
+    else if (uid && member.user.avatar) avatar = `https://cdn.discordapp.com/avatars/${uid}/${member.user.avatar}.png?size=128`;
+    else if (uid && /^\d+$/.test(uid)) avatar = `https://cdn.discordapp.com/embed/avatars/${Number((BigInt(uid) >> 22n) % 6n)}.png`;
+
+    return { u: name, r: rank, a: isOfficer ? 1 : 0, c: isCommand ? 1 : 0, l: isChief || LOG_VIEWERS.includes(String(uid)) ? 1 : 0, av: avatar, id: uid };
+}
+
 async function handleLogin(url, env) {
     const state = url.searchParams.get('state');
     const site = LOGIN_SITES.includes(state) ? state : SITE_URL;
@@ -229,43 +273,215 @@ async function handleLogin(url, env) {
         member = { roles: [], user: me };
     }
 
-    const isOfficer = Array.isArray(member.roles) && member.roles.includes(REQUIRED_ROLE_ID);
-
-    // Nejvyšší hodnost podle rolí na serveru (přes bota) – jen pro příslušníky
-    let rank = 'Civilista';
-    let isCommand = false;
-    if (isOfficer) {
-        rank = 'Příslušník LSPD';
-        try {
-            const rolesRes = await fetch(`https://discord.com/api/guilds/${GUILD_ID}/roles`, {
-                headers: { Authorization: `Bot ${env.BOT_TOKEN}` },
-            });
-            if (rolesRes.ok) {
-                const all = await rolesRes.json();
-                const mine = all
-                    .filter(r => member.roles.includes(r.id) && r.id !== REQUIRED_ROLE_ID && r.name !== '@everyone' && !IGNORE_RE.test(r.name.replace(/[-=*|\u2010-\u2015\u2500-\u257F_\s]/g, '').length ? r.name.trim() : ''))
-                    .sort((a, b) => b.position - a.position);
-                const rr = mine.find(r => rankKey(r.name));
-                if (rr) rank = roleTitle(rr.name); else if (mine.length) rank = roleTitle(mine[0].name) || rank;
-                isCommand = mine.some(r => isCommandRole(r.name));
-            }
-        } catch (_) { /* zůstane výchozí hodnost */ }
-    }
-
-    const name = member.nick || (member.user && (member.user.global_name || member.user.username)) || 'Neznámý příslušník';
-    // Profilovka z Discordu (serverová, jinak globální, jinak výchozí)
-    const uid = member.user && member.user.id;
-    let avatar = '';
-    if (uid && member.avatar) avatar = `https://cdn.discordapp.com/guilds/${GUILD_ID}/users/${uid}/avatars/${member.avatar}.png?size=128`;
-    else if (uid && member.user.avatar) avatar = `https://cdn.discordapp.com/avatars/${uid}/${member.user.avatar}.png?size=128`;
-    else if (uid && /^\d+$/.test(uid)) avatar = `https://cdn.discordapp.com/embed/avatars/${Number((BigInt(uid) >> 22n) % 6n)}.png`;
-
-    const token = await signToken({
-        u: name, r: rank, a: isOfficer ? 1 : 0, c: isCommand ? 1 : 0, av: avatar, id: member.user && member.user.id,
-        exp: Math.floor(Date.now() / 1000) + TOKEN_TTL_SECONDS,
-    }, env.SESSION_SECRET);
+    // li = čas přihlášení přes Discord; jen s čerstvým přihlášením jde zapamatovat zařízení
+    const token = await signToken({ ...(await memberProfile(member, env)), li: Math.floor(Date.now() / 1000), exp: Math.floor(Date.now() / 1000) + TOKEN_TTL_SECONDS }, env.SESSION_SECRET);
 
     return Response.redirect(`${site}/index.html?auth=ok&token=${encodeURIComponent(token)}`, 302);
+}
+
+/* ---------- Zapamatované zařízení ----------
+   Skutečné hardware ID prohlížeč webu nedá. Místo něj má každé zařízení vlastní náhodný klíč (256 bitů), který po přihlášení
+   přes Discord zaregistruje. V databázi (KV) je jen jeho otisk, takže z ní klíč zjistit nejde. Jméno, hodnost a práva
+   se při každém obnovení načtou znovu z Discordu. */
+const DEVICE_TTL = 180 * 24 * 3600;   // prodlužuje se používáním
+const LOGIN_FRESH_SECONDS = 10 * 60;
+const deviceKey = async (d) => 'device:' + b64u(await crypto.subtle.digest('SHA-256', enc.encode(d)));
+
+async function handleSession(request, url, env) {
+    const origin = request.headers.get('Origin') || '';
+    const allowed = `${env.ALLOWED_ORIGINS || ''},${LOGIN_SITES.join(',')}`.split(',').map(s => s.trim()).filter(Boolean);
+    const originOk = allowed.includes(origin);
+    if (request.method === 'OPTIONS') return originOk ? reply(204, origin) : reply(403, null);
+    if (!originOk) return reply(403, null, 'Forbidden');
+    if (request.method !== 'POST') return reply(405, origin);
+    if (!env.ROSTER || !env.SESSION_SECRET || !env.BOT_TOKEN) return json(500, origin, { error: 'not_configured' });
+    let body;
+    try { body = JSON.parse((await request.text()).slice(0, 2000)); } catch (_) { return json(400, origin, { error: 'bad_json' }); }
+    const device = String(body && body.device || '');
+    if (!/^[0-9a-f]{64}$/.test(device)) return json(400, origin, { error: 'bad_device' });
+    const key = await deviceKey(device);
+    const now = Math.floor(Date.now() / 1000);
+
+    // POST /session/logout: zařízení se zapomene
+    if (url.pathname === '/session/logout') { await env.ROSTER.delete(key); return json(200, origin, { ok: true }); }
+
+    // POST /session/device: registrace hned po přihlášení přes Discord
+    if (url.pathname === '/session/device') {
+        const who = await verifyTokenRaw((request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, ''), env.SESSION_SECRET);
+        if (!who || !who.id || !who.li || now - who.li > LOGIN_FRESH_SECONDS) return json(401, origin, { error: 'login_required' });
+        await env.ROSTER.put(key, JSON.stringify({ id: who.id, u: who.u, av: who.av, at: now, seen: now }), { expirationTtl: DEVICE_TTL });
+        return json(200, origin, { ok: true });
+    }
+
+    // POST /session: nová propustka pro zapamatované zařízení
+    if (env.RATE_LIMITER) {
+        const { success } = await env.RATE_LIMITER.limit({ key: key + ':session' });
+        if (!success) return json(429, origin, { error: 'rate_limited' });
+    }
+    const rec = await env.ROSTER.get(key, 'json');
+    if (!rec) return json(401, origin, { error: 'unknown_device' });
+    if (!(await resolveGuild(env))) return json(503, origin, { error: guildError || 'discord_down' });
+    let profile;
+    try {
+        const r = await fetch(`https://discord.com/api/guilds/${GUILD_ID}/members/${rec.id}`, { headers: { Authorization: `Bot ${env.BOT_TOKEN}` } });
+        if (r.ok) profile = await memberProfile(await r.json(), env);
+        else if (r.status === 404) profile = { u: rec.u, r: 'Civilista', a: 0, c: 0, l: LOG_VIEWERS.includes(rec.id) ? 1 : 0, av: rec.av, id: rec.id };   // už není na serveru
+        else return json(503, origin, { error: 'discord_down' });
+    } catch (_) { return json(503, origin, { error: 'discord_down' }); }
+    if (now - rec.seen > 24 * 3600) await env.ROSTER.put(key, JSON.stringify({ ...rec, u: profile.u, av: profile.av, seen: now }), { expirationTtl: DEVICE_TTL });
+    return json(200, origin, { token: await signToken({ ...profile, exp: now + TOKEN_TTL_SECONDS }, env.SESSION_SECRET) });
+}
+
+/* ---------- Web logs: každá změna se uloží do databáze (KV "log:…") a pošle na Discord (secret WEBHOOK_LOGS) ---------- */
+const LOG_PAGE = 30;
+const LOG_LINES = 60;
+const CONTENT_NAMES = { vedeni: 'Vedení', fleet: 'Vozový park', media: 'Novinky', divisions: 'Divize', 'page-index': 'Stránka Úvod', 'page-o-nas': 'Stránka O nás',
+    'page-historie': 'Stránka Historie', 'page-galerie': 'Stránka Fotogalerie', 'page-kontakty': 'Stránka Kontakty', 'page-sop': 'Stránka SOP',
+    'page-stanice': 'Stránka Stanice', 'page-informace': 'Stránka Služby a informace', 'page-kariera': 'Stránka Kariéra' };
+const LOG_SOURCES = { web: 'Web', discord: 'Discord', deploy: 'Kód webu (GitHub)' };
+
+/** Zapíše změnu. Prázdný seznam řádků = nic se nezměnilo, nezapisuje se. Chyba zápisu nikdy nezruší samotnou změnu. */
+async function addLog(env, who, area, action, lines) {
+    try {
+        lines = lines.filter(Boolean).map(l => String(l).slice(0, 300));
+        if (!lines.length) return;
+        const more = lines.length - LOG_LINES;
+        if (more > 0) lines = lines.slice(0, LOG_LINES).concat(`… a další změny (${more})`);
+        const src = LOG_SOURCES[who.src] ? who.src : 'web';
+        const entry = { at: new Date().toISOString(), by: { name: String(who.u || '').slice(0, 60), rank: String(who.r || '').slice(0, 40), id: String(who.id || '') }, src, area, action, lines };
+        // Klíč podle zbývajícího času: KV řadí vzestupně, takže nejnovější záznamy jsou první
+        const key = `log:${String(9999999999999 - Date.now()).padStart(13, '0')}:${crypto.randomUUID().slice(0, 8)}`;
+        await Promise.allSettled([env.ROSTER.put(key, JSON.stringify(entry)), postHook(env.WEBHOOK_LOGS, { username: 'LSPD Web Logs', avatar_url: LOGO_URL, allowed_mentions: { parse: [] }, embeds: [logEmbed(entry)] })]);
+    } catch (_) { }
+}
+function logEmbed(x) {
+    let text = '';
+    for (const l of x.lines) {
+        const row = '> ' + l.replace(/\s*\n\s*/g, ' ') + '\n';
+        if (text.length + row.length > 3500) { text += '> …'; break; }
+        text += row;
+    }
+    const who = [x.by.name + (x.by.rank ? ` (${x.by.rank})` : ''), x.by.id ? `<@${x.by.id}>` : ''].filter(Boolean).join('\n');
+    return brand({
+        title: `${x.area}  ·  ${x.action}`.slice(0, 256), description: text, color: x.src === 'deploy' ? C.SLATE : C.GOLD, timestamp: x.at,
+        fields: [{ name: 'Kdo', value: who || '—', inline: true }, { name: 'Odkud', value: LOG_SOURCES[x.src], inline: true }],
+    }, 'Web logs');
+}
+const logApp = (env, who, app) => addLog(env, who, 'Divize', app.status === 'approved' ? 'Přijata přihláška do divize' : 'Zamítnuta přihláška do divize',
+    ['Divize: ' + app.div.name, `Uchazeč: ${app.user.name} (${app.user.rank})`, app.note ? 'Poznámka: ' + app.note : '']);
+
+const oldData = (raw) => { try { return raw ? readStored(JSON.parse(raw)) : null; } catch (_) { return null; } };
+const show = (v) => { const t = Array.isArray(v) ? v.join(', ') : String(v == null ? '' : v); return t ? (t.length > 110 ? t.slice(0, 109) + '…' : t) : 'prázdné'; };
+// Dlouhé texty se ukazují až od místa, kde se začínají lišit
+function change(o, n) {
+    let i = 0;
+    if (typeof o === 'string' && typeof n === 'string' && Math.max(o.length, n.length) > 110) while (i < o.length && o[i] === n[i]) i++;
+    const cut = i > 30 ? i - 20 : 0, part = (t) => show(cut ? '…' + t.slice(cut) : t);
+    return `${part(o)} → ${part(n)}`;
+}
+/** Porovná dva seznamy položek podle klíče. fields = { název pole: funkce(položka) } */
+function listDiff(before, after, keyOf, label, fields) {
+    const index = (list) => { const m = new Map(); for (const x of list || []) { let k = keyOf(x); while (m.has(k)) k += '+'; m.set(k, x); } return m; };
+    const a = index(before), b = index(after), out = [];
+    for (const [k, x] of a) if (!b.has(k)) out.push('Odebráno: ' + label(x));
+    for (const [k, x] of b) {
+        const old = a.get(k);
+        if (!old) { out.push('Přidáno: ' + label(x)); continue; }
+        for (const [name, get] of Object.entries(fields)) {
+            const o = JSON.stringify(get(old) || ''), n = JSON.stringify(get(x) || '');
+            if (o !== n) out.push(`${label(x)}, ${name}: ${change(get(old), get(x))}`);
+        }
+    }
+    const kept = (m, other) => [...m.keys()].filter(k => other.has(k)).join('\n');
+    if (kept(a, b) !== kept(b, a)) out.push('Změněno pořadí');
+    return out;
+}
+function rosterDiff(before, after) {
+    const flat = (d) => ((d && d.sections) || []).flatMap(s => (s.rows || []).filter(r => r.name || r.discord).map(r => ({ ...r, sec: s.title })));
+    const get = (f) => (r) => r[f];
+    return listDiff(flat(before), flat(after), r => String(r.discord || r.name).toLowerCase(),
+        r => [r.name || r.discord, r.callsign, r.badge].filter(Boolean).join(' / '),
+        { jméno: get('name'), hodnost: get('rank'), 'volací znak': get('callsign'), odznak: get('badge'), směna: get('shift'), funkce: get('role'), certifikace: r => (r.certs || []),
+            telefon: get('phone'), narození: get('birth'), nástup: get('joined'), povýšení: get('promoted'), tresty: get('strikes'), poznámka: get('info'), sekce: get('sec') });
+}
+function pageLines(html) {
+    const ent = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ', '#39': "'" };
+    return String(html).replace(/<\/?(?:b|strong|i|em|u|s|a|span|small|mark|sup|sub|code)\b[^>]*>/gi, '').replace(/<[^>]*>/g, '\n')
+        .replace(/&(amp|lt|gt|quot|nbsp|#39);/g, (_, e) => ent[e]).split('\n').map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
+}
+function pageDiff(before, after) {
+    const o = (before && before.html) || '', n = after.html || '';
+    if (o === n) return [];
+    if (!n) return ['Stránka vrácena do původní podoby'];
+    if (!o) return ['První uložená úprava této stránky'];
+    const minus = (x, y) => { const c = new Map(); y.forEach(l => c.set(l, (c.get(l) || 0) + 1)); return x.filter(l => { const k = c.get(l) || 0; if (k) c.set(l, k - 1); return !k; }); };
+    const a = pageLines(o), b = pageLines(n);
+    const out = minus(a, b).map(l => 'Odebráno: ' + show(l)).concat(minus(b, a).map(l => 'Přidáno: ' + show(l)));
+    return out.length ? out : ['Změněno formátování, pořadí, odkazy nebo obrázky'];
+}
+function contentDiff(key, before, after) {
+    if (key.startsWith('page-')) return pageDiff(before, after);
+    const get = (f) => (x) => x[f], byId = (x) => x.id, b = before || {};
+    if (key === 'vedeni') return listDiff(b.cards, after.cards, c => c.name || c.role, c => [c.role, c.name].filter(Boolean).join(' '), { funkce: get('role'), popis: get('desc'), úkoly: c => c.funcs || [] });
+    if (key === 'media') return listDiff(b.posts, after.posts, byId, p => `„${p.title}“`, { titulek: get('title'), kategorie: get('cat'), datum: get('date'), místo: get('place'), text: get('text'), 'fotky (počet)': p => (p.images || []).length, fotky: p => p.images || [] });
+    if (key === 'fleet') {
+        const div = (d) => (v) => (((d.divisions || []).find(x => x.id === v.division)) || {}).name || '';
+        const names = (d) => ({ ...d, vehicles: (d.vehicles || []).map(v => ({ ...v, divName: div(d)(v) })) });
+        return listDiff(b.divisions, after.divisions, byId, x => 'Skupina ' + x.name, { název: get('name') })
+            .concat(listDiff(names(b).vehicles, names(after).vehicles, byId, get('name'), { název: get('name'), určení: get('purpose'), stav: get('status'), divize: get('divName'), hodnosti: v => v.ranks || [], fotka: get('img') }));
+    }
+    if (key === 'divisions') return listDiff(b.list, after.list, byId, get('name'), { název: get('name'), zkratka: get('code'), ikona: get('icon'), popis: get('desc'), stav: get('status'), pozvánka: get('invite'),
+        velení: d => (d.leaders || []).map(l => `${l.role} ${l.name}`.trim()), velitel: d => (d.owner ? d.owner.name : ''), nábor: d => (d.recruit && d.recruit.open ? 'otevřený' : 'zavřený'),
+        'otázky náboru': d => (d.recruit && d.recruit.questions) || [], 'hodnost pro převzetí': d => (d.claimMin && d.claimMin !== 'none' ? rankName(d.claimMin) : ''), 'otázky pro převzetí': d => d.claimQs || [] });
+    return ['Uloženo'];
+}
+
+// GET /logs?cursor= — záznamy od nejnovějších (jen Chief of Police a LOG_VIEWERS)
+async function handleLogs(request, url, env) {
+    const origin = request.headers.get('Origin') || '';
+    const allowed = `${env.ALLOWED_ORIGINS || ''},${LOGIN_SITES.join(',')}`.split(',').map(s => s.trim()).filter(Boolean);
+    const originOk = allowed.includes(origin);
+    if (request.method === 'OPTIONS') return originOk ? reply(204, origin) : reply(403, null);
+    if (!originOk) return reply(403, null, 'Forbidden');
+    if (request.method !== 'GET') return reply(405, origin);
+    if (!env.ROSTER) return json(500, origin, { error: 'no_storage' });
+    const who = await verifyToken((request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, ''), env.SESSION_SECRET);
+    if (!who) return json(401, origin, { error: 'unauthorized' });
+    if (who.l !== 1) return json(403, origin, { error: 'forbidden' });
+    const page = await env.ROSTER.list({ prefix: 'log:', limit: LOG_PAGE, cursor: url.searchParams.get('cursor') || undefined });
+    const logs = (await Promise.all(page.keys.map(k => env.ROSTER.get(k.name, 'json')))).filter(Boolean);
+    return json(200, origin, { logs, cursor: page.list_complete ? null : page.cursor, webhook: !!env.WEBHOOK_LOGS });
+}
+
+/* POST /logs/deploy — změny v kódu webu (dělá je Claude nebo někdo na GitHubu). Volá .github/workflows/deploy.yml.
+   Žádné heslo není potřeba: GitHub k běhu vystaví podepsaný token (OIDC) a tady se ověří, že je z našeho repozitáře a větve main. */
+const DEPLOY_REPO = 'reel5421/sanandreasstatetroopers', DEPLOY_OWNER_ID = '291521760', DEPLOY_AUD = 'lspd-web-logs';
+async function verifyGithub(token) {
+    try {
+        const [h, p, sig] = String(token || '').split('.');
+        const dec = (x) => JSON.parse(new TextDecoder().decode(b64uToBytes(x)));
+        const head = dec(h), c = dec(p), now = Date.now() / 1000;
+        if (head.alg !== 'RS256' || c.iss !== 'https://token.actions.githubusercontent.com' || c.aud !== DEPLOY_AUD || !(c.exp > now)) return false;
+        if (String(c.repository).toLowerCase() !== DEPLOY_REPO || String(c.repository_owner_id) !== DEPLOY_OWNER_ID || c.ref !== 'refs/heads/main') return false;
+        const r = await fetch('https://token.actions.githubusercontent.com/.well-known/jwks');
+        const jwk = (await r.json()).keys.find(k => k.kid === head.kid);
+        if (!jwk) return false;
+        const alg = { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' };
+        const key = await crypto.subtle.importKey('jwk', { kty: jwk.kty, n: jwk.n, e: jwk.e }, alg, false, ['verify']);
+        return await crypto.subtle.verify(alg, key, b64uToBytes(sig), enc.encode(h + '.' + p));
+    } catch (_) { return false; }
+}
+async function handleDeployLog(request, env) {
+    if (request.method !== 'POST') return reply(405, null);
+    if (!env.ROSTER) return reply(500, null);
+    if (!(await verifyGithub((request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '')))) return reply(401, null, 'Unauthorized');
+    let b;
+    try { b = JSON.parse((await request.text()).slice(0, 60_000)); } catch (_) { return reply(400, null, 'Bad JSON'); }
+    const commits = Array.isArray(b.commits) ? b.commits.slice(0, 20) : [], files = Array.isArray(b.files) ? b.files : [];
+    const claude = commits.some(c => c && c.claude);
+    await addLog(env, { u: claude ? 'Claude' : String((commits[0] && commits[0].author) || 'GitHub'), src: 'deploy' }, 'Web', b.ok ? 'Nahrána nová verze webu' : 'Nahrání nové verze webu selhalo',
+        commits.map(c => 'Změna: ' + String((c && c.title) || '')).concat(files.map(f => 'Soubor: ' + String(f))));
+    return new Response(null, { status: 204 });
 }
 
 /* ---------- formuláře: kontrola a odeslání na webhook ---------- */
@@ -465,6 +681,7 @@ async function handleMessaging(request, url, env) {
             });
             if (!r.ok) failed.push('discord_' + r.status);
         }
+        if (failed.length < channels.length) await addLog(env, who, 'Oznámení', 'Odesláno oznámení', [`Kanál: ${{ ooc: 'OOC', ic: 'IC', both: 'OOC i IC' }[target]}`, ...text.split('\n').filter(Boolean)]);
         return failed.length ? json(502, origin, { error: failed[0] }) : json(200, origin, { ok: true });
     }
 
@@ -490,6 +707,8 @@ async function handleMessaging(request, url, env) {
                 results.push({ id, name: person.name, ok: r.ok, error: r.ok ? undefined : (r.status === 403 ? 'closed_dms' : 'discord_' + r.status) });
             } catch (_) { results.push({ id, name: person.name, ok: false, error: 'network' }); }
         }
+        // Text soukromé zprávy se do logu nepíše, je určený jen adresátovi
+        await addLog(env, who, 'Soukromá zpráva', 'Odeslána soukromá zpráva', results.map(r => `${r.name || r.id}: ${r.ok ? 'doručeno' : 'nedoručeno'}`));
         return json(200, origin, { results });
     }
     return reply(404, origin);
@@ -573,7 +792,12 @@ async function handleRoster(request, env) {
         if (who.c !== 1) return json(403, origin, { error: 'forbidden' });
         let body = {};
         try { body = JSON.parse(await request.text() || '{}'); } catch (_) { }
-        try { return json(200, origin, await applyRosterToDiscord(env, Math.max(0, parseInt(body.offset, 10) || 0), who)); }
+        try {
+            const out = await applyRosterToDiscord(env, Math.max(0, parseInt(body.offset, 10) || 0), who);
+            await addLog(env, who, 'Roster', 'Nastaveny role a přezdívky na Discordu', [
+                ...out.removed.map(n => 'Odebrán z rosteru (není na Discordu): ' + n), ...out.changed.map(n => 'Upraven: ' + n), ...out.failed.map(n => 'Nepovedlo se: ' + n)]);
+            return json(200, origin, out);
+        }
         catch (e) { return json(502, origin, { error: 'discord_failed', detail: String(e.message || e).slice(0, 80) }); }
     }
     if (request.method === 'GET') {
@@ -598,6 +822,7 @@ async function handleRoster(request, env) {
     if (prev) await env.ROSTER.put(ROSTER_KEY + ':prev', prev);
     const meta = { by: `${String(who.u).slice(0, 60)} (${String(who.r).slice(0, 40)})`, at: new Date().toISOString() };
     await env.ROSTER.put(ROSTER_KEY, JSON.stringify({ data, meta }));
+    await addLog(env, who, 'Roster', 'Upraven roster', rosterDiff(oldData(prev), data));
     return json(200, origin, { ok: true, meta });
 }
 
@@ -893,6 +1118,8 @@ async function decideClaim(env, reqs, rq, stored, approve, who, note) {
         }
     });
     await env.ROSTER.put('claimreq', JSON.stringify(reqs));
+    await addLog(env, who, 'Divize', approve ? 'Schválena žádost o divizi' : 'Zamítnuta žádost o divizi', [
+        'Divize: ' + rq.div.name, `Žadatel: ${rq.user.name} (${rq.user.rank})`, rq.note ? 'Poznámka: ' + rq.note : '']);
     return { div };
 }
 async function handleClaims(request, url, env) {
@@ -966,6 +1193,7 @@ async function handleClaims(request, url, env) {
     const notified = await notifyRequest(env, rq);
     kept.unshift(rq);
     await env.ROSTER.put('claimreq', JSON.stringify(kept.slice(0, 150)));
+    await addLog(env, who, 'Divize', 'Podána žádost o divizi', ['Divize: ' + rq.div.name]);
     return json(200, origin, { ok: true, request: rq, notified });
 }
 
@@ -1072,6 +1300,7 @@ async function handleContent(request, url, env) {
     if (prev) await env.ROSTER.put('content:' + key + ':prev', prev);
     const meta = { by: `${String(who.u).slice(0, 60)} (${String(who.r).slice(0, 40)})`, at: new Date().toISOString() };
     await env.ROSTER.put('content:' + key, JSON.stringify({ data, meta }));
+    await addLog(env, who, CONTENT_NAMES[key] || key, 'Upraven obsah', contentDiff(key, oldData(prev), data));
     return json(200, origin, { ok: true, meta });
 }
 
@@ -1149,6 +1378,7 @@ async function handleRecruit(request, url, env) {
         else if (!WEBHOOK_RE.test(u)) return json(400, origin, { error: 'bad_webhook' });
         else hooks[id] = u;
         await env.ROSTER.put('divhooks', JSON.stringify(hooks));
+        await addLog(env, who, 'Divize', u ? 'Nastaven webhook náboru' : 'Odebrán webhook náboru', ['Divize: ' + (div ? div.name : id)]);
         return json(200, origin, { ok: true, set: !!hooks[id] });
     }
 
@@ -1169,6 +1399,7 @@ async function handleRecruit(request, url, env) {
         nd.leaders = nd.leaders.slice(0, 6);
         list[list.indexOf(div)] = nd;
         await saveDivs(env, stored, who);
+        await addLog(env, who, 'Divize', 'Upravena divize', contentDiff('divisions', { list: [div] }, { list: [nd] }));
         return json(200, origin, { ok: true, division: nd });
     }
 
@@ -1203,6 +1434,7 @@ async function handleRecruit(request, url, env) {
         const kept = apps.filter(a => a.status === 'pending' || Date.parse(a.decidedAt || a.at) > cutoff);
         kept.unshift(app);
         await env.ROSTER.put('divapps', JSON.stringify(kept.slice(0, 300)));
+        await addLog(env, who, 'Divize', 'Podána přihláška do divize', ['Divize: ' + div.name]);
         return json(200, origin, { ok: true, app });
     }
     return reply(404, origin);
@@ -1312,6 +1544,7 @@ async function handleApps(request, url, env) {
     if (app.status !== 'pending') return json(409, origin, { error: 'decided', app });
     decideApp(app, body.approve === true, `${String(who.u).slice(0, 60)} (${String(who.r).slice(0, 40)})`, body.note);
     await env.ROSTER.put('divapps', JSON.stringify(apps));
+    await logApp(env, who, app);
     const div = list.find(d => d.id === app.divId);
     const dm = await finishApp(env, app, div, true);
     return json(200, origin, { ok: true, app: Object.assign({}, app, { manage: true }), dm, invite: !!(div && INVITE_RE.test(div.invite || '')) });
@@ -1367,7 +1600,7 @@ async function handleInteraction(request, env, ctx) {
         if (!cmd) return eph('⛔ Žádosti o divize schvaluje jen vedení sboru (Captain a výš).');
         if (rq.status !== 'pending') return out({ type: 7, data: { embeds: [claimEmbed(env, rq)], components: [] } });
         if (!stored) return eph('Divize zatím nejsou připravené.');
-        const res = await decideClaim(env, reqs, rq, stored, approve, { u: nick, r: rank || 'Discord' }, '');
+        const res = await decideClaim(env, reqs, rq, stored, approve, { u: nick, r: rank || 'Discord', id: user.id, src: 'discord' }, '');
         if (res.error) return eph(res.error === 'taken' ? 'Divizi už někdo převzal.' : res.error === 'too_many' ? 'Divizí je už moc (max. 40).' : 'Divize nebyla nalezena.');
         done = notifyDecision(env, rq, false);
         if (ctx && ctx.waitUntil) ctx.waitUntil(done); else await done;
@@ -1381,6 +1614,7 @@ async function handleInteraction(request, env, ctx) {
     if (app.status !== 'pending') return out({ type: 7, data: { embeds: [appEmbed(env, app)], components: [] } });
     decideApp(app, approve, rank ? `${nick} (${rank})` : nick, '');
     await env.ROSTER.put('divapps', JSON.stringify(apps));
+    await logApp(env, { u: nick, r: rank, id: user.id, src: 'discord' }, app);
     done = finishApp(env, app, div, false);
     if (ctx && ctx.waitUntil) ctx.waitUntil(done); else await done;
     return out({ type: 7, data: { embeds: [appEmbed(env, app)], components: [] } });
@@ -1393,6 +1627,9 @@ export default {
         if (url.pathname === '/lspd-logo.png') return handleLogo(request);
         if (url.pathname === '/interactions') return handleInteraction(request, env, ctx);
         if (url.pathname.startsWith('/submit/')) return handleSubmit(request, url, env);
+        if (['/session', '/session/device', '/session/logout'].includes(url.pathname)) return handleSession(request, url, env);
+        if (url.pathname === '/logs') return handleLogs(request, url, env);
+        if (url.pathname === '/logs/deploy') return handleDeployLog(request, env);
         if (url.pathname === '/roster') return handleRoster(request, env);
         if (url.pathname === '/leaders') return handleLeaders(request, url, env);
         if (url.pathname === '/claims' || url.pathname === '/claims/decide') return handleClaims(request, url, env);

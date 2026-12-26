@@ -69,8 +69,8 @@
         @media (max-width: 1000px) { .apply { grid-template-columns: 1fr; } .side { position: static; } }
         @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } fieldset, .apply-intro, .agree, .actions { padding-left: 20px; padding-right: 20px; } .status { margin: 0 20px 20px; } }
     </style>
-    <script src="sasp-embed.js?v=6"></script>
-    <script src="sasp-gate.js?v=5"></script>
+    <script src="sasp-embed.js?v=7"></script>
+    <script src="sasp-gate.js?v=6"></script>
 </head>
 <body>
     <a class="skip" href="#obsah">Přeskočit na obsah</a>
@@ -246,7 +246,7 @@
                     if (bad) bad.focus();
                     return;
                 }
-                if (!SASP.session()) { SASP.logout(); return; }
+                if (!SASP.session()) { SASP.toLogin(); return; }
                 var no = SASP.docNo('REC');
                 var c = SASP.cut;
                 var payload = { embeds: [SASP.embed({

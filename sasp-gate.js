@@ -3,11 +3,16 @@
 (function () {
     var q = new URLSearchParams(location.search);
     if (q.get("token")) {
-        try { sessionStorage.setItem("sasp_token", q.get("token")); } catch (e) {}
+        SASP.setToken(q.get("token"));
+        if (SASP.session()) SASP.rememberDevice();
         history.replaceState({}, document.title, location.pathname);
+        // Po přihlášení zpět na stránku, ze které se přišlo
+        var back = "";
+        try { back = sessionStorage.getItem("sasp_back") || ""; sessionStorage.removeItem("sasp_back"); } catch (e) {}
+        if (SASP.session() && /^[a-z-]+\.html(#.*)?$/.test(back) && !/^(login|index)\.html/.test(back)) { location.replace(back); return; }
     }
     var s = SASP.session();
-    if (!s) { try { sessionStorage.clear(); } catch (e) {} location.replace("login.html"); return; }
+    if (!s) { SASP.toLogin(); return; }
 
     var officer = s.a !== 0;              // starší tokeny (bez příznaku) vydával worker jen příslušníkům
     var st = document.createElement("style");
@@ -42,7 +47,8 @@
             var rk = document.createElement("span"); rk.className = "rk" + (officer ? "" : " civ"); rk.textContent = officer ? s.r : "Civilista";
             var go = document.createElement("a"); go.className = "go"; go.textContent = "Interní systém"; go.href = "interni.html";
             var onInterni = /interni\.html$/.test(location.pathname);
-            if (!officer) go.addEventListener("click", function (e) { e.preventDefault(); deny(); });
+            if (!officer && s.l === 1) { go.textContent = "Web logs"; go.href = "logy.html"; }
+            else if (!officer) go.addEventListener("click", function (e) { e.preventDefault(); deny(); });
             var out = document.createElement("button"); out.className = "out"; out.textContent = "Odhlásit";
             out.addEventListener("click", function () { SASP.logout(); });
             [av, nm, rk, onInterni ? null : go, out].forEach(function (x) { if (x) u.appendChild(x); });
