@@ -478,8 +478,9 @@ async function handleDeployLog(request, env) {
     let b;
     try { b = JSON.parse((await request.text()).slice(0, 60_000)); } catch (_) { return reply(400, null, 'Bad JSON'); }
     const commits = Array.isArray(b.commits) ? b.commits.slice(0, 20) : [], files = Array.isArray(b.files) ? b.files : [];
+    // Změny, které dělá Claude, se zapisují pod jménem reel (přání Filipa)
     const claude = commits.some(c => c && c.claude);
-    await addLog(env, { u: claude ? 'Claude' : String((commits[0] && commits[0].author) || 'GitHub'), src: 'deploy' }, 'Web', b.ok ? 'Nahrána nová verze webu' : 'Nahrání nové verze webu selhalo',
+    await addLog(env, { u: claude ? 'reel' : String((commits[0] && commits[0].author) || 'GitHub'), src: 'deploy' }, 'Web', b.ok ? 'Nahrána nová verze webu' : 'Nahrání nové verze webu selhalo',
         commits.map(c => 'Změna: ' + String((c && c.title) || '')).concat(files.map(f => 'Soubor: ' + String(f))));
     return new Response(null, { status: 204 });
 }
