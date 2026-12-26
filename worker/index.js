@@ -127,7 +127,7 @@ const FORMS = {
 const isCommandRole = (name) => rankLevel(name) >= RANK_ORDER.indexOf('captain');   // Captain, Commander, Deputy Chief, Assistant Chief, Chief of Police
 // Web logs vidí jen Chief of Police a tyto Discord účty
 const isChiefRole = (name) => rankKey(name) === 'sheriff';
-const LOG_VIEWERS = ['780112312132567050'];
+const LOG_VIEWERS = ['780112312132567050', '827527656559476737'];   // druhý je sas.omega
 // Role, které nejsou hodnost (nepočítají se do hodnosti na webu)
 const IGNORE_RE = /^$|on duty|high command|a-team|government officials/i;
 const MAX_DM_RECIPIENTS = 20;   // limit Cloudflare: 50 podpožadavků na jedno volání (1 + 2 na příjemce)
