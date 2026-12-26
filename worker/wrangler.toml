@@ -28,4 +28,5 @@ simple = { limit = 5, period = 60 }
 #   npx wrangler secret put WEBHOOK_OOC
 #   npx wrangler secret put WEBHOOK_IC
 #   npx wrangler secret put WEBHOOK_COMPLAINT
+#   npx wrangler secret put WEBHOOK_LOGS      (web logs: všechny změny na webu)
 #   npx wrangler secret put WEBHOOK_RECRUIT   (náborové přihlášky z nabor.html)

@@ -88,7 +88,7 @@
             <div id="loginError" style="display: none;margin: 0 0 14px;padding: 10px 12px;border: 1px solid #c0392b;background: rgba(192,57,43,.15);color: #b42318;font-size: .9rem;border-radius: 4px;"></div>
             <div class="login-header">
                 <h2>Přihlášení</h2>
-                <p>Pro zobrazení stránek se musíte přihlásit pomocí svého Discord účtu.</p>
+                <p id="loginText">Pro zobrazení stránek se musíte přihlásit pomocí svého Discord účtu. Toto zařízení si přihlášení zapamatuje.</p>
             </div>
 
                         <a href="https://discord.com/oauth2/authorize?client_id=1579503372019699865&response_type=code&redirect_uri=https%3A%2F%2Fsast-auth.ajvyk1976.workers.dev&scope=identify%20guilds.members.read" class="discord-btn">
@@ -130,6 +130,24 @@
     </footer>
 
 
+<script src="config.js"></script>
+<script src="sasp-embed.js?v=7"></script>
+<script>
+// Zapamatované zařízení: přihlásí se samo a vrátí se na stránku, ze které se přišlo
+(function(){
+  if(!SASP.device() || new URLSearchParams(location.search).get("error")) return;
+  var t=document.getElementById("loginText"), b=document.querySelector(".discord-btn"), txt=t.textContent;
+  t.textContent="Přihlašuji zapamatované zařízení…"; b.hidden=true;
+  SASP.renew().then(function(res){
+    if(res==="ok"){
+      var back=""; try{ back=sessionStorage.getItem("sasp_back")||""; sessionStorage.removeItem("sasp_back"); }catch(e){}
+      location.replace(/^[a-z-]+\.html(#.*)?$/.test(back) && !/^login\.html/.test(back) ? back : "index.html"); return;
+    }
+    b.hidden=false;
+    t.textContent=res==="error" ? "Automatické přihlášení se teď nepovedlo. Obnovte stránku, nebo se přihlaste přes Discord." : txt;
+  });
+})();
+</script>
 <script>
 (function(){
   var d=document.querySelector(".discord-btn"); d.href+="&state="+encodeURIComponent(location.origin);

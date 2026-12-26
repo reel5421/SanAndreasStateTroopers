@@ -49,6 +49,7 @@
             <div class="card"><div><div class="card-header"><h3>Zápis patroly</h3></div><p class="card-description">Záznam zahájení, průběhu a ukončení hlídkové služby.</p></div><a href="patrol.html" class="card-btn">Otevřít zápis</a></div>
             <div class="card" data-command-only hidden><div><div class="card-header"><h3>Oznámení</h3></div><p class="card-description">Oficiální oznámení do Discord kanálu s upozorněním @everyone. Pouze Captain a výše.</p></div><a href="oznameni.html" class="card-btn">Napsat oznámení</a></div>
             <div class="card" data-command-only hidden><div><div class="card-header"><h3>Soukromá zpráva</h3></div><p class="card-description">Oficiální soukromá zpráva vybraným příslušníkům přes Discord bota. Pouze Captain a výše.</p></div><a href="soukroma-zprava.html" class="card-btn">Napsat zprávu</a></div>
+            <div class="card" data-logs-only hidden><div><div class="card-header"><h3>Web logs</h3></div><p class="card-description">Záznam všech změn na webu: kdo, kdy a co upravil. Pouze Chief of Police.</p></div><a href="logy.html" class="card-btn">Otevřít logy</a></div>
         </div>
     </div>
     <footer class="site-footer">
@@ -83,23 +84,13 @@
         </div>
     </footer>
 
-    <script src="sasp-embed.js?v=6"></script>
-    <script src="sasp-gate.js?v=5"></script>
+    <script src="sasp-embed.js?v=7"></script>
+    <script src="sasp-gate.js?v=6"></script>
     <!-- SKRIPT PRO OVĚŘENÍ, VYPIS JMENA/HODNOSTI A ODHLÁŠENÍ -->
     <script>
-        const sess = SASP.session();
-        if (!sess) {
-            window.location.replace("login.html");
-        } else if (sess.a === 0) {
-            window.location.replace('index.html?denied=1');
-        }
-
+        const sess = SASP.requireOfficer();
         if (sess && sess.c === 1) document.querySelectorAll('[data-command-only]').forEach(el => el.hidden = false);
-
-        function logout() {
-            sessionStorage.clear();
-            window.location.href = "login.html";
-        }
+        if (sess && sess.l === 1) document.querySelector('[data-logs-only]').hidden = false;
     </script>
 </body>
 </html>
