@@ -351,21 +351,17 @@ async function addLog(env, who, area, action, lines) {
         const entry = { at: new Date().toISOString(), by: { name: String(who.u || '').slice(0, 60), rank: String(who.r || '').slice(0, 40), id: String(who.id || '') }, src, area, action, lines };
         // Klíč podle zbývajícího času: KV řadí vzestupně, takže nejnovější záznamy jsou první
         const key = `log:${String(9999999999999 - Date.now()).padStart(13, '0')}:${crypto.randomUUID().slice(0, 8)}`;
-        await Promise.allSettled([env.ROSTER.put(key, JSON.stringify(entry)), postHook(env.WEBHOOK_LOGS, { username: 'LSPD Web Logs', avatar_url: LOGO_URL, allowed_mentions: { parse: [] }, embeds: [logEmbed(entry)] })]);
+        await Promise.allSettled([env.ROSTER.put(key, JSON.stringify(entry)), who.quiet ? null : postHook(env.WEBHOOK_LOGS, { username: 'LSPD Web Logs', avatar_url: LOGO_URL, allowed_mentions: { parse: [] }, embeds: [logEmbed(entry)] })]);
     } catch (_) { }
 }
+// Zpráva na Discord je schválně krátká: kdo, co a pár řádků změn. Všechny podrobnosti jsou na stránce Web logs.
+const LOG_DISCORD_LINES = 8;
 function logEmbed(x) {
-    let text = '';
-    for (const l of x.lines) {
-        const row = '> ' + l.replace(/\s*\n\s*/g, ' ') + '\n';
-        if (text.length + row.length > 3500) { text += '> …'; break; }
-        text += row;
-    }
-    const who = [x.by.name + (x.by.rank ? ` (${x.by.rank})` : ''), x.by.id ? `<@${x.by.id}>` : ''].filter(Boolean).join('\n');
-    return brand({
-        title: `${x.area}  ·  ${x.action}`.slice(0, 256), description: text, color: x.src === 'deploy' ? C.SLATE : C.GOLD, timestamp: x.at,
-        fields: [{ name: 'Kdo', value: who || '—', inline: true }, { name: 'Odkud', value: LOG_SOURCES[x.src], inline: true }],
-    }, 'Web logs');
+    const lines = x.lines.filter(l => x.src !== 'deploy' || !l.startsWith('Soubor: ')).map(l => l.replace(/^Změna: /, '').replace(/ \(#\d+\)$/, '').replace(/\s*\n\s*/g, ' '));
+    const rows = lines.slice(0, LOG_DISCORD_LINES).map(l => '> ' + l);
+    if (lines.length > rows.length) rows.push(`> … a další (${lines.length - rows.length})`);
+    const what = x.src === 'deploy' ? x.action : `${x.area}: ${x.action}`;
+    return { description: `**${x.by.name || '—'}**  ·  ${what}\n${rows.join('\n')}`, color: x.src === 'deploy' ? C.SLATE : C.GOLD, timestamp: x.at };
 }
 const logApp = (env, who, app) => addLog(env, who, 'Divize', app.status === 'approved' ? 'Přijata přihláška do divize' : 'Zamítnuta přihláška do divize',
     ['Divize: ' + app.div.name, `Uchazeč: ${app.user.name} (${app.user.rank})`, app.note ? 'Poznámka: ' + app.note : '']);
@@ -478,9 +474,10 @@ async function handleDeployLog(request, env) {
     let b;
     try { b = JSON.parse((await request.text()).slice(0, 60_000)); } catch (_) { return reply(400, null, 'Bad JSON'); }
     const commits = Array.isArray(b.commits) ? b.commits.slice(0, 20) : [], files = Array.isArray(b.files) ? b.files : [];
-    // Změny, které dělá Claude, se zapisují pod jménem reel (přání Filipa)
-    const claude = commits.some(c => c && c.claude);
-    await addLog(env, { u: claude ? 'reel' : String((commits[0] && commits[0].author) || 'GitHub'), src: 'deploy' }, 'Web', b.ok ? 'Nahrána nová verze webu' : 'Nahrání nové verze webu selhalo',
+    // Změny od Claude i z Filipova účtu se zapisují pod jménem reel (přání Filipa)
+    const author = String((commits[0] && commits[0].author) || 'GitHub');
+    const reel = author === 'reel5421' || commits.some(c => c && c.claude);
+    await addLog(env, { u: reel ? 'reel' : author, src: 'deploy', quiet: b.quiet === true }, 'Web', b.ok ? 'Nahrána nová verze webu' : 'Nahrání nové verze webu selhalo',
         commits.map(c => 'Změna: ' + String((c && c.title) || '')).concat(files.map(f => 'Soubor: ' + String(f))));
     return new Response(null, { status: 204 });
 }
